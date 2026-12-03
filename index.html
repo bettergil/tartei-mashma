@@ -129,7 +129,7 @@ body.cal #calp{display:flex}
 #modal.show{display:flex}
 #modal .box{background:var(--card);border-radius:20px;padding:22px;max-width:380px;width:100%;box-shadow:0 20px 60px #0005;text-align:center}
 #modal p{margin:0 0 18px;font-size:17px;line-height:1.5}
-#modal .row{display:flex;gap:10px;justify-content:center}
+#modal .row{display:flex;gap:10px;justify-content:center}#modal .row.col{flex-direction:column;align-items:stretch}#modal .btn:disabled{opacity:.4}
 #ink{position:absolute;left:0;top:0;width:100%;height:100%;z-index:4;border-radius:6px;pointer-events:none}
 .inkmode #ink{pointer-events:auto;touch-action:none}.inkmode #ov{pointer-events:none}.inkmode .h{display:none}
 .inkonly{display:none!important}.inkmode .inkonly{display:flex!important}.inkmode .typeonly{display:none!important}
@@ -167,7 +167,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.18</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.19</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
   <button class="ibtn" id="setB" type="button" aria-label="הגדרות"><svg class="i"><use href="#i-gear"/></svg></button>
@@ -265,7 +265,7 @@ a{color:var(--acc)}
   <button type="button" class="lnk" id="cBack">בחירת שם אחר</button>
  </div>
 </div></div>
-<div id="modal" role="dialog" aria-modal="true"><div class="box"><p id="mText"></p><div class="row"><button type="button" class="btn" id="mNo">ביטול</button><button type="button" class="btn pri" id="mYes">כן, להציג</button></div></div></div>
+<div id="modal" role="dialog" aria-modal="true"><div class="box"><p id="mText"></p><div class="row" id="mRow"></div></div></div>
 
 <script>
 {
@@ -300,7 +300,7 @@ const LOCAL={
  async getThumbs(ids){const o={};for(const id of ids)o[id]=(await idb.get('img','t:'+id))||'';return o},
  async saveProgress(id,body){prog[id]=body;await idb.set('kv','prog',prog);enqueue('p:'+id,'progress',{id,state:body});return true},
  async saveTemplate(k,t){await idb.set('kv','tpl',tpl);enqueue('t:'+k,'tpl',{key:k,t});return true},
- async deletePuzzle(id){await idb.set('kv','lib',puzzles.filter(p=>p.id!==id));await idb.set('kv','prog',prog);['img','ink','ans'].forEach(s=>idb.del(s,id));idb.del('img','t:'+id);enqueue('d:'+id,'del',{id});return true},
+ async deletePuzzle(id){await idb.set('kv','lib',puzzles.filter(p=>p.id!==id));await idb.set('kv','prog',prog);['img','ink','ans'].forEach(s=>idb.del(s,id));idb.del('ans','o:'+id);idb.del('img','t:'+id);enqueue('d:'+id,'del',{id});return true},
  async uploadImage(id,name,dataUrl){const nid=await api('upload',{id,name,dataUrl});await storeImg(nid,dataUrl);await refresh(true);return nid},
  async getInk(id){let v=await idb.get('ink',id);if(v==null&&online()){try{v=await api('getInk',{id});if(v)await idb.set('ink',id,v)}catch{}}return v||''},
  async saveInk(id,json){await idb.set('ink',id,json);enqueue('i:'+id,'saveInk',{id,json});return true},
@@ -539,8 +539,12 @@ $('#one').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
 
 /* ---------- answers from 14across ---------- */
 let showSol=false,sol=null;const ansCache={};
-function ask(text){return new Promise(res=>{$('#mText').textContent=text;$('#modal').classList.add('show');
- const done=v=>{$('#modal').classList.remove('show');$('#mYes').onclick=$('#mNo').onclick=null;res(v)};$('#mYes').onclick=()=>done(true);$('#mNo').onclick=()=>done(false)})}
+// pick(text,[{t,off}]) → index of the chosen button, or -1 for ביטול
+function pick(text,opts){return new Promise(res=>{$('#mText').textContent=text;const row=$('#mRow');row.innerHTML='';row.classList.toggle('col',opts.length>1);
+ const done=v=>{$('#modal').classList.remove('show');row.innerHTML='';res(v)};
+ opts.forEach((o,k)=>{const b=document.createElement('button');b.type='button';b.className='btn pri';b.textContent=o.t;if(o.off){b.disabled=true;b.title=o.off}b.onclick=()=>done(k);row.appendChild(b)});
+ const n=document.createElement('button');n.type='button';n.className='btn';n.textContent='ביטול';n.onclick=()=>done(-1);row.appendChild(n);$('#modal').classList.add('show')})}
+const ask=text=>pick(text,[{t:'כן, להציג'}]).then(k=>k===0);
 // clue numbers as printed: right-to-left, top-to-bottom; a cell gets a number when an across or down word starts there
 function numbering(){const R=st.rows,C=st.cols,num={};let n=0;
  for(let r=0;r<R;r++)for(let c=C-1;c>=0;c--){const i=r*C+c;if(isB(i))continue;
@@ -581,21 +585,74 @@ function buildSol(r){const all={h:wordsList('h'),v:wordsList('v')},place=[],used
   (p.br||[]).forEach(k=>{const c=p.w.cells[k-1];if(c!==undefined)res.cuts[c]=(res.cuts[c]||'')+p.w.d})});return res}
 // letters count before each word break: "משא ומתן" → [3]
 function breaksOf(a){const parts=String(a).split(/[\s\-־]+/).map(x=>lettersOf(x).length).filter(Boolean),out=[];let n=0;parts.slice(0,-1).forEach(k=>{n+=k;out.push(n)});return out}
-/* word dividers: answers that are more than one word, e.g. (3,4), get a small line on the grid where one word ends.
-   The lengths come from the answers site; the letters themselves are not shown. */
-let cuts={},cutsFor=null,cutsKey='';
-async function loadCuts(){if(!cur||st.mode==='ink')return;const id=cur.id;if(cutsFor!==id){cutsFor=id;cuts={};cutsKey=''}
- let r=null;try{r=await run('getAnswers',id,false)}catch{}if(cur?.id!==id||!r||!r.ok)return;ansCut=r;cutsKey='';drawGrid()}
-let ansCut=null;
-function curCuts(){if(!ansCut||cutsFor!==cur?.id)return{};const k=st.rows+'|'+st.cols+'|'+st.black;if(k!==cutsKey){cutsKey=k;cuts=buildSol(ansCut).cuts}return cuts}
-$('#qB').onclick=async()=>{const cells=wordCells(sel,dir);
- if(!await ask('אתה בטוח שאתה רוצה לראות את התשובה למילה המסומנת?'))return;
+/* word dividers: a clue like "(3,4)" means the answer is two words, so a small line is drawn on the grid where
+   the first word ends. The lengths are read from the picture itself (text recognition of the clue list, once per
+   puzzle, kept on the device) and matched to the grid's words by order and total length. */
+/* Word order inside "(3,4)": numbers glued by a comma print left to right ("3,4" stays as typed), while
+   numbers set apart by spaces print right to left like the Hebrew around them ("(2, 3)" shows as "(3 ,2)"). */
+// words: [{x0,y0,x1,y1,s:[{t,x0,x1}]}] in image px. skip: rect [x0,y0,x1,y1] to ignore (the grid).
+function ocrTuples(words,skip){
+ const R=Math.round,ws=words.map(w=>({...w,x0:R(w.x0),x1:R(w.x1),y0:R(w.y0),y1:R(w.y1)})).filter(w=>w.s&&w.s.length&&!(skip&&w.x0<skip[2]&&w.x1>skip[0]&&w.y0<skip[3]&&w.y1>skip[1]));
+ if(!ws.length)return[];
+ // text columns: x where (almost) no word lies
+ const minX=Math.min(...ws.map(w=>w.x0)),maxX=Math.max(...ws.map(w=>w.x1)),N=maxX-minX+1,cov=new Array(N).fill(0);
+ ws.forEach(w=>{for(let x=w.x0;x<=w.x1;x++)cov[x-minX]++});
+ const hs=ws.map(w=>w.y1-w.y0).sort((a,b)=>a-b),lh=hs[hs.length>>1]||10,lim=Math.max(...cov)*.12,gaps=[];
+ for(let x=0;x<N;){if(cov[x]<=lim){let e=x;while(e<N&&cov[e]<=lim)e++;if(x>0&&e<N&&e-x>=lh*.8)gaps.push(minX+(x+e)/2);x=e}else x++}
+ const cols=[...Array(gaps.length+1)].map(()=>[]);
+ ws.forEach(w=>{const cx=(w.x0+w.x1)/2;let k=0;while(k<gaps.length&&cx>gaps[k])k++;cols[k].push(w)});
+ const out=[],ord=a=>[...a].sort((x,y)=>x.seg-y.seg||x.x0-y.x0).map(n=>+n.d);
+ cols.reverse().forEach(col=>{// right column first; lines top to bottom; right to left in a line
+  col.sort((a,b)=>(a.y0+a.y1)-(b.y0+b.y1));const lines=[];
+  col.forEach(w=>{const cy=(w.y0+w.y1)/2,L=lines[lines.length-1];if(L&&Math.abs(cy-L.cy)<lh*.5)L.w.push(w);else lines.push({cy,w:[w]})});
+  lines.forEach(L=>{const sy=[];L.w.sort((a,b)=>b.x1-a.x1).forEach((w,k)=>{const tx=w.s.map(s=>s.t).join('');if(!tx.trim())return;
+    // a word made only of digits and commas (not a clue number like "5.") may continue a tuple: (2, 3, 2, 4)
+    sy.push({t:' ',cont:/^[\d,.،()]+$/.test(tx)&&!/^\d+[.\]]$/.test(tx)});[...w.s].sort((a,b)=>b.x1-a.x1).forEach(s=>sy.push(s))});
+   for(let i=0;i<sy.length;i++){if(!/[()]/.test(sy[i].t))continue;
+    const nums=[];let cur=null,j=i+1,keep=-1,seg=0;
+    for(;j<sy.length;j++){const t=sy[j].t;
+     if(/^\d$/.test(t)){if(cur&&cur.x0-sy[j].x1<lh*.25){cur.d=t+cur.d;cur.x0=sy[j].x0}else{cur={d:t,x0:sy[j].x0,seg};nums.push(cur)}}
+     else if(/^[,.،]$/.test(t))cur=null;
+     else if(t===' '){if(!sy[j].cont)break;if(keep<0)keep=nums.length;cur=null;seg++}
+     else{if(/[()]/.test(t)){j++;keep=-1}break}}
+    // words after the first one count only when the tuple closes; "(5,2) 5. מי…" — that 5 is the next clue's number
+    if(keep>=0&&j<sy.length)nums.length=keep;
+    const ok=a=>a.length&&a.every(n=>+n.d>0&&+n.d<30),alt=keep>=0?nums.slice(0,keep):null;if(ok(nums))out.push(Object.assign(ord(nums),alt&&ok(alt)?{alt:ord(alt)}:{}));i=j-1}})});
+ return out}
+// T: tuples in reading order; A,D: word lengths of across/down by number → best alignment
+function alignTuples(T,A,D){
+ const run=W=>{const m=T.length,k=W.length,S=[...Array(m+1)].map(()=>new Array(k+1).fill(0)),B=[...Array(m+1)].map(()=>new Array(k+1).fill(0));
+  for(let i=1;i<=m;i++)for(let j=1;j<=k;j++){const t=T[i-1],L=W[j-1].L,sm=a=>a.reduce((x,y)=>x+y,0),hit=sm(t)===L?t:t.alt&&sm(t.alt)===L?t.alt:null;let b=S[i-1][j],bb=1;if(S[i][j-1]>b){b=S[i][j-1];bb=2}
+   if(hit&&S[i-1][j-1]+1>b){b=S[i-1][j-1]+1;bb=3}S[i][j]=b;B[i][j]=bb}
+  const pairs=[];for(let i=m,j=k;i>0&&j>0;){if(B[i][j]===3){{const t=T[i-1],sm=a=>a.reduce((x,y)=>x+y,0);pairs.push([sm(t)===W[j-1].L?t:t.alt,W[j-1]])};i--;j--}else if(B[i][j]===1)i--;else j--}
+  return{score:S[m][k],pairs}};
+ const a=run([...A,...D]),b=run([...D,...A]);return a.score>=b.score?a:b}
+let cutsT=null,cutsFor=null,cutsKey='',cuts={};const ocrBusy={};
+function loadTess(){return window.Tesseract?Promise.resolve():new Promise((res,rej)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';e.onload=res;e.onerror=rej;document.head.appendChild(e)})}
+async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK)return;const id=cur.id;
+ if(cutsFor!==id){cutsFor=id;cutsT=null;cutsKey=''}
+ if(!cutsT){const c=await idb.get('ans','o:'+id).catch(()=>null);if(cur?.id!==id)return;if(c){cutsT=c.map(x=>Object.assign([...x.n],x.alt?{alt:x.alt}:{}));cutsKey='';drawGrid();return}}
+ if(cutsT||ocrBusy[id]||!online()||st.box[2]*st.box[3]>.8)return;ocrBusy[id]=true;
+ try{const im=$('#im'),k=Math.min(2.2,Math.max(1,2000/im.naturalWidth)),W=Math.round(im.naturalWidth*k),H=Math.round(im.naturalHeight*k),cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const g=cv.getContext('2d');g.drawImage(im,0,0,W,H);const[x,y,w,h]=st.box;g.fillStyle='#fff';g.fillRect((x-.01)*W,(y-.01)*H,(w+.02)*W,(h+.02)*H);// the grid's own numbers are not clues
+  await loadTess();const wk=await Tesseract.createWorker('heb',1);let d;try{d=(await wk.recognize(cv,{},{blocks:true})).data}finally{wk.terminate()}
+  const words=[];(d.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>(l.words||[]).forEach(wd=>words.push({...wd.bbox,s:(wd.symbols||[]).map(q=>({t:q.text,x0:q.bbox.x0,x1:q.bbox.x1}))})))));
+  const T=ocrTuples(words,null);if(T.length>=3)await idb.set('ans','o:'+id,T.map(t=>({n:[...t],alt:t.alt||null})));// too few: try again next time
+  if(cur?.id===id){cutsT=T;cutsKey='';drawGrid()}}
+ catch(e){console.warn('ocr',e)}finally{delete ocrBusy[id]}}
+function curCuts(){if(!cutsT||cutsFor!==cur?.id)return{};const key=st.rows+'|'+st.cols+'|'+st.black;if(key===cutsKey)return cuts;cutsKey=key;cuts={};
+ const L=d=>wordsList(d).map(w=>({w,L:w.cells.length})),res=alignTuples(cutsT,L('h'),L('v'));
+ res.pairs.forEach(([t,{w}])=>{let n=0;t.slice(0,-1).forEach(k=>{n+=k;const c=w.cells[n-1];if(c!==undefined)cuts[c]=(cuts[c]||'')+w.d})});return cuts}
+$('#qB').onclick=async()=>{if(await ask('אתה בטוח שאתה רוצה לראות את התשובה למילה המסומנת?'))revealWord()};
+async function revealWord(){const cells=wordCells(sel,dir);
  let r;try{r=await answers()}catch{toast('הפנייה לאתר הפתרונות נכשלה');return}
  if(!r.ok){toast(r.msg||'אין תשובה באתר');return}
  const L=buildSol(r).byWord[dir+cells[0]];if(!L){toast('אין תשובה למילה הזו באתר');return}
- st.rev=st.rev||{};cells.forEach((c,k)=>{if(L[k]){st.letters[c]=L[k];st.rev[c]=1}});save();drawGrid()};
+ st.rev=st.rev||{};cells.forEach((c,k)=>{if(L[k]){st.letters[c]=L[k];st.rev[c]=1}});save();drawGrid()}
 $('#solB').onclick=async()=>{if(showSol){showSol=false;$('#solB').classList.remove('on');drawGrid();return}
- if(!await ask('אתה בטוח שאתה רוצה לראות את כל הפתרון?'))return;
+ const w=st.mode!=='ink'&&!cal&&sel>=0&&wordOf(sel,dir).length>1;
+ const k=await pick('אתה בטוח שאתה רוצה לראות פתרון?',[{t:w?'התשובה המסומנת':'התשובה המסומנת (בחרו קודם מילה)',off:!w},{t:'כל התשבץ'}]);
+ if(k<0)return;if(k===0){revealWord();return}
  let r;try{r=await answers()}catch{toast('הפנייה לאתר הפתרונות נכשלה');return}
  if(!r.ok){toast(r.msg||'אין פתרונות באתר לתשבץ הזה');return}
  const b=buildSol(r);sol=b.sol;showSol=true;$('#solB').classList.add('on');drawGrid();
@@ -692,7 +749,7 @@ async function start(){await load();netLine();await refresh();flushQ()}
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-const APP_VER='3.18';$('#sVer').textContent='גרסה '+APP_VER;
+const APP_VER='3.19';$('#sVer').textContent='גרסה '+APP_VER;
 async function hardReload(){try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch{}location.reload()}
 $('#sReload').onclick=hardReload;$('#upd').onclick=hardReload;
 async function checkVer(){if(!online())return;try{const v=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();const nw=!!(v.v&&v.v!==APP_VER);$('#upd').hidden=!nw;$('#sReload').hidden=!nw}catch{}}
