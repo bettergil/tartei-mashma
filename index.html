@@ -106,6 +106,7 @@ body.cal #calp{display:flex}
 .dlg h2{font:700 24px "Frank Ruhl Libre",serif;margin:0}.dlg p{margin:0;color:var(--mute)}
 .dlg input{min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:17px;background:var(--bg);width:100%}
 .dlg .wide{width:100%}.lnk{border:0;background:none;color:var(--acc);min-height:40px;font-weight:500}
+.hint2{font-size:12px;color:var(--mute)}
 .fld{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}.fld small{font-size:12px}
 .code{font:700 22px ui-monospace,monospace;letter-spacing:2px;color:var(--ink);background:var(--bg);border-radius:12px;padding:10px;text-align:center;direction:ltr;user-select:all;-webkit-user-select:all}
 .off{color:#c2410c!important}
@@ -152,7 +153,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.1</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.2</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button class="ibtn" id="setB" type="button" aria-label="הגדרות"><svg class="i"><use href="#i-gear"/></svg></button>
   <div style="text-align:center"><button class="btn pri" id="syncB" type="button"><svg class="i"><use href="#i-sync"/></svg><span>תשבצים חדשים</span></button><div class="sub" id="last"></div></div>
@@ -215,19 +216,17 @@ a{color:var(--acc)}
 <div class="toast" id="toast" role="status"></div>
 <div id="dlg" class="dlg" role="dialog" aria-modal="true"><div class="box">
  <div id="dWelcome">
-  <h2>ברוכים הבאים לתרתי משמע</h2>
-  <p>איך קוראים לך? כל משתמש מנהל כאן ספרייה משלו – תשבצים, התקדמות וכתב יד.</p>
-  <input id="dName" placeholder="השם שלך" autocomplete="off">
-  <button type="button" class="btn pri wide" id="dStart">התחלה</button>
-  <button type="button" class="lnk" id="dHave">כבר יש לי קוד ממכשיר אחר</button>
+  <h2>שם משתמש</h2>
+  <p>הספרייה שלך – תשבצים, התקדמות וכתב יד – נשמרת לפי שם המשתמש. בכל מכשיר שתיכנסו עם אותו שם תראו את אותה ספרייה.</p>
+  <input id="dName" placeholder="שם משתמש" autocomplete="off" autocapitalize="off">
+  <small class="hint2">כדאי לבחור שם ייחודי (למשל gil.b) – כל מי שיקליד את אותו שם יראה את אותה ספרייה.</small>
+  <button type="button" class="btn pri wide" id="dStart">כניסה</button>
  </div>
  <div id="dSet" hidden>
   <h2>הגדרות</h2>
-  <label class="fld">שם (לא חובה)<input id="sName" autocomplete="off" placeholder="למשל: גיל"></label>
-  <div class="fld">הקוד האישי שלך<div class="code" id="sCode"></div><small>כדי להמשיך מאותה נקודה במכשיר נוסף (אייפון/אייפד), בוחרים שם "כבר יש לי קוד" ומקלידים את הקוד הזה.</small></div>
-  <button type="button" class="btn wide" id="sCopy">העתקת הקוד</button>
+  <div class="fld">שם המשתמש שלך<div class="code" id="sUser"></div><small>במכשיר נוסף נכנסים עם אותו שם משתמש ורואים את אותה ספרייה.</small></div>
+  <button type="button" class="btn wide" id="sChange">החלפת שם משתמש</button>
   <button type="button" class="btn wide" id="sImport">ייבוא התשבצים וההתקדמות מהגרסה הקודמת</button>
-  <button type="button" class="btn wide" id="sSwitch">חיבור עם קוד אחר</button>
   <button type="button" class="btn pri wide" id="sClose">סגירה</button>
  </div>
  <div id="dCode" hidden>
@@ -594,20 +593,26 @@ const newCode=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>'abcdef
 function dlg(which){$('#dlg').classList.add('show');['dWelcome','dSet','dCode'].forEach(x=>$('#'+x).hidden=x!==which)}
 const closeDlg=()=>$('#dlg').classList.remove('show');
 async function setMe(m){me=m;await idb.set('kv','me',m);try{localStorage.setItem('tm-me',JSON.stringify(m))}catch{}}
-$('#dStart').onclick=async()=>{const n=$('#dName').value.trim();if(!n){$('#dName').focus();return}await setMe({code:newCode(),name:n});closeDlg();start()};
-$('#dHave').onclick=()=>{dlg('dCode');$('#cBack').onclick=()=>dlg(me?'dSet':'dWelcome')};
-$('#cGo').onclick=async()=>{const c=$('#cCode').value.trim().toLowerCase().replace(/\s/g,'');if(!/^[a-z0-9]{8,32}$/.test(c)){toast('הקוד לא תקין');return}
- await setMe({code:c,name:me?.name||''});for(const s of ['kv','img','ink','ans','q'])for(const k of await idb.keys(s))if(!(s==='kv'&&k==='me'))await idb.del(s,k);
- puzzles=[];prog={};tpl={};thumbs={};closeDlg();toast('מתחבר…');await start();try{const u=await api('user');if(u.name){me.name=u.name;await setMe(me)}}catch{}};
-$('#setB').onclick=()=>{$('#sName').value=me?.name||'';$('#sCode').textContent=me?.code||'';dlg('dSet')};
-$('#sClose').onclick=async()=>{const n=$('#sName').value.trim();if(n!==me.name){me.name=n;await setMe(me);enqueue('name','setName',{name:n})}closeDlg()};
-$('#sCopy').onclick=()=>{try{navigator.clipboard.writeText(me.code);toast('הקוד הועתק')}catch{toast(me.code)}};
-$('#sSwitch').onclick=()=>{dlg('dCode');$('#cBack').onclick=()=>dlg('dSet')};
+// the library is kept under a key made from the user name, so the same name opens the same library on every device
+const normUser=u=>u.trim().toLowerCase().replace(/\s+/g,' ');
+async function codeFor(u){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tartei:'+normUser(u)));return 'u'+[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,23)}
+async function useUser(u){u=normUser(u);if(!u){$('#dName').focus();return}const code=await codeFor(u),old=me&&me.code;
+ if(old===code){closeDlg();return}
+ if(me&&me.user){// a different user on this device: their own library, nothing moves
+  for(const s of ['kv','ink','ans','q'])for(const k of await idb.keys(s))if(!(s==='kv'&&k==='me'))await idb.del(s,k);
+  await setMe({code,name:u,user:u});closeDlg();puzzles=[];prog={};tpl={};thumbs={};render();await start();return}
+ await setMe({code,name:u,user:u});if(old)await enqueue('merge:'+old,'merge',{from:old});   // whatever was on this device moves to the user name
+ closeDlg();toast('נכנסת כ'+u+' – מסנכרן…');await load();netLine();await flushQ();await refresh(true)}
+$('#dStart').onclick=()=>useUser($('#dName').value);
+$('#dName').addEventListener('keydown',e=>{if(e.key==='Enter')useUser($('#dName').value)});
+$('#setB').onclick=()=>{$('#sUser').textContent=me?.user||'';dlg('dSet')};
+$('#sClose').onclick=()=>closeDlg();
+$('#sChange').onclick=()=>{$('#dName').value='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),200)};
 $('#sImport').onclick=async()=>{if(!await ask('לייבא לספרייה שלך את התשבצים, ההתקדמות וכתב היד מהגרסה הקודמת?'))return;closeDlg();toast('מייבא…');
  try{const n=await api('importLegacy');await refresh(true);toast(`יובאו ${n} תשבצים`)}catch(e){toast('הייבוא נכשל: '+e.message)}};
 async function start(){await load();netLine();await refresh();flushQ()}
 (async()=>{me=(await idb.get('kv','me'))||(()=>{try{return JSON.parse(localStorage.getItem('tm-me'))}catch{return null}})();
- if(!me)await setMe({code:newCode(),name:''});start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
+ if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>

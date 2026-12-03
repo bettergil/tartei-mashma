@@ -502,3 +502,21 @@ function inkFileU_(code, id, create) {
   if (it.hasNext()) return it.next();
   return create ? f.createFile(name, '{"s":[]}', 'application/json') : null;
 }
+
+/** move/merge one user's library into another (used when a user picks a user name: the library moves to it) */
+API_.merge = function (q) {
+  if (!/^[a-z0-9]{8,32}$/.test(q.from || '') || q.from === q.code) return 0;
+  var n = withLock_(function () {
+    var a = loadUser_(q.from), b = loadUser_(q.code);
+    Object.keys(a.lib).forEach(function (id) { if (!b.lib[id] && b.deleted.indexOf(id) < 0) b.lib[id] = a.lib[id]; });
+    a.seen.forEach(function (id) { if (b.seen.indexOf(id) < 0) b.seen.push(id); });
+    a.deleted.forEach(function (id) { if (b.deleted.indexOf(id) < 0) b.deleted.push(id); delete b.lib[id]; });
+    Object.keys(a.progress).forEach(function (id) { var x = a.progress[id], y = b.progress[id]; if (!y || (x.updated || 0) > (y.updated || 0)) b.progress[id] = x; });
+    Object.keys(a.tpl).forEach(function (k) { if (!b.tpl[k]) b.tpl[k] = a.tpl[k]; });
+    b.name = b.name || a.name; if (!b.lastSync || (a.lastSync && a.lastSync > b.lastSync)) b.lastSync = a.lastSync;
+    saveUser_(q.code, b); return Object.keys(b.lib).length;
+  });
+  var f = usersFolder_(), it = f.searchFiles("title contains 'ink-" + q.from + "-'");
+  while (it.hasNext()) { var x = it.next(), id = x.getName().replace('ink-' + q.from + '-', '').replace(/\.json$/, ''); if (!inkFileU_(q.code, id, false)) x.setName('ink-' + q.code + '-' + id + '.json'); }
+  return n;
+};
