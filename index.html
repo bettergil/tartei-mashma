@@ -101,6 +101,7 @@ body.cal #calp{display:flex}
 .toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:999px;font-size:14px;z-index:20;max-width:90vw;box-shadow:0 8px 30px #0003}
 .toast:empty{display:none}
 .spin svg,#syncMsg svg{animation:sp 1s linear infinite}
+#syncB{touch-action:manipulation}#syncB.press{transform:scale(.95);filter:brightness(.9)}
 #syncMsg{display:flex;align-items:center;gap:12px;margin:4px 18px 10px;padding:14px 16px;border-radius:16px;background:#eef2ff;border:1px solid #c7d2fe;color:#1e3a8a;font-size:14px;line-height:1.5}
 #syncMsg[hidden]{display:none}#syncMsg b{display:block;font-size:15px}#syncMsg .i{width:26px;height:26px;flex:none;color:#4338ca}@keyframes sp{to{transform:rotate(360deg)}}
 .spin{opacity:.8;pointer-events:none}
@@ -176,7 +177,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.31</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.32</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="שם המשתמש – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -408,8 +409,14 @@ async function doSync(first){if(syncing)return;if(!online()){toast('אין חי�
    if(!(r.errors||[]).some(e=>/הזמן נגמר/.test(e)))break;$('#smT').textContent='ממשיכים להוריד… ('+added+' עד עכשיו)'}
   toast(added?`נוספו ${added} תשבצים${failed?` (${failed} בלי תמונה)`:''}`:'אין תשבצים חדשים')}
  catch(e){toast('ההורדה נכשלה: '+(e&&e.message||e))}
- finally{syncing=false;$('#syncMsg').hidden=true;render();render();b.classList.remove('spin');b.querySelector('span').textContent='סנכרן'}}
-$('#syncB').onclick=()=>doSync(!puzzles.length);
+ finally{syncing=false;$('#syncMsg').hidden=true;render();b.classList.remove('spin');b.querySelector('span').textContent='סנכרן'}}
+// iOS sometimes drops the click when the finger moves a hair (the row can scroll sideways), so a short tap
+// is taken from the pointer itself; the click that may follow is ignored
+{const b=$('#syncB');let p=null,last=0;const go=()=>{last=Date.now();if(syncing){toast('הסנכרון כבר רץ – רגע…');return}doSync(!puzzles.length)};
+ b.addEventListener('pointerdown',e=>{p={x:e.clientX,y:e.clientY,t:Date.now()};b.classList.add('press')});
+ b.addEventListener('pointerup',e=>{b.classList.remove('press');if(p&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<24&&Date.now()-p.t<1500)go();p=null});
+ b.addEventListener('pointercancel',()=>{b.classList.remove('press');if(p&&Date.now()-p.t<600)go();p=null});
+ b.addEventListener('click',()=>{if(Date.now()-last>800)go()})}
 
 /* ---------- solver ---------- */
 let cur=null,st=null,sel=-1,dir='h',zoom=1,cal=false,saveT=null,imgOK=false;
@@ -823,7 +830,7 @@ async function start(){await load();netLine();await refresh();flushQ()}
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.31';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.32';$('#sVer').textContent='גרסה '+APP_VER;
 async function hardReload(){try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch{}location.reload()}
 $('#sReload').onclick=hardReload;$('#upd').onclick=hardReload;
 async function checkVer(){if(!online())return;try{const v=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();const nw=!!(v.v&&v.v!==APP_VER);$('#upd').hidden=!nw;$('#sReload').hidden=!nw}catch{}}
