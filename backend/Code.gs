@@ -334,18 +334,24 @@ function fetchAnswers_(p) {
   var page = submit_(jar, f, extra), want = p.date || '';
   var hd = headingDate_(page.html);
   if (want && hd && hd !== want && !p.dateLabel) {
-    // follow the link (or the date list) for the puzzle's own date
-    var dd = ddmmyyyy_(want), lm = page.html.match(new RegExp('<a\\b([^>]*)>\\s*' + dd.replace(/\//g, '\\/') + '\\s*</a>'));
-    if (lm) page = jarFetch_(jar, absUrl_(attr_(lm[1], 'href'), page.url));
-    else {
-      var df = forms_(page.html, page.url).filter(function (x) { return x.selects.some(function (s) { return s.options.some(function (o) { return o.text.indexOf(dd) >= 0; }); }); })[0];
-      if (df) {
-        var ds = df.selects.filter(function (s) { return s.options.some(function (o) { return o.text.indexOf(dd) >= 0; }); })[0], dop = ds.options.filter(function (o) { return o.text.indexOf(dd) >= 0; })[0], ex = {};
-        if (/^https?:|\.php/.test(dop.value)) page = jarFetch_(jar, absUrl_(dop.value, page.url)); else { ex[ds.name] = dop.value; page = submit_(jar, df, ex); }
-      } else return { ok: false, msg: 'באתר אין עדיין פתרונות לתאריך ' + dd, title: best.text };
+    // the group's post date and the paper's date can differ by a few days (weekly puzzles), so take the closest
+    // date the site lists, up to 10 days before or 3 days after the post
+    var dist = function (iso) { return (new Date(iso + 'T12:00:00') - new Date(want + 'T12:00:00')) / 864e5; };
+    var ok = function (iso) { var x = dist(iso); return x >= -10 && x <= 3; };
+    var toIso = function (t) { var m = t.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : ''; };
+    var cands = [], re = /<a\b([^>]*)>\s*(\d{1,2}\/\d{1,2}\/\d{4})\s*<\/a>/g, lm;
+    while ((lm = re.exec(page.html))) cands.push({ iso: toIso(lm[2]), go: { href: attr_(lm[1], 'href') } });
+    forms_(page.html, page.url).forEach(function (df) { df.selects.forEach(function (ds) { ds.options.forEach(function (o) { var iso = toIso(o.text); if (iso) cands.push({ iso: iso, go: { form: df, sel: ds, opt: o } }); }); }); });
+    cands = cands.filter(function (c) { return c.iso && ok(c.iso); }).sort(function (a, b) { return Math.abs(dist(a.iso)) - Math.abs(dist(b.iso)) || dist(a.iso) - dist(b.iso); });
+    if (!(ok(hd) && (!cands.length || Math.abs(dist(hd)) <= Math.abs(dist(cands[0].iso))))) {
+      if (!cands.length) return { ok: false, msg: 'באתר אין עדיין פתרונות לתאריך ' + ddmmyyyy_(want), title: best.text };
+      var g = cands[0].go;
+      if (g.href) page = jarFetch_(jar, absUrl_(g.href, page.url));
+      else if (/^https?:|\.php/.test(g.opt.value)) page = jarFetch_(jar, absUrl_(g.opt.value, page.url));
+      else { var ex = {}; ex[g.sel.name] = g.opt.value; page = submit_(jar, g.form, ex); }
+      hd = headingDate_(page.html);
+      if (hd && !ok(hd)) return { ok: false, msg: 'באתר אין עדיין פתרונות לתאריך ' + ddmmyyyy_(want), title: best.text };
     }
-    hd = headingDate_(page.html);
-    if (hd && hd !== want) return { ok: false, msg: 'באתר אין עדיין פתרונות לתאריך ' + dd, title: best.text };
   }
   // "להצגת כל הפתרונות לחצו כאן"
   var all = page.html.match(/להצגת כל הפתרונות[\s\S]{0,300}?<a\b([^>]*)>/);
@@ -354,6 +360,12 @@ function fetchAnswers_(p) {
   return { ok: n > 0, h: ans.h, v: ans.v, date: hd, title: best.text, url: page.url, msg: n ? '' : 'עדיין אין פתרונות באתר לתשבץ הזה' };
 }
 
+/** Run from the editor: answers for every puzzle by בן־דור/רחמים (change the word to check another setter). */
+function testFind() {
+  var word = 'רחמים', d = load_();
+  Object.keys(d.puzzles).forEach(function (id) { var p = d.puzzles[id]; if ([p.title, p.pub, p.author].join(' ').indexOf(word) < 0) return;
+    var r = getAnswers(id, true); Logger.log(p.date + ' | ' + p.title + ' | ' + p.author + ' → ' + JSON.stringify({ ok: r.ok, msg: r.msg, title: r.title, date: r.date, n: Object.keys(r.h || {}).length })); });
+}
 /** Run from the editor to check the answers for the newest puzzle (see the log). */
 function testAnswers() {
   var d = load_(), ids = Object.keys(d.puzzles).sort(function (a, b) { return (d.puzzles[b].date || '').localeCompare(d.puzzles[a].date || ''); });
