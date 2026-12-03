@@ -167,7 +167,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.21</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.22</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
   <button class="ibtn" id="setB" type="button" aria-label="הגדרות"><svg class="i"><use href="#i-gear"/></svg></button>
@@ -214,7 +214,7 @@ a{color:var(--acc)}
   <button type="button" class="btn" id="tplB">ברירת מחדל לסדרה</button>
   <button type="button" class="btn" id="calCancel">ביטול</button>
   <button type="button" class="btn pri" id="calSave">שמירת הכיול</button>
-  <div class="hint" id="hintF">גררו אצבע על התמונה מפינה אחת של השלד לפינה הנגדית – המסגרת תצויר לפי האצבע. אפשר לדייק בעזרת הנקודות האדומות. אחר כך קבעו מספר שורות ועמודות.</div>
+  <div class="hint" id="hintF">גררו אצבע על התמונה מפינה אחת של השלד לפינה הנגדית – המסגרת תצויר לפי האצבע. אפשר לדייק בעזרת הנקודות האדומות. השורות, העמודות והמשבצות השחורות מזוהות לבד תוך כדי מתיחה.</div>
   <div class="hint" id="hintC" hidden>הקישו על משבצת כדי להפוך אותה משחורה ללבנה ולהפך, או גררו את האצבע על כמה משבצות. <span class="legend"><i style="background:#16181d"></i>שחורה</span> <span class="legend"><i style="border:1px solid #dc2626"></i>לבנה</span></div>
  </div>
  <div id="stage">
@@ -449,12 +449,27 @@ function settle(){if(!st)return;const[x,y,w,h]=st.box,R=st.rows,C=st.cols;st.awa
  st.letters.forEach((L,i)=>{if(L&&isB(i)){const r=Math.floor(i/C),c=i%C;st.away.push([x+(c+.5)*w/C,y+(r+.5)*h/R,L]);st.letters[i]='';if(st.rev)delete st.rev[i]}});
  st.away=st.away.filter(([fx,fy,L])=>{const nc=Math.floor((fx-x)/w*C),nrw=Math.floor((fy-y)/h*R);if(nc<0||nrw<0||nc>=C||nrw>=R)return true;
   const j=nrw*C+nc;if(isB(j))return true;if(!st.letters[j])st.letters[j]=L;return false})}
-function boxDone(old){const o=geom();o.box=old;if(imgOK)blacks();if(o.letters.some(Boolean))remap(o);else settle();save();drawGrid()}
+/* stretching the frame re-reads the grid inside it as you go: rows and columns come from the spacing of the grid
+   lines inside the frame (so grids that are not square or not symmetric work), and black cells are read again */
+let pxFor=null,pxC=null,fitQ=false;
+function pxCached(){if(!imgOK)return null;if(pxFor!==cur?.id||!pxC){pxC=pixels();pxFor=cur?.id}return pxC}
+function fitFrame(snap){const P=pxCached();if(!P)return;const{W,H}=P;let[x,y,w,h]=st.box;
+ const read=()=>{const px=.02*w,py=.02*h,x0=Math.max(0,Math.floor((x-px)*W)),x1=Math.min(W,Math.ceil((x+w+px)*W)),y0=Math.max(0,Math.floor((y-py)*H)),y1=Math.min(H,Math.ceil((y+h+py)*H));
+  return x1-x0>20&&y1-y0>20?[chain(runs(P,x0,x1,y0,y1,true),x0),chain(runs(P,x0,x1,y0,y1,false),y0)]:[null,null]};
+ let[cv,ch]=read();
+ if(snap){// edges that sit close to a grid line move onto it
+  const near=(v,c)=>{if(!c)return v;let b=v;c.lines.forEach(l=>{if(Math.abs(l-v)<.35*c.p&&Math.abs(l-v)<Math.abs(b-v))b=l});return b};
+  const l=near(x*W,cv)/W,r=near((x+w)*W,cv)/W,t=near(y*H,ch)/H,b=near((y+h)*H,ch)/H;if(r-l>.02&&b-t>.02){x=l;w=r-l;y=t;h=b-t;st.box=[x,y,w,h]}}
+ const pv=cv?cv.p:ch?ch.p:0,ph=ch?ch.p:pv;if(!pv||!ph)return;
+ const C=Math.round(w*W/pv),R=Math.round(h*H/ph);if(C>=3&&R>=3&&C<=40&&R<=40){st.cols=C;st.rows=R}
+ blacks(P);$('#nR').textContent=st.rows;$('#nC').textContent=st.cols}
+function fitLive(){if(fitQ)return;fitQ=true;requestAnimationFrame(()=>{fitQ=false;if(!st||!cal)return;fitFrame(false);drawGrid()})}
+function boxDone(o){fitFrame(true);if(o.letters.some(Boolean)||(st.away||[]).length)remap(o);else settle();save();layout()}
 /* frame mode: draw the grid's frame with one finger */
 let rect=null;
-onDrag($('#wrap'),(x,y,t)=>{if(!cal||calMode!=='frame'||t.closest('.h'))return false;rect={p:imFrac(x,y),box:[...st.box],moved:false};return true},
- (x,y)=>{const[a,b]=rect.p,[c,d]=imFrac(x,y);if(Math.abs(c-a)<.02||Math.abs(d-b)<.02)return;rect.moved=true;st.box=[Math.min(a,c),Math.min(b,d),Math.abs(c-a),Math.abs(d-b)];drawGrid()},
- cancel=>{const r=rect;rect=null;if(cancel||!r.moved){st.box=r.box;drawGrid()}else boxDone(r.box)});
+onDrag($('#wrap'),(x,y,t)=>{if(!cal||calMode!=='frame'||t.closest('.h'))return false;rect={p:imFrac(x,y),box:[...st.box],g:geom(),moved:false};return true},
+ (x,y)=>{const[a,b]=rect.p,[c,d]=imFrac(x,y);if(Math.abs(c-a)<.02||Math.abs(d-b)<.02)return;rect.moved=true;st.box=[Math.min(a,c),Math.min(b,d),Math.abs(c-a),Math.abs(d-b)];fitLive()},
+ cancel=>{const r=rect;rect=null;if(cancel||!r.moved){st.box=r.box;drawGrid()}else boxDone(r.g)});
 $('#calSave').onclick=()=>{calSnap=null;setCal(false);save();flush();toast('הכיול נשמר')};
 // cancel: everything goes back to how it was when calibration was opened
 $('#calCancel').onclick=()=>{if(calSnap){const keep=st.mode;st=JSON.parse(calSnap);st.mode=keep}calSnap=null;setCal(false);save();flush();drawGrid();toast('הכיול בוטל')};
@@ -475,9 +490,9 @@ function resize(dr,dc){const R=st.rows,C=st.cols,R2=R+dr,C2=C+dc;if(R2<3||C2<3||
  st.rows=R2;st.cols=C2;st.black=nb.join('');st.letters=nl;settle();$('#nR').textContent=R2;$('#nC').textContent=C2;save();layout()}
 $$('#calp [data-s]').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;b.dataset.s==='r'?resize(d,0):resize(0,d)});
 let drag=null;
-$$('.h').forEach(h=>onDrag(h,()=>{if(!cal)return false;drag={k:h.dataset.k,box:[...st.box]};return true},
- (X,Y)=>{const[fx,fy]=imFrac(X,Y);let[x,y,w,hh]=st.box,x2=x+w,y2=y+hh;const k=drag.k;if(k[1]==='l')x=Math.min(fx,x2-.02);else x2=Math.max(fx,x+.02);if(k[0]==='t')y=Math.min(fy,y2-.02);else y2=Math.max(fy,y+.02);st.box=[x,y,x2-x,y2-y];drawGrid()},
- ()=>{const old=drag.box;drag=null;boxDone(old)}));
+$$('.h').forEach(h=>onDrag(h,()=>{if(!cal)return false;drag={k:h.dataset.k,g:geom()};return true},
+ (X,Y)=>{const[fx,fy]=imFrac(X,Y);let[x,y,w,hh]=st.box,x2=x+w,y2=y+hh;const k=drag.k;if(k[1]==='l')x=Math.min(fx,x2-.02);else x2=Math.max(fx,x+.02);if(k[0]==='t')y=Math.min(fy,y2-.02);else y2=Math.max(fy,y+.02);st.box=[x,y,x2-x,y2-y];fitLive()},
+ ()=>{const g=drag.g;drag=null;boxDone(g)}));
 function pixels(){const im=$('#im');if(!imgOK)return null;const s=Math.min(1,1400/im.naturalWidth),W=Math.round(im.naturalWidth*s),H=Math.round(im.naturalHeight*s);
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,W,H);
  try{const d=g.getImageData(0,0,W,H).data,L=new Uint8Array(W*H),M=new Uint8Array(W*H);
@@ -749,7 +764,7 @@ async function start(){await load();netLine();await refresh();flushQ()}
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-const APP_VER='3.21';$('#sVer').textContent='גרסה '+APP_VER;
+const APP_VER='3.22';$('#sVer').textContent='גרסה '+APP_VER;
 async function hardReload(){try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch{}location.reload()}
 $('#sReload').onclick=hardReload;$('#upd').onclick=hardReload;
 async function checkVer(){if(!online())return;try{const v=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();const nw=!!(v.v&&v.v!==APP_VER);$('#upd').hidden=!nw;$('#sReload').hidden=!nw}catch{}}
