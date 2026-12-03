@@ -110,10 +110,10 @@ body.cal #calp{display:flex}
 .shead{display:flex;align-items:center;justify-content:space-between}
 .scard{background:var(--bg);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
 .scard h3{margin:0;font-size:14px;font-weight:600;color:var(--mute)}.scard small{font-size:12px;color:var(--mute)}
-.srow{display:flex;align-items:center;gap:12px}.srow small{display:block;font-size:12px;color:var(--mute)}.srow b{font-size:18px}
+.srow{display:flex;align-items:center;gap:12px}.srow small{display:block;font-size:12px;color:var(--mute)}.srow b{font-size:24px;line-height:1.2}
 .avatar{width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:700 20px Rubik,system-ui,sans-serif;flex:none;text-transform:uppercase}
 .chipbtn{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:36px;padding:0 14px;font-weight:500;color:var(--acc)}
-.joincode{flex:1;font:700 30px ui-monospace,monospace;letter-spacing:6px;direction:ltr;text-align:center;color:var(--ink);user-select:all;-webkit-user-select:all}
+.joincode{flex:1;font:600 20px ui-monospace,monospace;letter-spacing:3px;direction:ltr;text-align:center;color:var(--ink);user-select:all;-webkit-user-select:all}
 .scard.list{padding:4px}.sitem{display:flex;align-items:center;gap:12px;border:0;background:none;min-height:50px;padding:0 12px;border-radius:12px;text-align:start;font-size:16px;width:100%}
 .sitem+.sitem{border-top:1px solid var(--line);border-radius:0}.sitem[hidden]+.sitem{border-top:0}.sitem svg{color:var(--acc)}.sitem.upd{color:var(--acc);font-weight:600}
 .fld{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}.fld small{font-size:12px}
@@ -165,7 +165,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.13</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.14</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
   <button class="ibtn" id="setB" type="button" aria-label="הגדרות"><svg class="i"><use href="#i-gear"/></svg></button>
@@ -245,7 +245,7 @@ a{color:var(--acc)}
    <div class="srow"><span class="avatar" id="sAv"></span><div class="grow"><small>מחובר בשם</small><b id="sUser"></b></div><button type="button" class="chipbtn" id="sChange">החלפה</button></div>
   </section>
   <section class="scard">
-   <h3>חיבור מכשיר נוסף</h3>
+   <h3>קוד סנכרון בין מכשירים</h3>
    <div class="srow"><div class="joincode" id="sJoin">…</div><button type="button" class="chipbtn" id="sCopyJ">העתקה</button></div>
    <small>במכשיר השני נכנסים עם אותו שם משתמש, ובפעם הראשונה מקלידים את הקוד הזה.</small>
   </section>
@@ -679,7 +679,7 @@ async function start(){await load();netLine();await refresh();flushQ()}
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-const APP_VER='3.13';$('#sVer').textContent='גרסה '+APP_VER;
+const APP_VER='3.14';$('#sVer').textContent='גרסה '+APP_VER;
 async function hardReload(){try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch{}location.reload()}
 $('#sReload').onclick=hardReload;$('#upd').onclick=hardReload;
 async function checkVer(){if(!online())return;try{const v=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();const nw=!!(v.v&&v.v!==APP_VER);$('#upd').hidden=!nw;$('#sReload').hidden=!nw}catch{}}
