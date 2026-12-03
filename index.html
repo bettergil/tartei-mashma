@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>תרתי משמע</title>
+<meta name="theme-color" content="#2f5bea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="תרתי משמע">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f7;--card:#fff;--ink:#15171c;--mute:#6b7080;--line:#e3e5ec;--acc:#2f5bea;--acc2:#e8eeff;--hl:#ffd84a;--ok:#16a34a;--bad:#dc2626;--sh:0 1px 2px #0000000d,0 6px 20px #0000000f}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#1a1d24;--ink:#eceef3;--mute:#9aa0ae;--line:#2a2f3a;--acc:#7c9bff;--acc2:#1e2742;--sh:0 1px 2px #0006,0 6px 20px #0005}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding-top:env(safe-area-inset-top);background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:500}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 4px 14px #2f5bea40}
+.btn:active{transform:scale(.97)}
+/* app bar */
+.appbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.ab{max-width:1200px;margin:0 auto;padding:14px 18px 10px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--acc);display:grid;place-items:center;box-shadow:0 4px 14px #2f5bea40}
+.logo svg{width:26px;height:26px}
+.ttl{font:700 26px/1.05 "Frank Ruhl Libre",serif;margin:0}
+.sub{font-size:13px;color:var(--mute)}
+.ver{font:500 12px Rubik,sans-serif;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 8px;vertical-align:middle}
+.grow{flex:1}
+.filters{max-width:1200px;margin:0 auto;padding:0 18px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;min-height:38px;padding:0 14px;border-radius:999px;color:var(--mute);font-weight:500}
+.seg button.on{background:var(--ink);color:var(--card)}
+select,.search input{min-height:44px;border:1px solid var(--line);border-radius:999px;padding:0 14px;background:var(--card);font-size:16px}
+.search{position:relative;flex:1 1 180px;max-width:320px}.search input{width:100%;padding-inline-start:40px}
+.search svg{position:absolute;inset-inline-start:12px;top:12px;color:var(--mute)}
+main{max-width:1200px;margin:0 auto;padding:6px 18px 80px}
+.pile h2{display:flex;align-items:center;gap:10px;font:700 22px/1.2 "Frank Ruhl Libre",serif;margin:26px 0 12px}
+.chip{font:500 12px Rubik;background:var(--acc2);color:var(--acc);padding:2px 10px;border-radius:999px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.card{position:relative;background:var(--card);border-radius:18px;overflow:hidden;box-shadow:var(--sh);cursor:pointer;transition:transform .15s}
+.card:active{transform:scale(.98)}
+.thumb{aspect-ratio:4/3;background:#fff center top/cover no-repeat;border-bottom:1px solid var(--line);display:grid;place-items:center;color:#b5b9c4}
+.thumb svg{width:48px;height:48px}
+.cb{padding:12px 14px 14px}
+.cb b{display:block;font-weight:600;line-height:1.3}
+.cb .m{font-size:13px;color:var(--mute);margin-top:2px}
+.prog{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--mute)}
+.bar{flex:1;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:9px}
+.done .bar i{background:var(--ok)}.done .prog{color:var(--ok);font-weight:600}
+.del{position:absolute;top:8px;inset-inline-start:8px;width:36px;height:36px;border-radius:50%;border:0;background:#ffffffe6;color:#555;display:grid;place-items:center;box-shadow:0 1px 4px #0002}
+.del svg{width:18px;height:18px}
+.del.arm{width:auto;padding:0 12px;border-radius:999px;background:var(--bad);color:#fff;font-size:13px}
+.empty{padding:60px 0;color:var(--mute);text-align:center}
+/* solver */
+#solver{display:none;flex-direction:column;height:calc(100dvh - env(safe-area-inset-top));background:var(--bg);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.solving #solver{display:flex}body.solving #home{display:none}
+.sbar{display:flex;gap:10px;align-items:center;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.ibtn{width:44px;height:44px;border-radius:50%;border:0;background:none;display:grid;place-items:center;flex:none}
+.ibtn:active{background:var(--acc2)}
+.sbar h1{font:700 20px/1.15 "Frank Ruhl Libre",serif;margin:0}
+.sbar .m{font-size:13px;color:var(--mute)}
+#stage{flex:1;overflow:auto;position:relative;touch-action:pan-x pan-y;direction:ltr;-webkit-overflow-scrolling:touch}
+#wrap{position:relative;margin:12px auto 40px;background:#fff;box-shadow:var(--sh);border-radius:6px}
+#wrap img{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:6px}
+#ov{position:absolute;display:grid}
+.c{display:grid;place-items:center;font-weight:600;color:var(--acc);text-shadow:0 0 3px #fff,0 0 2px #fff;cursor:pointer}
+@media(prefers-color-scheme:dark){.c{color:#1f45d1}}
+.c.w{background:rgba(47,91,234,.14)}.c.s{background:rgba(255,216,74,.65);box-shadow:inset 0 0 0 2px #e0a800}
+.calc #ov{touch-action:none}.calf #ov{pointer-events:none}.calf #wrap{touch-action:none;cursor:crosshair}
+.tabs{display:inline-flex;background:var(--card);border-radius:999px;padding:3px;border:1px solid var(--line)}.tabs button{border:0;background:none;min-height:38px;padding:0 16px;border-radius:999px;font-weight:600;color:var(--mute)}.tabs button.on{background:var(--acc);color:#fff}
+.cal .c{box-shadow:inset 0 0 0 1px rgba(220,38,38,.45);background:rgba(255,255,255,.25)}
+.cal .c.b{background:rgba(15,17,22,.82);box-shadow:inset 0 0 0 1px #000}
+.cal .c.b::after{content:"";width:40%;height:40%;background:linear-gradient(45deg,transparent 44%,#fff 44%,#fff 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,#fff 44%,#fff 56%,transparent 56%)}
+.legend{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}.legend i{width:16px;height:16px;border-radius:3px;display:inline-block}
+.h{position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--bad);border:3px solid #fff;box-shadow:0 2px 6px #0005;touch-action:none;z-index:3;display:none}
+.cal .h{display:block}
+.dock{display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center;justify-content:center;background:var(--card);padding:4px 8px;border-bottom:1px solid var(--line);flex:none}
+.dock button{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;border-radius:999px;min-width:58px;min-height:52px;padding:4px 10px;font-size:11px;color:var(--mute);font-weight:500}
+.dock button svg{color:var(--ink)}
+.dock button.on{background:var(--acc);color:#fff}.dock button.on svg{color:#fff}
+.dock button.arm{background:var(--bad);color:#fff}.dock button.arm svg{color:#fff}
+.dock .sep{width:1px;height:30px;background:var(--line);flex:none}
+#calp{display:none;background:var(--acc2);border-bottom:1px solid var(--line);padding:10px 14px;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;flex:none}
+body.cal #calp{display:flex}
+.num{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px;color:var(--mute)}
+.num button{width:36px;height:36px;border-radius:50%;border:0;background:var(--card);font-size:20px;line-height:1;box-shadow:0 1px 3px #0002}
+.num output{min-width:30px;text-align:center;font-size:17px;font-weight:600;color:var(--ink)}.num input{width:44px;border:0;background:none;text-align:center;font-size:17px;font-weight:600;color:var(--ink);-moz-appearance:textfield}
+.num input::-webkit-inner-spin-button{display:none}
+#calp .hint{width:100%;font-size:13px;color:var(--mute)}
+#key{position:absolute;opacity:0;width:20px;height:20px;font-size:16px;border:0;padding:0;z-index:-1}
+#noimg{max-width:520px;margin:40px auto;padding:24px;background:var(--card);border-radius:18px;box-shadow:var(--sh);direction:rtl}
+#noimg h3{font:700 22px "Frank Ruhl Libre",serif;margin:0 0 8px}
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:999px;font-size:14px;z-index:20;max-width:90vw;box-shadow:0 8px 30px #0003}
+.toast:empty{display:none}
+.spin svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.spin{opacity:.8;pointer-events:none}
+.dlg{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:40;padding:20px}.dlg.show{display:flex}
+.dlg .box{background:var(--card);border-radius:22px;padding:24px;max-width:420px;width:100%;box-shadow:0 20px 60px #0005;display:flex;flex-direction:column;gap:12px}
+.dlg h2{font:700 24px "Frank Ruhl Libre",serif;margin:0}.dlg p{margin:0;color:var(--mute)}
+.dlg input{min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:17px;background:var(--bg);width:100%}
+.dlg .wide{width:100%}.lnk{border:0;background:none;color:var(--acc);min-height:40px;font-weight:500}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}.fld small{font-size:12px}
+.code{font:700 22px ui-monospace,monospace;letter-spacing:2px;color:var(--ink);background:var(--bg);border-radius:12px;padding:10px;text-align:center;direction:ltr;user-select:all;-webkit-user-select:all}
+.off{color:#c2410c!important}
+.c.r{color:#c2410c}.c.sol{color:#15803d}
+#qB{position:absolute;z-index:5;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid #fff;background:#f59e0b;color:#fff;font:700 19px Rubik,sans-serif;box-shadow:0 2px 8px #0004;display:none;padding:0}
+#qB.show{display:block}.inkmode #qB,.cal #qB{display:none!important}
+#modal{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:30;padding:20px}
+#modal.show{display:flex}
+#modal .box{background:var(--card);border-radius:20px;padding:22px;max-width:380px;width:100%;box-shadow:0 20px 60px #0005;text-align:center}
+#modal p{margin:0 0 18px;font-size:17px;line-height:1.5}
+#modal .row{display:flex;gap:10px;justify-content:center}
+#ink{position:absolute;left:0;top:0;width:100%;height:100%;z-index:4;border-radius:6px;pointer-events:none}
+.inkmode #ink{pointer-events:auto;touch-action:none}.inkmode #ov{pointer-events:none}.inkmode .h{display:none}
+.inkonly{display:none!important}.inkmode .inkonly{display:flex!important}.inkmode .typeonly{display:none!important}
+.dock button.sel{background:var(--acc2);color:var(--acc)}.dock button.sel svg{color:var(--acc)}
+.sw{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+a{color:var(--acc)}
+@media(max-width:600px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ttl{font-size:22px}.dock button{min-width:44px;min-height:48px;padding:3px 4px;font-size:10px}.dock .sep{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></symbol>
+ <symbol id="i-sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8"/><path d="M21 4v5h-5M3 20v-5h5"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+ <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+ <symbol id="i-h" viewBox="0 0 24 24"><path d="M20 12H4M8 8l-4 4 4 4"/></symbol>
+ <symbol id="i-v" viewBox="0 0 24 24"><path d="M12 4v16M8 16l4 4 4-4"/></symbol>
+ <symbol id="i-zin" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6M11 8v6"/></symbol>
+ <symbol id="i-zout" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/></symbol>
+ <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+ <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 12h16M12 4v16"/><circle cx="4" cy="4" r="1.5" fill="currentColor"/><circle cx="20" cy="20" r="1.5" fill="currentColor"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+ <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h0M10 10h0M14 10h0M18 10h0M7 14h10"/></symbol>
+ <symbol id="i-rub" viewBox="0 0 24 24"><path d="M16 3l5 5-11 11H5v-5L16 3z"/><path d="M5 19h14"/></symbol>
+ <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14l-5-5 5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+ <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+ <symbol id="i-erase" viewBox="0 0 24 24"><path d="M20 20H9L4 15l10-10 6 6-7 7"/></symbol>
+</svg>
+<div id="home">
+<header class="appbar">
+ <div class="ab">
+  <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.0</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <span class="grow"></span>
+  <button class="ibtn" id="setB" type="button" aria-label="הגדרות"><svg class="i"><use href="#i-gear"/></svg></button>
+  <div style="text-align:center"><button class="btn pri" id="syncB" type="button"><svg class="i"><use href="#i-sync"/></svg><span>תשבצים חדשים</span></button><div class="sub" id="last"></div></div>
+ </div>
+ <div class="filters">
+  <div class="seg" role="group" aria-label="מיון"><button type="button" data-g="author" class="on">כותב</button><button type="button" data-g="date">תאריך</button><button type="button" data-g="pub">עיתון</button></div>
+  <select id="range" aria-label="טווח"><option value="7">השבוע</option><option value="14">שבועיים</option><option value="all">הכול</option></select>
+  <label class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="q" placeholder="חיפוש" aria-label="חיפוש"></label>
+ </div>
+</header>
+<main id="lib"><p class="empty">טוען…</p></main>
+</div>
+
+<section id="solver">
+ <div class="sbar">
+  <button type="button" class="ibtn" id="back" aria-label="חזרה"><svg class="i"><use href="#i-back"/></svg></button>
+  <div class="grow"><h1 id="sT"></h1><div class="m" id="sM"></div></div>
+ </div>
+ <div class="dock" id="dock">
+  <button type="button" id="typeB"><svg class="i"><use href="#i-key"/></svg><span>הקלדה</span></button>
+  <button type="button" id="penB"><svg class="i"><use href="#i-pen"/></svg><span>עט</span></button>
+  <span class="sep"></span>
+  <button type="button" id="colB" class="inkonly"><span class="sw" id="sw" style="background:#1a46d6"></span><span>צבע</span></button>
+  <button type="button" id="rubB" class="inkonly"><svg class="i"><use href="#i-rub"/></svg><span>מחק</span></button>
+  <button type="button" id="undoB" class="inkonly"><svg class="i"><use href="#i-undo"/></svg><span>ביטול</span></button>
+  <button type="button" id="dirB" class="typeonly"><svg class="i"><use href="#i-h"/></svg><span>מאוזן</span></button>
+  <span class="sep"></span>
+  <button type="button" id="zo"><svg class="i"><use href="#i-zout"/></svg><span>הקטנה</span></button>
+  <button type="button" id="zf"><svg class="i"><use href="#i-fit"/></svg><span>התאמה</span></button>
+  <button type="button" id="zi"><svg class="i"><use href="#i-zin"/></svg><span>הגדלה</span></button>
+  <span class="sep"></span>
+  <button type="button" id="solB"><svg class="i"><use href="#i-eye"/></svg><span>פתרון</span></button>
+  <button type="button" id="calB" class="typeonly"><svg class="i"><use href="#i-cal"/></svg><span>כיול</span></button>
+  <button type="button" id="doneB"><svg class="i"><use href="#i-check"/></svg><span>נפתר</span></button>
+  <button type="button" id="clrB"><svg class="i"><use href="#i-erase"/></svg><span>ניקוי</span></button>
+  <button type="button" id="delB"><svg class="i"><use href="#i-trash"/></svg><span>מחיקה</span></button>
+ </div>
+ <div id="calp">
+  <div class="tabs" role="group" aria-label="מה עורכים"><button type="button" data-m="frame">1. מסגרת</button><button type="button" data-m="cells">2. משבצות</button></div>
+  <span class="num">שורות <button type="button" data-s="r" data-d="-1" aria-label="להוריד שורה מלמעלה">−</button><output id="nR"></output><button type="button" data-s="r" data-d="1" aria-label="להוסיף שורה למעלה">+</button></span>
+  <span class="num">עמודות <button type="button" data-s="c" data-d="-1" aria-label="להוריד עמודה מימין">−</button><output id="nC"></output><button type="button" data-s="c" data-d="1" aria-label="להוסיף עמודה מימין">+</button></span>
+  <button type="button" class="btn" id="autoB">זיהוי מחדש</button>
+  <button type="button" class="btn" id="tplB">ברירת מחדל לסדרה</button>
+  <button type="button" class="btn pri" id="calSave">שמירת הכיול</button>
+  <div class="hint" id="hintF">גררו אצבע על התמונה מפינה אחת של השלד לפינה הנגדית – המסגרת תצויר לפי האצבע. אפשר לדייק בעזרת הנקודות האדומות. אחר כך קבעו מספר שורות ועמודות.</div>
+  <div class="hint" id="hintC" hidden>הקישו על משבצת כדי להפוך אותה משחורה ללבנה ולהפך, או גררו את האצבע על כמה משבצות. <span class="legend"><i style="background:#16181d"></i>שחורה</span> <span class="legend"><i style="border:1px solid #dc2626"></i>לבנה</span></div>
+ </div>
+ <div id="stage">
+  <div id="wrap"><img id="im" alt="התשבץ"><div id="ov"></div><canvas id="ink"></canvas><button type="button" id="qB" aria-label="הצגת התשובה למילה">?</button>
+   <div class="h" data-k="tl"></div><div class="h" data-k="tr"></div><div class="h" data-k="bl"></div><div class="h" data-k="br"></div>
+  </div>
+  <div id="noimg" hidden>
+   <h3>אין תמונה לתשבץ הזה</h3>
+   <p>ההורדה האוטומטית לא הצליחה. אפשר <a id="dl" target="_blank" rel="noopener">לפתוח את התמונה בקבוצה</a>, לשמור ולבחור אותה כאן.</p>
+   <button type="button" class="btn pri" id="oneBtn">בחירת תמונה</button><input type="file" id="one" accept="image/*" hidden>
+  </div>
+  <input id="key" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="הקלדת אות">
+ </div>
+</section>
+<div class="toast" id="toast" role="status"></div>
+<div id="dlg" class="dlg" role="dialog" aria-modal="true"><div class="box">
+ <div id="dWelcome">
+  <h2>ברוכים הבאים לתרתי משמע</h2>
+  <p>איך קוראים לך? כל משתמש מנהל כאן ספרייה משלו – תשבצים, התקדמות וכתב יד.</p>
+  <input id="dName" placeholder="השם שלך" autocomplete="off">
+  <button type="button" class="btn pri wide" id="dStart">התחלה</button>
+  <button type="button" class="lnk" id="dHave">כבר יש לי קוד ממכשיר אחר</button>
+ </div>
+ <div id="dSet" hidden>
+  <h2>הגדרות</h2>
+  <label class="fld">השם שלך<input id="sName" autocomplete="off"></label>
+  <div class="fld">הקוד האישי שלך<div class="code" id="sCode"></div><small>כדי להמשיך מאותה נקודה במכשיר נוסף (אייפון/אייפד), בוחרים שם "כבר יש לי קוד" ומקלידים את הקוד הזה.</small></div>
+  <button type="button" class="btn wide" id="sCopy">העתקת הקוד</button>
+  <button type="button" class="btn wide" id="sImport">ייבוא התשבצים וההתקדמות מהגרסה הקודמת</button>
+  <button type="button" class="btn wide" id="sSwitch">חיבור עם קוד אחר</button>
+  <button type="button" class="btn pri wide" id="sClose">סגירה</button>
+ </div>
+ <div id="dCode" hidden>
+  <h2>חיבור עם קוד</h2>
+  <p>הקלידו את הקוד האישי מההגדרות במכשיר השני.</p>
+  <input id="cCode" placeholder="הקוד" autocomplete="off" autocapitalize="off" dir="ltr">
+  <button type="button" class="btn pri wide" id="cGo">חיבור</button>
+  <button type="button" class="lnk" id="cBack">חזרה</button>
+ </div>
+</div></div>
+<div id="modal" role="dialog" aria-modal="true"><div class="box"><p id="mText"></p><div class="row"><button type="button" class="btn" id="mNo">ביטול</button><button type="button" class="btn pri" id="mYes">כן, להציג</button></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let toastT;const toast=m=>{$('#toast').textContent=m;clearTimeout(toastT);if(m)toastT=setTimeout(()=>$('#toast').textContent='',3500)};
+/* ---------- storage: everything lives on the device (works offline) and syncs to the Google script when online ---------- */
+const API_URL='%%API_URL%%';
+const idb=(()=>{let p;const mem={};const db=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('tartei',1);r.onupgradeneeded=()=>{['kv','img','ink','ans','q'].forEach(n=>r.result.createObjectStore(n))};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+ const tx=(s,m,f)=>db().then(d=>new Promise((res,rej)=>{const t=d.transaction(s,m),o=f(t.objectStore(s));t.oncomplete=()=>res(o&&o.result);t.onerror=()=>rej(t.error)})).catch(()=>null);
+ return{get:(s,k)=>tx(s,'readonly',o=>o.get(k)).then(v=>v??(mem[s+k]??undefined)),set:(s,k,v)=>{mem[s+k]=v;return tx(s,'readwrite',o=>o.put(v,k))},
+  del:(s,k)=>{delete mem[s+k];return tx(s,'readwrite',o=>o.delete(k))},keys:s=>tx(s,'readonly',o=>o.getAllKeys()).then(v=>v||[])}})();
+let me=null;
+async function api(action,data={}){if(!API_URL||API_URL.includes('%%'))throw new Error('האפליקציה עוד לא חוברה לשרת');
+ const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,code:me.code,...data})});
+ const j=await r.json();if(!j.ok)throw new Error(j.error||'שגיאת שרת');return j.data}
+const online=()=>navigator.onLine!==false;
+// writes wait in a queue on the device and are sent when there is a connection
+let qBusy=false;async function enqueue(key,action,data){await idb.set('q',key,{action,data});flushQ()}
+async function flushQ(){if(qBusy||!online()||!me)return;qBusy=true;try{for(const k of await idb.keys('q')){const it=await idb.get('q',k);if(!it){continue}try{await api(it.action,it.data);const now=await idb.get('q',k);if(now&&JSON.stringify(now)===JSON.stringify(it))await idb.del('q',k)}catch(e){if(/Failed to fetch|NetworkError|Load failed/i.test(e.message))break}}}finally{qBusy=false}}
+addEventListener('online',()=>{flushQ();refresh();netLine()});addEventListener('offline',netLine);
+function netLine(){const n=$('#cnt');if(!online()){n.textContent='אין חיבור – עובדים מהמכשיר';n.classList.add('off')}else{n.classList.remove('off');if(typeof render==='function'&&puzzles)render()}}
+function thumbOf(src){return new Promise(res=>{const im=new Image();im.onload=()=>{const w=360,h=Math.round(im.naturalHeight*w/im.naturalWidth),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);try{res(c.toDataURL('image/jpeg',.7))}catch{res('')}};im.onerror=()=>res('');im.src=src})}
+async function storeImg(id,src){await idb.set('img',id,src);const t=await thumbOf(src);if(t){await idb.set('img','t:'+id,t);thumbs[id]=t}}
+const LOCAL={
+ async getState(){return{puzzles:(await idb.get('kv','lib'))||[],progress:(await idb.get('kv','prog'))||{},tpl:(await idb.get('kv','tpl'))||{},lastSync:await idb.get('kv','lastSync')}},
+ async sync(){const r=await api('sync');await refresh(true);return r},
+ async getImage(id){let v=await idb.get('img',id);if(!v){if(!online())throw new Error('offline');v=await api('image',{id});if(v)await storeImg(id,v)}return v},
+ async getThumbs(ids){const o={};for(const id of ids)o[id]=(await idb.get('img','t:'+id))||'';return o},
+ async saveProgress(id,body){prog[id]=body;await idb.set('kv','prog',prog);enqueue('p:'+id,'progress',{id,state:body});return true},
+ async saveTemplate(k,t){await idb.set('kv','tpl',tpl);enqueue('t:'+k,'tpl',{key:k,t});return true},
+ async deletePuzzle(id){await idb.set('kv','lib',puzzles.filter(p=>p.id!==id));await idb.set('kv','prog',prog);['img','ink','ans'].forEach(s=>idb.del(s,id));idb.del('img','t:'+id);enqueue('d:'+id,'del',{id});return true},
+ async uploadImage(id,name,dataUrl){const nid=await api('upload',{id,name,dataUrl});await storeImg(nid,dataUrl);await refresh(true);return nid},
+ async getInk(id){let v=await idb.get('ink',id);if(v==null&&online()){try{v=await api('getInk',{id});if(v)await idb.set('ink',id,v)}catch{}}return v||''},
+ async saveInk(id,json){await idb.set('ink',id,json);enqueue('i:'+id,'saveInk',{id,json});return true},
+ async getAnswers(id,force){const c=await idb.get('ans',id);if(c&&c.ok&&(!online()||Date.now()-c.at<3*3600e3))return c;if(!online())return c||{ok:false,msg:'אין חיבור לאינטרנט'};
+  const r=await api('answers',{id,force});if(r&&r.ok)await idb.set('ans',id,r);return r}};
+const run=(fn,...a)=>LOCAL[fn](...a);
+// bring the library and this user's data from the server, then keep images on the device for offline use
+let refreshing=null;function refresh(force){if(!me||!online())return Promise.resolve();if(refreshing&&!force)return refreshing;
+ return refreshing=(async()=>{try{const[l,u]=await Promise.all([api('list'),api('user',{name:me.name})]);
+  const del=new Set(u.deleted||[]),qk=new Set(await idb.keys('q'));puzzles=(l.puzzles||[]).filter(p=>!del.has(p.id));
+  for(const id in u.progress){const loc=prog[id];if(!qk.has('p:'+id)&&(!loc||(u.progress[id].updated||0)>(loc.updated||0)))prog[id]=u.progress[id]}
+  for(const k in u.tpl)if(!qk.has('t:'+k))tpl[k]=u.tpl[k];
+  await idb.set('kv','lib',puzzles);await idb.set('kv','prog',prog);await idb.set('kv','tpl',tpl);await idb.set('kv','lastSync',l.lastSync);
+  showLast(l.lastSync);if(!document.body.classList.contains('solving'))render();prefetch()}catch(e){console.warn(e)}finally{refreshing=null}})()}
+let pre=false;async function prefetch(){if(pre)return;pre=true;try{const need=[];for(const p of puzzles)if(p.hasImage&&!(await idb.get('img',p.id)))need.push(p);
+ for(let i=0;i<need.length&&online();i++){$('#last').textContent=`שומר לשימוש בלי אינטרנט ${i+1}/${need.length}`;try{const v=await api('image',{id:need[i].id});if(v){await storeImg(need[i].id,v);const el=$(`.thumb[data-t="${CSS.escape(need[i].id)}"]`);if(el&&thumbs[need[i].id])el.style.backgroundImage=`url('${thumbs[need[i].id]}')`}}catch{}}
+ showLast(await idb.get('kv','lastSync'))}finally{pre=false}}
+let puzzles=[],prog={},tpl={},group='author',thumbs={};
+const imgCache=new Map();const getImg=id=>{if(!imgCache.has(id))imgCache.set(id,run('getImage',id).catch(e=>{imgCache.delete(id);throw e}));return imgCache.get(id)};
+const today=new Date();
+const fmt=d=>{if(!d)return'';const[y,m,dd]=d.split('-');return `${+dd}/${+m}/${y.slice(2)}`};
+const icon=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
+
+/* ---------- library ---------- */
+function progress(p){const g=prog[p.id];if(!g)return{pct:0,txt:'לא התחלתי'};if(g.done)return{pct:100,txt:'נפתר',done:1};if(g.mode==='ink')return{pct:g.inked?50:0,txt:g.inked?'כתב יד':'לא התחלתי'};
+ const n=g.rows*g.cols,white=n-(g.black||'').split('').filter(c=>c==='1').length,f=(g.letters||[]).filter(Boolean).length;
+ const pct=white?Math.min(100,Math.round(f/white*100)):0;return{pct,txt:f?pct+'%':'לא התחלתי'}}
+function render(){
+ const r=$('#range').value,q=$('#q').value.trim();
+ const cut=r==='all'?'':new Date(today-r*864e5).toISOString().slice(0,10);
+ let list=puzzles.filter(p=>(!cut||(p.date||'')>=cut)&&(!q||[p.author,p.pub,p.title].join(' ').includes(q)));
+ list.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(a.title||'').localeCompare(b.title||''));
+ $('#cnt').textContent=puzzles.length?`${puzzles.length} תשבצים · ${puzzles.filter(p=>prog[p.id]?.done).length} נפתרו`:'תשבצי היגיון מהקבוצה';
+ if(!list.length){$('#lib').innerHTML=`<p class="empty">${puzzles.length?'אין תשבצים בטווח הזה. נסו "הכול".':'אין עדיין תשבצים. לחצו "תשבצים חדשים".'}</p>`;return}
+ const key=p=>group==='author'?(p.author||'כותב לא ידוע'):group==='pub'?(p.pub||'אחר'):p.date||'';
+ const piles=new Map();list.forEach(p=>{const k=key(p);piles.has(k)||piles.set(k,[]);piles.get(k).push(p)});
+ let keys=[...piles.keys()];if(group!=='date')keys.sort((a,b)=>piles.get(b).length-piles.get(a).length||a.localeCompare(b,'he'));
+ $('#lib').innerHTML=keys.map(k=>{const ps=piles.get(k);return `<section class="pile"><h2>${esc(group==='date'?dayName(k):k)}<span class="chip">${ps.length}</span></h2><div class="cards">${ps.map(p=>{const g=progress(p);const t=thumbs[p.id];
+  return `<div class="card${g.done?' done':''}" role="button" tabindex="0" data-id="${esc(p.id)}"><div class="thumb" data-t="${esc(p.id)}" ${t?`style="background-image:url('${t}')"`:''}>${t?'':p.hasImage?'':'אין תמונה'}</div><button type="button" class="del" data-del="${esc(p.id)}" aria-label="מחיקה">${icon('trash')}</button><div class="cb"><b>${esc(p.title)}</b><div class="m">${esc(group==='author'?(p.pub||''):p.author||'')} · ${esc(p.dateLabel||fmt(p.date))}</div><div class="prog"><span class="bar"><i style="width:${g.pct}%"></i></span><span>${g.txt}</span></div></div></div>`}).join('')}</div></section>`}).join('');
+ loadThumbs(list)}
+let thumbBusy=false;async function loadThumbs(list){if(thumbBusy)return;const need=list.filter(p=>!(p.id in thumbs)).map(p=>p.id);if(!need.length)return;thumbBusy=true;
+ for(let i=0;i<need.length;i+=6){const part=need.slice(i,i+6);try{const r=await run('getThumbs',part);part.forEach(id=>{thumbs[id]=r[id]||'';const el=$(`.thumb[data-t="${CSS.escape(id)}"]`);if(el&&r[id])el.style.backgroundImage=`url('${r[id]}')`})}catch{break}}
+ thumbBusy=false}
+const days=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+function dayName(d){if(!d)return'ללא תאריך';const t=new Date(d+'T12:00');return isNaN(t)?d:`יום ${days[t.getDay()]}, ${fmt(d)}`}
+$$('.seg button').forEach(b=>b.onclick=()=>{group=b.dataset.g;$$('.seg button').forEach(x=>x.classList.toggle('on',x===b));ls.set('tm-group',group);render()});
+$('#range').onchange=()=>{ls.set('tm-f',{r:$('#range').value});render()};
+$('#q').oninput=render;
+{const f=ls.get('tm-f');if(f&&f.r)$('#range').value=f.r;const g=ls.get('tm-group');if(g){group=g;$$('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.g===g))}}
+function arm(btn,label){btn.classList.add('arm');const old=btn.innerHTML;btn.innerHTML=label;setTimeout(()=>{if(btn.classList.contains('arm')){btn.classList.remove('arm');btn.innerHTML=old}},3000);return old}
+async function del(id,btn){if(!btn.classList.contains('arm')){arm(btn,btn.closest('.dock')?icon('trash')+'<span>בטוח?</span>':'למחוק?');return false}
+ btn.classList.remove('arm');try{await run('deletePuzzle',id);puzzles=puzzles.filter(p=>p.id!==id);delete prog[id];imgCache.delete(id);toast('התשבץ נמחק');return true}catch(e){toast('המחיקה נכשלה');return false}}
+$('#lib').onclick=async e=>{const d=e.target.closest('[data-del]');if(d){e.stopPropagation();if(await del(d.dataset.del,d))render();return}const c=e.target.closest('.card');if(c)openP(c.dataset.id)};
+$('#lib').onkeydown=e=>{if(e.key==='Enter'){const c=e.target.closest('.card');if(c)openP(c.dataset.id)}};
+function showLast(t){if(!t){$('#last').textContent='';return}const m=Math.round((Date.now()-new Date(t))/6e4);
+ $('#last').textContent='עודכן '+(m<1?'עכשיו':m<60?`לפני ${m} דק׳`:m<1440?`לפני ${Math.round(m/60)} שע׳`:new Date(t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'}))}
+async function load(){const s=await run('getState');puzzles=s.puzzles||[];prog=s.progress||{};tpl=s.tpl||{};showLast(s.lastSync);render()}
+$('#syncB').onclick=async()=>{if(!online()){toast('אין חיבור לאינטרנט');return}const b=$('#syncB');b.classList.add('spin');b.querySelector('span').textContent='מוריד…';
+ try{const r=await run('sync');await load();toast(r.added?`נוספו ${r.added} תשבצים${r.failed?` (${r.failed} בלי תמונה)`:''}`:'אין תשבצים חדשים');if(r.errors&&r.errors.length)console.warn(r.errors)}
+ catch(e){toast('ההורדה נכשלה: '+(e&&e.message||e))}b.classList.remove('spin');b.querySelector('span').textContent='תשבצים חדשים'};
+
+/* ---------- solver ---------- */
+let cur=null,st=null,sel=-1,dir='h',zoom=1,cal=false,saveT=null,imgOK=false;
+const seriesKey=p=>(p.pub||p.title||'').replace(/\d+/g,'').trim()+'|'+(p.author||'');
+function blank(){const t=tpl[seriesKey(cur)];return{rows:t?.rows||13,cols:t?.cols||13,box:t?.box?[...t.box]:[.05,.05,.6,.6],black:'',letters:[],done:false,fresh:true}}
+function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;showSol=false;sol=null;$('#solB').classList.remove('on');st=JSON.parse(JSON.stringify(prog[id]||blank()));sel=-1;cal=false;zoom=1;
+ document.body.classList.add('solving');$('#sT').textContent=cur.title;$('#sM').textContent=[cur.author,cur.pub,cur.dateLabel||fmt(cur.date)].filter(Boolean).join(' · ');
+ $('#dl').href=(cur.images||[]).map(safeUrl).find(Boolean)||safeUrl(cur.thread)||'#';
+ $('#noimg').hidden=true;$('#wrap').hidden=true;$('#doneB').classList.toggle('on',!!st.done);imgOK=false;setCal(false);scrollTo(0,0);
+ const me=cur;if(!cur.hasImage){$('#noimg').hidden=false;return}
+ toast('טוען תמונה…');getImg(cur.id).then(src=>{if(cur!==me)return;toast('');if(!src){$('#noimg').hidden=false;return}
+  $('#wrap').hidden=false;const im=$('#im');im.onload=()=>{imgOK=true;if(st.mode==='ink'){setMode('ink',true)}else{setMode('type',true);if(st.fresh){st.fresh=false;autoGrid(true)}}layout()};im.src=src}).catch(()=>{toast(online()?'טעינת התמונה נכשלה':'התמונה של התשבץ הזה עוד לא נשמרה במכשיר');$('#noimg').hidden=false})}
+$('#back').onclick=()=>{flush();flushInk();document.body.classList.remove('solving','inkmode');render()};
+function layout(){const w=$('#stage').clientWidth-24;$('#wrap').style.width=Math.round(w*zoom)+'px';fontSize();if(!pinch)drawGrid();sizeInk()}
+function fontSize(){if(!st)return;$('#ov').style.fontSize=Math.max(10,$('#wrap').clientWidth*st.box[2]/st.cols*.6)+'px'}
+new ResizeObserver(()=>{if(cur)layout()}).observe($('#stage'));
+function setZoom(z,cx,cy){const S=$('#stage'),W=$('#wrap'),r=W.getBoundingClientRect(),sr=S.getBoundingClientRect();
+ cx??=sr.left+sr.width/2;cy??=sr.top+sr.height/2;const fx=(cx-r.left)/r.width,fy=(cy-r.top)/r.height;
+ zoom=Math.min(5,Math.max(.6,z));layout();const r2=W.getBoundingClientRect();S.scrollLeft+=r2.left+fx*r2.width-cx;S.scrollTop+=r2.top+fy*r2.height-cy}
+$('#zi').onclick=()=>setZoom(zoom*1.3);$('#zo').onclick=()=>setZoom(zoom/1.3);$('#zf').onclick=()=>setZoom(1);
+/* pinch to zoom */
+let pinch=null;const S=$('#stage');
+const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+S.addEventListener('touchstart',e=>{if(e.touches.length===2){pinch={d:dist(e.touches),z:zoom}}},{passive:true});
+S.addEventListener('touchmove',e=>{if(pinch&&e.touches.length===2){e.preventDefault();const t=e.touches;setZoom(pinch.z*dist(t)/pinch.d,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2)}},{passive:false});
+S.addEventListener('touchend',e=>{if(pinch&&e.touches.length<2){pinch=null;drawGrid()}});
+['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
+S.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY/200),e.clientX,e.clientY)}},{passive:false});
+
+const isB=i=>st.black[i]==='1';
+function drawGrid(){if(!st)return;const ov=$('#ov'),[x,y,w,h]=st.box,R=st.rows,C=st.cols;
+ Object.assign(ov.style,{left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%',gridTemplateColumns:`repeat(${C},1fr)`,gridTemplateRows:`repeat(${R},1fr)`});
+ fontSize();const word=wordOf(sel,dir);let html='';for(let i=0;i<R*C;i++){const cl=['c'];if(isB(i))cl.push('b');if(i===sel)cl.push('s');else if(word.includes(i))cl.push('w');let L=st.letters[i]||'';if(showSol&&sol&&sol[i]){L=sol[i];cl.push('sol')}else if(L&&st.rev&&st.rev[i])cl.push('r');html+=`<div class="${cl.join(' ')}" data-i="${i}">${esc(L)}</div>`}
+ ov.innerHTML=html;$('#wrap').classList.toggle('cal',cal);
+ const pos={tl:[x,y],tr:[x+w,y],bl:[x,y+h],br:[x+w,y+h]};$$('.h').forEach(e=>{const[a,b]=pos[e.dataset.k];e.style.left=a*100+'%';e.style.top=b*100+'%'});
+ $('#dirB').innerHTML=dir==='h'?icon('h')+'<span>מאוזן</span>':icon('v')+'<span>מאונך</span>';placeKey();placeQ(word)}
+function wordOf(i,d){if(i<0||isB(i))return[];const C=st.cols,r=Math.floor(i/C),c=i%C,out=[i];
+ if(d==='h'){for(let k=c-1;k>=0&&!isB(r*C+k);k--)out.push(r*C+k);for(let k=c+1;k<C&&!isB(r*C+k);k++)out.push(r*C+k)}
+ else{for(let k=r-1;k>=0&&!isB(k*C+c);k--)out.push(k*C+c);for(let k=r+1;k<st.rows&&!isB(k*C+c);k++)out.push(k*C+c)}return out}
+function autoDir(i){const h=wordOf(i,'h').length>1,v=wordOf(i,'v').length>1;if(dir==='h'&&!h&&v)dir='v';else if(dir==='v'&&!v&&h)dir='h'}
+function placeKey(){const k=$('#key'),c=$(`#ov .c[data-i="${sel}"]`);if(!c)return;const s=S.getBoundingClientRect(),b=c.getBoundingClientRect();k.style.left=(b.left-s.left+S.scrollLeft)+'px';k.style.top=(b.top-s.top+S.scrollTop)+'px'}
+$('#ov').addEventListener('click',e=>{const c=e.target.closest('.c');if(!c||cal)return;const i=+c.dataset.i;
+ if(isB(i))return;if(i===sel)dir=dir==='h'?'v':'h';else{sel=i;autoDir(i)}drawGrid();if(st.mode!=='ink')$('#key').focus({preventScroll:true})});
+$('#dirB').onclick=()=>{dir=dir==='h'?'v':'h';drawGrid();if(sel>=0)$('#key').focus({preventScroll:true})};
+function step(i,back){const C=st.cols,R=st.rows;let r=Math.floor(i/C),c=i%C;
+ const dc=dir==='h'?(back?1:-1):0,dr=dir==='v'?(back?-1:1):0;r+=dr;c+=dc;  // Hebrew: across runs right-to-left
+ if(r<0||r>=R||c<0||c>=C||isB(r*C+c))return i;return r*C+c}
+function typeCh(ch){if(sel<0||cal)return;if(showSol){toast('הסתירו את הפתרון כדי להמשיך לכתוב');return}if(!/^[א-תa-zA-Z0-9?]$/.test(ch))return;if(st.rev)delete st.rev[sel];st.letters[sel]=ch;sel=step(sel,false);save();drawGrid()}
+function bksp(){if(sel<0||cal||showSol)return;if(st.letters[sel])st.letters[sel]='';else{sel=step(sel,true);st.letters[sel]=''}if(st.rev)delete st.rev[sel];save();drawGrid()}
+function move(dr,dc){const C=st.cols;let r=Math.floor(sel/C)+dr,c=sel%C+dc;while(r>=0&&r<st.rows&&c>=0&&c<C){if(!isB(r*C+c)){sel=r*C+c;autoDir(sel);break}r+=dr;c+=dc}drawGrid()}
+const key=$('#key');
+key.addEventListener('beforeinput',e=>{e.preventDefault();if(e.inputType==='insertText'&&e.data)[...e.data].forEach(typeCh);else if(e.inputType.startsWith('delete'))bksp()});
+key.addEventListener('input',()=>{const v=key.value;key.value='';[...v].forEach(typeCh)});
+key.addEventListener('keydown',e=>{const m={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];
+ if(m){e.preventDefault();move(...m)}else if(e.key==='Backspace'&&!e.isComposing&&!key.value){e.preventDefault();bksp()}else if(e.key===' '){e.preventDefault();dir=dir==='h'?'v':'h';drawGrid()}});
+$('#clrB').onclick=()=>{const b=$('#clrB');if(b.classList.contains('arm')){b.classList.remove('arm');showSol=false;$('#solB').classList.remove('on');b.innerHTML=icon('erase')+'<span>ניקוי</span>';if(st.mode==='ink'){pushUndo();ink.s=[];drawInk();saveInk()}else{st.letters=[];st.rev={}}st.done=false;$('#doneB').classList.remove('on');save();drawGrid()}else arm(b,icon('erase')+'<span>בטוח?</span>')};
+$('#doneB').onclick=()=>{st.done=!st.done;$('#doneB').classList.toggle('on',st.done);save();if(st.done)toast('כל הכבוד!')};
+
+/* calibration */
+let calMode='cells';
+function setCal(v,m){cal=v;if(m)calMode=m;const b=document.body;b.classList.toggle('cal',v);b.classList.toggle('calf',v&&calMode==='frame');b.classList.toggle('calc',v&&calMode==='cells');
+ $$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.m===calMode));$('#hintF').hidden=calMode!=='frame';$('#hintC').hidden=calMode!=='cells';
+ $('#calB').classList.toggle('on',v);$('#nR').textContent=st.rows;$('#nC').textContent=st.cols;if(cur&&!$('#wrap').hidden){layout()}}
+$$('.tabs button').forEach(x=>x.onclick=()=>setCal(true,x.dataset.m));
+/* one-finger drag helper: touch events (reliable on iPad) + mouse; a second finger cancels so pinch-zoom works */
+function onDrag(el,start,move,end){let on=false;
+ el.addEventListener('touchstart',e=>{if(e.touches.length!==1){if(on){on=false;end(true)}return}const t=e.touches[0];if(!start(t.clientX,t.clientY,e.target))return;on=true;e.preventDefault();e.stopPropagation()},{passive:false});
+ el.addEventListener('touchmove',e=>{if(!on)return;if(e.touches.length!==1){on=false;end(true);return}e.preventDefault();move(e.touches[0].clientX,e.touches[0].clientY)},{passive:false});
+ el.addEventListener('touchend',e=>{if(on&&!e.touches.length){on=false;end(false)}});el.addEventListener('touchcancel',()=>{if(on){on=false;end(true)}});
+ el.addEventListener('mousedown',e=>{if(!start(e.clientX,e.clientY,e.target))return;e.preventDefault();e.stopPropagation();
+  const mm=ev=>move(ev.clientX,ev.clientY),mu=()=>{document.removeEventListener('mousemove',mm);document.removeEventListener('mouseup',mu);end(false)};
+  document.addEventListener('mousemove',mm);document.addEventListener('mouseup',mu)})}
+const imFrac=(x,y)=>{const r=$('#im').getBoundingClientRect();return[Math.min(1,Math.max(0,(x-r.left)/r.width)),Math.min(1,Math.max(0,(y-r.top)/r.height))]};
+const cellsMoved=(a,b)=>Math.abs(a[0]-b[0])>a[2]/st.cols/2||Math.abs(a[1]-b[1])>a[3]/st.rows/2||Math.abs(a[2]-b[2])>a[2]/st.cols/2||Math.abs(a[3]-b[3])>a[3]/st.rows/2;
+function boxDone(old){if(cellsMoved(old,st.box)&&st.letters.some(Boolean)){st.letters=[];toast('המסגרת זזה – האותיות נוקו')}if(imgOK)blacks();save();drawGrid()}
+/* frame mode: draw the grid's frame with one finger */
+let rect=null;
+onDrag($('#wrap'),(x,y,t)=>{if(!cal||calMode!=='frame'||t.closest('.h'))return false;rect={p:imFrac(x,y),box:[...st.box],moved:false};return true},
+ (x,y)=>{const[a,b]=rect.p,[c,d]=imFrac(x,y);if(Math.abs(c-a)<.02||Math.abs(d-b)<.02)return;rect.moved=true;st.box=[Math.min(a,c),Math.min(b,d),Math.abs(c-a),Math.abs(d-b)];drawGrid()},
+ cancel=>{const r=rect;rect=null;if(cancel||!r.moved){st.box=r.box;drawGrid()}else boxDone(r.box)});
+$('#calSave').onclick=()=>{setCal(false);save();flush();toast('הכיול נשמר')};
+/* paint black/white: tap toggles, dragging keeps painting the same colour */
+let paint=null;
+function paintAt(x,y){const el=document.elementFromPoint(x,y),c=el&&el.closest&&el.closest('#ov .c');if(!c)return;const i=+c.dataset.i;
+ const a=st.black.padEnd(st.rows*st.cols,'0').split('');if(paint.v===null)paint.v=a[i]==='1'?'0':'1';if(a[i]===paint.v)return;
+ a[i]=paint.v;st.black=a.join('');c.classList.toggle('b',paint.v==='1')}
+onDrag($('#ov'),(x,y)=>{if(!cal||calMode!=='cells')return false;paint={v:null};paintAt(x,y);return true},(x,y)=>paintAt(x,y),()=>{paint=null;save();drawGrid()});
+$('#calB').onclick=()=>setCal(!cal);
+/* add/remove a row at the top or a column at the right, keeping cell size and everything already marked */
+function resize(dr,dc){const R=st.rows,C=st.cols,R2=R+dr,C2=C+dc;if(R2<3||C2<3||R2>40||C2>40)return;
+ let[x,y,w,h]=st.box;const cw=w/C,ch=h/R;w+=dc*cw;y-=dr*ch;h+=dr*ch;
+ if(y<0||x+w>1){toast('אין מקום בתמונה – גררו קודם את הפינות');return}
+ st.box=[x,y,w,h];const nb=[],nl=[],P=imgOK?pixels():null;
+ for(let r=0;r<R2;r++)for(let c=0;c<C2;c++){const or=r-dr,oc=c,j=r*C2+c;
+  if(or>=0&&or<R&&oc<C){nb[j]=st.black[or*C+oc]||'0';nl[j]=st.letters[or*C+oc]||''}else{nb[j]=P?cellBlack(P,r,c,R2,C2):'0';nl[j]=''}}
+ st.rows=R2;st.cols=C2;st.black=nb.join('');st.letters=nl;$('#nR').textContent=R2;$('#nC').textContent=C2;save();layout()}
+$$('#calp [data-s]').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;b.dataset.s==='r'?resize(d,0):resize(0,d)});
+let drag=null;
+$$('.h').forEach(h=>onDrag(h,()=>{if(!cal)return false;drag={k:h.dataset.k,box:[...st.box]};return true},
+ (X,Y)=>{const[fx,fy]=imFrac(X,Y);let[x,y,w,hh]=st.box,x2=x+w,y2=y+hh;const k=drag.k;if(k[1]==='l')x=Math.min(fx,x2-.02);else x2=Math.max(fx,x+.02);if(k[0]==='t')y=Math.min(fy,y2-.02);else y2=Math.max(fy,y+.02);st.box=[x,y,x2-x,y2-y];drawGrid()},
+ ()=>{const old=drag.box;drag=null;boxDone(old)}));
+function pixels(){const im=$('#im');if(!imgOK)return null;const s=Math.min(1,1400/im.naturalWidth),W=Math.round(im.naturalWidth*s),H=Math.round(im.naturalHeight*s);
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,W,H);
+ try{const d=g.getImageData(0,0,W,H).data,L=new Uint8Array(W*H),M=new Uint8Array(W*H);
+  for(let i=0;i<W*H;i++){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2];L[i]=(r*.3+gg*.59+b*.11)|0;M[i]=Math.min(r,gg,b)}return{L,M,W,H}}catch{return null}}
+// longest dark run along each column (vert) or row; tolerates slight tilt (±1px) and tiny gaps
+function runs(P,x0,x1,y0,y1,vert){const{L,W,H}=P,n=vert?x1-x0:y1-y0,m=vert?y1-y0:x1-x0,run=new Array(n).fill(0),T=145;
+ for(let k=0;k<n;k++){let best=0,c=0,gap=0;for(let t=0;t<m;t++){const X=vert?x0+k:x0+t,Y=vert?y0+t:y0+k,px=X+Y*W;
+  const dk=L[px]<T||(vert?(X>0&&L[px-1]<T)||(X<W-1&&L[px+1]<T):(Y>0&&L[px-W]<T)||(Y<H-1&&L[px+W]<T));
+  if(dk){c+=1+gap;gap=0;if(c>best)best=c}else if(c&&gap<2)gap++;else{c=0;gap=0}}run[k]=best}return run}
+function chain(run,off){// grid lines = thin, evenly spaced, long dark runs
+ const mx=Math.max(...run),th=mx*.4,cl=[];let s=-1;
+ for(let k=0;k<=run.length;k++){if(k<run.length&&run[k]>=th){if(s<0)s=k}else if(s>=0){let r=0;for(let t=s;t<k;t++)r=Math.max(r,run[t]);cl.push({p:off+(s+k-1)/2,s:off+s,e:off+k-1,w:k-s,r});s=-1}}
+ if(cl.length<4)return null;
+ const mode=(a,tol)=>a.reduce((b,x)=>{const n=a.filter(y=>Math.abs(y-x)<=tol*x).length;return n>b[1]?[x,n]:b},[0,-1])[0];
+ const d0=[];for(let i=1;i<cl.length;i++){const d=cl[i].p-cl[i-1].p;if(d>=6)d0.push(d)}if(!d0.length)return null;
+ const p0=mode(d0,.15),mg=[];
+ for(const c of cl){const l=mg[mg.length-1];if(l&&c.p-l.p<.3*p0){l.s=Math.min(l.s,c.s);l.e=Math.max(l.e,c.e);l.p=(l.s+l.e)/2;l.w=l.e-l.s+1;l.r=Math.max(l.r,c.r)}else mg.push({...c})}
+ const c1=mg.filter(c=>c.w<=Math.max(3,.3*p0));if(c1.length<4)return null;
+ const pos=c1.map(c=>c.p),d1=[];for(let i=1;i<pos.length;i++){const d=pos[i]-pos[i-1];if(d>=6)d1.push(d)}const p=mode(d1,.15);
+ let best=null;for(let i=0;i<pos.length;){let j=i;while(j+1<pos.length){const r=(pos[j+1]-pos[j])/p,k=Math.round(r);if(k>=1&&k<=3&&Math.abs(r-k)<.25)j++;else break}
+  const L=pos.slice(i,j+1);if(!best||L.length>best.lines.length)best={lines:L,p};i=j>i?j+1:i+1}
+ return best&&best.lines.length>=4?best:null}
+// drop end lines that the perpendicular lines do not cross (e.g. a heading underline next to the grid)
+function trimEnds(P,A,B,vertA){const{L,W,H}=P,dark=(x,y)=>{for(let d=-2;d<=2;d++){const X=Math.round(vertA?x+d:x),Y=Math.round(vertA?y:y+d);if(X>=0&&Y>=0&&X<W&&Y<H&&L[X+Y*W]<145)return true}return false};
+ const crossed=(p,q)=>{const m=(p+q)/2;let n=0;for(const b of B.lines)if(vertA?dark(b,m):dark(m,b))n++;return n/B.lines.length};
+ // A: lines along one axis; B: perpendicular lines. vertA=true → A are horizontal (y positions), B vertical (x positions)
+ while(A.lines.length>4&&crossed(A.lines[0],A.lines[1])<.5)A.lines.shift();
+ while(A.lines.length>4&&crossed(A.lines.at(-2),A.lines.at(-1))<.5)A.lines.pop()}
+const span=c=>({a:c.lines[0],b:c.lines.at(-1),n:c.lines.slice(1).reduce((s,x,i)=>s+Math.max(1,Math.round((x-c.lines[i])/c.p)),0)});
+function autoGrid(silent){const P=pixels();if(!P){silent||toast('הזיהוי האוטומטי צריך תמונה');return false}
+ const{W,H}=P;let cv=chain(runs(P,0,W,0,H,true),0),ch=chain(runs(P,0,W,0,H,false),0);
+ if(!cv||!ch){const[bx,by,bw,bh]=st.box,pad=.04,x0=Math.max(0,Math.floor((bx-pad)*W)),x1=Math.min(W,Math.ceil((bx+bw+pad)*W)),y0=Math.max(0,Math.floor((by-pad)*H)),y1=Math.min(H,Math.ceil((by+bh+pad)*H));
+  cv=chain(runs(P,x0,x1,y0,y1,true),x0);ch=chain(runs(P,x0,x1,y0,y1,false),y0)}
+ if(cv&&ch){for(let k=0;k<2;k++){trimEnds(P,ch,cv,true);trimEnds(P,cv,ch,false)}}
+ const v=cv&&span(cv),hz=ch&&span(ch);
+ const ratio=v&&hz?((v.b-v.a)/v.n)/((hz.b-hz.a)/hz.n):0;
+ if(!v||!hz||v.n>40||hz.n>40||v.n<4||hz.n<4||ratio<.65||ratio>1.55){if(silent){setMode('ink');toast('לא זוהה שלד – עברתי לכתב יד. אפשר לחזור להקלדה מהתפריט')}else{toast('לא הצלחתי לזהות את השלד – סמנו אותו באצבע');setCal(true,'frame')}return false}
+ st.box=[v.a/W,hz.a/H,(v.b-v.a)/W,(hz.b-hz.a)/H];if(hz.n!==st.rows||v.n!==st.cols){st.rows=hz.n;st.cols=v.n;st.letters=[]}
+ blacks(P);save();if(!silent)drawGrid();toast(`זוהה שלד ${st.rows}×${st.cols}`);return true}
+// a cell counts as black when its centre is not white (black, blue, grey…)
+function cellBlack(P,r,c,R,C){const{M,W,H}=P,[x,y,w,h]=st.box,cw=w*W/C,ch=h*H/R,cx=x*W+c*cw,cy=y*H+r*ch;let sum=0,n=0;
+ for(let j=.3;j<=.71;j+=.1)for(let i=.3;i<=.71;i+=.1){const px=Math.round(cx+i*cw),py=Math.round(cy+j*ch);if(px<0||py<0||px>=W||py>=H)continue;sum+=M[px+py*W];n++}
+ return n&&sum/n<200?'1':'0'}
+function blacks(P){P=P||pixels();if(!P)return;let s='';for(let r=0;r<st.rows;r++)for(let c=0;c<st.cols;c++)s+=cellBlack(P,r,c,st.rows,st.cols);st.black=s}
+$('#autoB').onclick=()=>{if(autoGrid(false))setCal(true,'cells')};
+$('#tplB').onclick=()=>{const k=seriesKey(cur);tpl[k]={rows:st.rows,cols:st.cols,box:st.box};run('saveTemplate',k,tpl[k]).catch(()=>{});toast('נשמר כברירת מחדל לסדרה')};
+
+$('#delB').onclick=async()=>{if(await del(cur.id,$('#delB'))){$('#delB').innerHTML=icon('trash')+'<span>מחיקה</span>';document.body.classList.remove('solving','inkmode');cur=null;render()}};
+$('#oneBtn').onclick=()=>$('#one').click();
+$('#one').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('מעלה…');const rd=new FileReader();
+ rd.onload=async()=>{try{await run('uploadImage',cur.id,f.name,rd.result);imgCache.delete(cur.id);delete thumbs[cur.id];cur.hasImage=true;openP(cur.id);toast('התמונה נשמרה')}catch{toast('ההעלאה נכשלה')}};rd.readAsDataURL(f)};
+
+
+
+/* ---------- answers from 14across ---------- */
+let showSol=false,sol=null;const ansCache={};
+function ask(text){return new Promise(res=>{$('#mText').textContent=text;$('#modal').classList.add('show');
+ const done=v=>{$('#modal').classList.remove('show');$('#mYes').onclick=$('#mNo').onclick=null;res(v)};$('#mYes').onclick=()=>done(true);$('#mNo').onclick=()=>done(false)})}
+// clue numbers as printed: right-to-left, top-to-bottom; a cell gets a number when an across or down word starts there
+function numbering(){const R=st.rows,C=st.cols,num={};let n=0;
+ for(let r=0;r<R;r++)for(let c=C-1;c>=0;c--){const i=r*C+c;if(isB(i))continue;
+  const a=(c===C-1||isB(i+1))&&c>0&&!isB(i-1),d=(r===0||isB(i-C))&&r<R-1&&!isB(i+C);if(a||d)num[i]=++n}return num}
+function wordCells(i,d){const w=wordOf(i,d);return d==='h'?w.sort((a,b)=>b-a):w.sort((a,b)=>a-b)}   // in writing order
+const lettersOf=a=>[...String(a).replace(/[^א-תA-Za-z0-9]/g,'')];
+async function answers(){const id=cur.id;if(!ansCache[id]){toast('מחפש פתרונות באתר 14across…');ansCache[id]=run('getAnswers',id,false).catch(e=>{delete ansCache[id];throw e})}const r=await ansCache[id];toast('');if(!r.ok)delete ansCache[id];return r}
+function placeQ(word){const q=$('#qB');if(sel<0||cal||st.mode==='ink'||!word.length||word.length<2){q.classList.remove('show');return}
+ const s=word.reduce((a,b)=>dir==='h'?(b>a?b:a):(b<a?b:a)),C=st.cols,[x,y,w,h]=st.box,cw=w/C,ch=h/st.rows,r=Math.floor(s/C),c=s%C;
+ const W=$('#wrap'),fx=dir==='h'?x+(c+1)*cw:x+(c+.5)*cw,fy=dir==='h'?y+(r+.5)*ch:y+r*ch;
+ q.style.left=(fx*100)+'%';q.style.top=(fy*100)+'%';q.style.marginLeft=dir==='h'?'4px':'-17px';q.style.marginTop=dir==='h'?'-17px':'-38px';q.classList.add('show')}
+$('#qB').addEventListener('mousedown',e=>e.preventDefault());
+/* map the site's answers onto our words. Numbers are tried first; when lengths disagree (e.g. one black square
+   detected wrong) the answers are lined up with the words by length, so one mistake does not shift everything. */
+function wordsList(d){const R=st.rows,C=st.cols,num=numbering(),out=[];
+ for(let r=0;r<R;r++)for(let c=C-1;c>=0;c--){const i=r*C+c;if(isB(i))continue;
+  const s0=d==='h'?(c===C-1||isB(i+1))&&c>0&&!isB(i-1):(r===0||isB(i-C))&&r<R-1&&!isB(i+C);if(s0)out.push({n:num[i],cells:wordCells(i,d),d})}return out}
+function alignDir(W,A){// W: our words, A: answers sorted by number → list of [word, answer]
+ const direct=A.map(a=>[W.find(w=>w.n===a.n),a]),good=direct.filter(([w,a])=>w&&w.cells.length===a.L.length).length;
+ if(good>=A.length*.9)return direct.filter(([w,a])=>w&&w.cells.length<=a.L.length);
+ const m=W.length,k=A.length,D=[...Array(m+1)].map(()=>new Array(k+1).fill(0)),B=[...Array(m+1)].map(()=>new Array(k+1).fill(0));
+ for(let i=1;i<=m;i++)for(let j=1;j<=k;j++){const w=W[i-1],a=A[j-1],eq=w.cells.length===a.L.length,lk=a.L.length>w.cells.length;
+  const dn=Math.abs(w.n-a.n),pair=D[i-1][j-1]+(eq&&dn<=3?3-.5*dn:lk&&!dn?1:-2);let best=D[i-1][j],bb=1;if(D[i][j-1]>best){best=D[i][j-1];bb=2}if(pair>best){best=pair;bb=3}D[i][j]=best;B[i][j]=bb}
+ const out=[];for(let i=m,j=k;i>0&&j>0;){if(B[i][j]===3){const w=W[i-1],a=A[j-1];if(w.cells.length===a.L.length||(w.n===a.n&&w.cells.length<a.L.length))out.push([w,a]);i--;j--}else if(B[i][j]===1)i--;else j--}
+ return out.reverse()}
+function buildSol(r){const all={h:wordsList('h'),v:wordsList('v')},place=[],used=new Set();let bad=0;
+ ['h','v'].forEach(d=>{const A=Object.keys(r[d]||{}).map(n=>({n:+n,L:lettersOf(r[d][n])})).filter(a=>a.L.length).sort((x,y)=>x.n-y.n);
+  const pairs=alignDir(all[d],A);bad+=A.length-pairs.length;
+  pairs.forEach(([w,a])=>{place.push({w,L:a.L.slice(0,w.cells.length)});used.add(d+w.cells[0]);
+   if(a.L.length>w.cells.length){// linked clue ("ראו 6 מאונך"): the rest goes to an empty word of that length with no answer of its own
+    const rest=a.L.slice(w.cells.length),cand=all[d].find(x=>!used.has(d+x.cells[0])&&x.cells.length===rest.length&&!(r[d]||{})[x.n]);
+    if(cand){place.push({w:cand,L:rest});used.add(d+cand.cells[0])}}})});
+ // drop placements that disagree with the crossing words (a sign they landed on the wrong word)
+ for(;;){const at={};place.forEach((p,k)=>p.w.cells.forEach((c,j)=>(at[c]=at[c]||[]).push([k,p.L[j]])));
+  const conf=place.map((p,k)=>p.w.cells.reduce((n,c,j)=>n+(at[c].some(([q,l])=>q!==k&&l!==p.L[j])?1:0),0));
+  const mx=Math.max(0,...conf);if(!mx)break;const k=conf.indexOf(mx);place.splice(k,1);bad++}
+ const res={sol:{},byWord:{},found:place.length,bad};place.forEach(p=>{p.w.cells.forEach((c,j)=>res.sol[c]=p.L[j]);res.byWord[p.w.d+p.w.cells[0]]=p.L});return res}
+$('#qB').onclick=async()=>{const cells=wordCells(sel,dir);
+ if(!await ask('אתה בטוח שאתה רוצה לראות את התשובה למילה המסומנת?'))return;
+ let r;try{r=await answers()}catch{toast('הפנייה לאתר הפתרונות נכשלה');return}
+ if(!r.ok){toast(r.msg||'אין תשובה באתר');return}
+ const L=buildSol(r).byWord[dir+cells[0]];if(!L){toast('אין תשובה למילה הזו באתר');return}
+ st.rev=st.rev||{};cells.forEach((c,k)=>{if(L[k]){st.letters[c]=L[k];st.rev[c]=1}});save();drawGrid()};
+$('#solB').onclick=async()=>{if(showSol){showSol=false;$('#solB').classList.remove('on');drawGrid();return}
+ if(!await ask('אתה בטוח שאתה רוצה לראות את כל הפתרון?'))return;
+ let r;try{r=await answers()}catch{toast('הפנייה לאתר הפתרונות נכשלה');return}
+ if(!r.ok){toast(r.msg||'אין פתרונות באתר לתשבץ הזה');return}
+ const b=buildSol(r);sol=b.sol;showSol=true;$('#solB').classList.add('on');drawGrid();
+ toast(b.bad>2?`מוצגות ${b.found} תשובות; ${b.bad} לא התאימו לשלד – כדאי לבדוק את הכיול`:`מוצגות ${b.found} תשובות מהאתר – לחיצה נוספת מסתירה`)};
+
+/* ---------- handwriting mode ---------- */
+// strokes are stored in image coordinates 0..10000 so they stay in place at any zoom
+let ink={s:[]},inkFor=null,inkUndo=[],tool='pen',penSeen=false,stroke=null,inkT=null,color='#1a46d6';
+const COLORS=['#1a46d6','#d61a1a','#111111','#138a36'];
+const cvs=$('#ink'),cx=cvs.getContext('2d');
+function setMode(m,quiet){st.mode=m;document.body.classList.toggle('inkmode',m==='ink');
+ if(m!=='ink')tool='pen';modeBtns();
+ if(m==='ink'){setCal(false);sel=-1;$('#key').blur()}loadInk();if(!quiet)save();layout()}
+$('#typeB').onclick=()=>{if(st.mode!=='type')setMode('type')};
+async function loadInk(){const id=cur.id;if(inkFor===id)return drawInk();ink={s:[]};inkUndo=[];inkFor=id;drawInk();
+ try{const t=await run('getInk',id);if(inkFor===id&&t&&typeof t==='string'){try{const o=JSON.parse(t);if(o&&Array.isArray(o.s)){ink=o;drawInk()}}catch{}}}catch{toast('טעינת כתב היד נכשלה')}}
+function sizeInk(){if(!cur||!st)return;const W=$('#wrap'),d=Math.min(2,window.devicePixelRatio||1),w=W.clientWidth,h=W.clientHeight;
+ if(cvs.width!==Math.round(w*d)||cvs.height!==Math.round(h*d)){cvs.width=Math.round(w*d);cvs.height=Math.round(h*d)}drawInk()}
+function pathOf(k){const w=cvs.width,h=cvs.height,p=k.p;cx.beginPath();cx.moveTo(p[0]*w/1e4,p[1]*h/1e4);for(let i=2;i<p.length;i+=2)cx.lineTo(p[i]*w/1e4,p[i+1]*h/1e4);if(p.length===2)cx.lineTo(p[0]*w/1e4+.1,p[1]*h/1e4)}
+function drawInk(){cx.clearRect(0,0,cvs.width,cvs.height);cx.lineCap=cx.lineJoin='round';for(const k of ink.s){cx.strokeStyle=k.c;cx.lineWidth=k.w*cvs.width/1e4;pathOf(k);cx.stroke()}if(stroke){cx.strokeStyle=stroke.c;cx.lineWidth=stroke.w*cvs.width/1e4;pathOf(stroke);cx.stroke()}}
+const toImg=(x,y)=>{const r=cvs.getBoundingClientRect();return[Math.round((x-r.left)/r.width*1e4),Math.round((y-r.top)/r.height*1e4)]};
+function pushUndo(){inkUndo.push(JSON.stringify(ink.s));if(inkUndo.length>40)inkUndo.shift()}
+function eraseAt(x,y){const[px,py]=toImg(x,y),R=120;const n=ink.s.length;
+ ink.s=ink.s.filter(k=>{for(let i=0;i<k.p.length;i+=2)if(Math.abs(k.p[i]-px)<R&&Math.abs(k.p[i+1]-py)<R*cvs.width/cvs.height)return false;return true});if(ink.s.length!==n)drawInk()}
+let panning=null;
+cvs.addEventListener('pointerdown',e=>{if(e.pointerType==='pen')penSeen=true;
+ if(e.pointerType==='touch'&&penSeen){panning={x:e.clientX,y:e.clientY,id:e.pointerId};return}   // with a Pencil, the finger scrolls
+ if(!e.isPrimary)return;e.preventDefault();try{cvs.setPointerCapture(e.pointerId)}catch{}pushUndo();
+ if(tool==='rub'){stroke={rub:true,id:e.pointerId};eraseAt(e.clientX,e.clientY);return}
+ const zoomW=1e4/cvs.getBoundingClientRect().width;stroke={id:e.pointerId,c:color,w:Math.max(8,Math.round(2.6*zoomW)),p:toImg(e.clientX,e.clientY)};drawInk()});
+cvs.addEventListener('pointermove',e=>{if(panning&&e.pointerId===panning.id){S.scrollLeft-=e.clientX-panning.x;S.scrollTop-=e.clientY-panning.y;panning.x=e.clientX;panning.y=e.clientY;return}
+ if(!stroke||e.pointerId!==stroke.id)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+ if(stroke.rub){evs.forEach(v=>eraseAt(v.clientX,v.clientY));return}
+ for(const v of evs){const[x,y]=toImg(v.clientX,v.clientY),n=stroke.p.length;if(Math.abs(x-stroke.p[n-2])+Math.abs(y-stroke.p[n-1])>=6)stroke.p.push(x,y)}drawInk()});
+function endStroke(e,cancel){if(panning&&e.pointerId===panning.id){panning=null;return}if(!stroke||e.pointerId!==stroke.id)return;
+ if(!stroke.rub&&!cancel)ink.s.push({c:stroke.c,w:stroke.w,p:stroke.p});stroke=null;drawInk();saveInk()}
+cvs.addEventListener('pointerup',e=>endStroke(e,false));cvs.addEventListener('pointercancel',e=>endStroke(e,true));
+S.addEventListener('touchstart',e=>{if(e.touches.length>1&&stroke&&!stroke.rub){stroke=null;inkUndo.pop();drawInk()}},{passive:true});
+function modeBtns(){const ink=st&&st.mode==='ink';$('#typeB').classList.toggle('sel',!ink);$('#penB').classList.toggle('sel',ink&&tool==='pen');$('#rubB').classList.toggle('sel',ink&&tool==='rub')}
+function selTool(t){tool=t;modeBtns()}
+$('#penB').onclick=()=>{if(st.mode!=='ink')setMode('ink');selTool('pen')};$('#rubB').onclick=()=>selTool('rub');
+$('#colB').onclick=()=>{color=COLORS[(COLORS.indexOf(color)+1)%COLORS.length];$('#sw').style.background=color;selTool('pen')};
+$('#undoB').onclick=()=>{if(!inkUndo.length)return;ink.s=JSON.parse(inkUndo.pop());drawInk();saveInk()};
+function saveInk(){if(!cur)return;st.inked=ink.s.length>0;save();clearTimeout(inkT);inkT=setTimeout(flushInk,1500)}
+let inkBusy=false;async function flushInk(){clearTimeout(inkT);if(!inkFor||inkBusy)return;inkBusy=true;const id=inkFor,body=JSON.stringify(ink);
+ try{await run('saveInk',id,body)}catch{toast('שמירת כתב היד נכשלה')}inkBusy=false}
+
+/* persistence */
+function save(){if(!cur)return;delete st.fresh;st.updated=Date.now();prog[cur.id]=JSON.parse(JSON.stringify(st));clearTimeout(saveT);saveT=setTimeout(flush,1500)}
+let writing=false,again=false;async function flush(){clearTimeout(saveT);if(!cur)return;if(writing){again=true;return}writing=true;const id=cur.id,body=JSON.parse(JSON.stringify(prog[id]||{}));
+ try{await run('saveProgress',id,body)}catch(e){toast('השמירה נכשלה – בדקו חיבור')}writing=false;if(again){again=false;flush()}}
+
+/* ---------- user: name + private code ---------- */
+const newCode=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
+function dlg(which){$('#dlg').classList.add('show');['dWelcome','dSet','dCode'].forEach(x=>$('#'+x).hidden=x!==which)}
+const closeDlg=()=>$('#dlg').classList.remove('show');
+async function setMe(m){me=m;await idb.set('kv','me',m);try{localStorage.setItem('tm-me',JSON.stringify(m))}catch{}}
+$('#dStart').onclick=async()=>{const n=$('#dName').value.trim();if(!n){$('#dName').focus();return}await setMe({code:newCode(),name:n});closeDlg();start()};
+$('#dHave').onclick=()=>{dlg('dCode');$('#cBack').onclick=()=>dlg(me?'dSet':'dWelcome')};
+$('#cGo').onclick=async()=>{const c=$('#cCode').value.trim().toLowerCase().replace(/\s/g,'');if(!/^[a-z0-9]{8,32}$/.test(c)){toast('הקוד לא תקין');return}
+ await setMe({code:c,name:me?.name||''});for(const s of ['kv','img','ink','ans','q'])for(const k of await idb.keys(s))if(!(s==='kv'&&k==='me'))await idb.del(s,k);
+ puzzles=[];prog={};tpl={};thumbs={};closeDlg();toast('מתחבר…');await start();try{const u=await api('user');if(u.name){me.name=u.name;await setMe(me)}}catch{}};
+$('#setB').onclick=()=>{$('#sName').value=me?.name||'';$('#sCode').textContent=me?.code||'';dlg('dSet')};
+$('#sClose').onclick=async()=>{const n=$('#sName').value.trim();if(n&&n!==me.name){me.name=n;await setMe(me);enqueue('name','setName',{name:n})}closeDlg()};
+$('#sCopy').onclick=()=>{try{navigator.clipboard.writeText(me.code);toast('הקוד הועתק')}catch{toast(me.code)}};
+$('#sSwitch').onclick=()=>{dlg('dCode');$('#cBack').onclick=()=>dlg('dSet')};
+$('#sImport').onclick=async()=>{if(!await ask('לייבא לספרייה שלך את התשבצים, ההתקדמות וכתב היד מהגרסה הקודמת?'))return;closeDlg();toast('מייבא…');
+ try{const n=await api('importLegacy');await refresh(true);toast(`יובאו ${n} תשבצים`)}catch(e){toast('הייבוא נכשל: '+e.message)}};
+async function start(){await load();netLine();await refresh();flushQ()}
+(async()=>{me=(await idb.get('kv','me'))||(()=>{try{return JSON.parse(localStorage.getItem('tm-me'))}catch{return null}})();
+ if(!me){$('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
