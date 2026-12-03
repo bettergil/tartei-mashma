@@ -103,12 +103,12 @@ body.cal #calp{display:flex}
 .spin{opacity:.8;pointer-events:none}
 #upd{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:25;border:0;border-radius:999px;background:var(--acc);color:#fff;font-weight:600;padding:12px 20px;box-shadow:0 8px 24px #0004;min-height:48px}
 .dlg{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:40;padding:20px}.dlg.show{display:flex}
-.dlg .box{background:var(--card);border-radius:22px;padding:24px;max-width:420px;width:100%;box-shadow:0 20px 60px #0005;display:flex;flex-direction:column;gap:12px}
+.dlg .box{background:var(--card);border-radius:22px;padding:24px;max-width:420px;width:100%;max-height:calc(100dvh - 40px);overflow:auto;box-shadow:0 20px 60px #0005;display:flex;flex-direction:column;gap:12px}
 .dlg h2{font:600 22px Rubik,system-ui,sans-serif;margin:0}.dlg p{margin:0;color:var(--mute)}
 .dlg input{min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:17px;background:var(--bg);width:100%}
 .dlg .wide{width:100%}.lnk{border:0;background:none;color:var(--acc);min-height:40px;font-weight:500}
 .hint2{font-size:12px;color:var(--mute)}
-#dSet:not([hidden]),#dWelcome:not([hidden]),#dCode:not([hidden]){display:flex;flex-direction:column;gap:12px}.sitem[hidden]{display:none}
+#dSet:not([hidden]),#dInfo:not([hidden]),#dWelcome:not([hidden]),#dCode:not([hidden]){display:flex;flex-direction:column;gap:12px}.sitem[hidden]{display:none}
 .shead{display:flex;align-items:center;justify-content:space-between}
 .scard{background:var(--bg);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
 .scard h3{margin:0;font-size:14px;font-weight:600;color:var(--mute)}.scard small{font-size:12px;color:var(--mute)}
@@ -116,6 +116,8 @@ body.cal #calp{display:flex}
 .avatar{width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:700 20px Rubik,system-ui,sans-serif;flex:none;text-transform:uppercase}
 .chipbtn{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:36px;padding:0 14px;font-weight:500;color:var(--acc)}
 .joincode{flex:1;font:600 22px Rubik,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:2px;direction:ltr;text-align:center;color:var(--ink);user-select:all;-webkit-user-select:all}
+.scard.info p{margin:0;font-size:15px;line-height:1.6;color:inherit}.scard.info ol{margin:0;padding-inline-start:20px;font-size:15px;line-height:1.6;display:flex;flex-direction:column;gap:6px}
+.scard.warn{background:#fff7ed;border:1px solid #fed7aa}#dInfo{overflow:auto}
 .scard.list{padding:4px}.sitem{display:flex;align-items:center;gap:12px;border:0;background:none;min-height:50px;padding:0 12px;border-radius:12px;text-align:start;font-size:16px;width:100%}
 .sitem+.sitem{border-top:1px solid var(--line);border-radius:0}.sitem[hidden]+.sitem{border-top:0}.sitem svg{color:var(--acc)}.sitem.upd{color:var(--acc);font-weight:600}
 .fld{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}.fld small{font-size:12px}
@@ -164,13 +166,14 @@ a{color:var(--acc)}
  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
  <symbol id="i-erase" viewBox="0 0 24 24"><path d="M20 20H9L4 15l10-10 6 6-7 7"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></symbol>
 </svg>
 <div id="home">
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.23</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.24</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="שם המשתמש – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -257,9 +260,38 @@ a{color:var(--acc)}
   </section>
   <section class="scard list">
    <button type="button" class="sitem upd" id="sReload" hidden><svg class="i"><use href="#i-sync"/></svg><span>יש גרסה חדשה – עדכון</span></button>
+   <button type="button" class="sitem" id="sInfo"><svg class="i"><use href="#i-info"/></svg><span>איך משתמשים – מידע</span></button>
    <button type="button" class="sitem" id="sShare"><svg class="i"><use href="#i-share"/></svg><span>שיתוף האפליקציה עם חברים</span></button>
   </section>
   <small class="hint2" style="text-align:center" id="sVer"></small>
+ </div>
+ <div id="dInfo" hidden>
+  <div class="shead"><button type="button" class="ibtn" id="iBack" aria-label="חזרה"><svg class="i"><use href="#i-back"/></svg></button><h2>איך משתמשים</h2><span class="grow"></span></div>
+  <section class="scard info">
+   <h3>מה יש כאן</h3>
+   <p>תשבצי ההיגיון של השבוע מהקבוצה "תרתי משמע", מסודרים לפי עיתון, כותב ותאריך. פותרים ישר על המסך.</p>
+  </section>
+  <section class="scard info">
+   <h3>צעד אחר צעד</h3>
+   <ol>
+    <li><b>תשבצים חדשים</b> – הכפתור הכחול למעלה מוריד את מה שנוסף מאז הפעם הקודמת.</li>
+    <li>לוחצים על תשבץ כדי לפתוח אותו.</li>
+    <li><b>הקלדה</b> – לוחצים על משבצת ומקלידים. לחיצה נוספת על אותה משבצת מחליפה בין מאוזן למאונך.</li>
+    <li><b>עט</b> – כותבים בכתב יד, באצבע או בעט, גם בתשבצים בלי שלד.</li>
+    <li><b>כיול</b> – אם הריבועים לא יושבים על התשבץ: מותחים את המסגרת בנקודות האדומות עד קצוות התשבץ, והשלד מזוהה לבד.</li>
+    <li><b>פתרון</b> – מציג את התשובה להגדרה המסומנת או את כל התשבץ (מאתר 14across, כשיש שם פתרון). האותיות מהפתרון יופיעו בירוק.</li>
+    <li>קו אדום קטן בין משבצות אומר שהתשובה היא כמה מילים, כמו (3,4).</li>
+    <li><b>נפתר</b> מסמן תשבץ שסיימתם; <b>מחיקה</b> מוציאה אותו מהרשימה.</li>
+   </ol>
+  </section>
+  <section class="scard info">
+   <h3>כמה מכשירים</h3>
+   <p>נכנסים עם אותו שם משתמש. בפעם הראשונה במכשיר חדש מקלידים את קוד הסנכרון שמופיע בהגדרות במכשיר הראשון. ההתקדמות נשמרת גם בלי אינטרנט ומתעדכנת כשהחיבור חוזר.</p>
+  </section>
+  <section class="scard info warn">
+   <h3>זכויות יוצרים</h3>
+   <p>התשבצים שייכים לעיתונים ולכותבים שלהם. האפליקציה נועדה לשימוש אישי בלבד – <b>אין להפיץ, להעתיק או לפרסם את התשבצים</b> מחוץ לה.</p>
+  </section>
  </div>
  <div id="dCode" hidden>
   <h2>מכשיר חדש</h2>
@@ -726,7 +758,7 @@ let writing=false,again=false;async function flush(){clearTimeout(saveT);if(!cur
 
 /* ---------- user: name + private code ---------- */
 const newCode=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
-function dlg(which){$('#dlg').classList.add('show');['dWelcome','dSet','dCode'].forEach(x=>$('#'+x).hidden=x!==which)}
+function dlg(which){$('#dlg').classList.add('show');['dWelcome','dSet','dInfo','dCode'].forEach(x=>$('#'+x).hidden=x!==which)}
 const closeDlg=()=>$('#dlg').classList.remove('show');
 function showMe(){const n=me&&me.name;$('#uB').hidden=!n;$('#uName').textContent=n||''}
 async function setMe(m){me=m;showMe();await idb.set('kv','me',m);try{localStorage.setItem('tm-me',JSON.stringify(m))}catch{}}
@@ -759,7 +791,7 @@ $('#dStart').onclick=()=>useUser($('#dName').value);
 $('#dName').addEventListener('keydown',e=>{if(e.key==='Enter')useUser($('#dName').value)});
 const fmtJ=j=>j&&j.length===6?j.slice(0,3)+' '+j.slice(3):(j||'…');
 $('#setB').onclick=async()=>{$('#sUser').textContent=me?.user||'';$('#sAv').textContent=(me?.user||'?').trim().charAt(0);$('#sJoin').textContent=fmtJ(me?.join);dlg('dSet');checkVer();if(!me?.join)try{const u=await api('user');if(u.join){me.join=u.join;setMe(me)}$('#sJoin').textContent=fmtJ(u.join)||'—'}catch{$('#sJoin').textContent=online()?'—':'דרוש חיבור לאינטרנט'}};
-$('#sClose').onclick=()=>closeDlg();
+$('#sClose').onclick=()=>closeDlg();$('#sInfo').onclick=()=>dlg('dInfo');$('#iBack').onclick=()=>dlg('dSet');
 $('#sCopyJ').onclick=async()=>{try{await navigator.clipboard.writeText(me.join||'');toast('הקוד הועתק')}catch{toast(me.join||'')}};
 $('#sShare').onclick=()=>$('#shareB').click();
 $('#sChange').onclick=()=>{$('#dName').value=me?.user||'';$('#dCur').hidden=false;$('#dCur').textContent='כרגע מחובר בשם: '+(me?.user||'');$('#dCancel').hidden=false;dlg('dWelcome');setTimeout(()=>{$('#dName').focus();$('#dName').select()},200)};
@@ -769,7 +801,7 @@ async function start(){await load();netLine();await refresh();flushQ()}
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.23';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.24';$('#sVer').textContent='גרסה '+APP_VER;
 async function hardReload(){try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch{}location.reload()}
 $('#sReload').onclick=hardReload;$('#upd').onclick=hardReload;
 async function checkVer(){if(!online())return;try{const v=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();const nw=!!(v.v&&v.v!==APP_VER);$('#upd').hidden=!nw;$('#sReload').hidden=!nw}catch{}}
