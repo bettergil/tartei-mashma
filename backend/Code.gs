@@ -262,10 +262,16 @@ function submit_(jar, f, extra) {
   return jarFetch_(jar, f.action + (f.action.indexOf('?') >= 0 ? '&' : '?') + q);
 }
 var WEEKDAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+// setters whose puzzle has its own name on 14across, e.g. אורי בן־דור וירון רחמים → "גלריה"
+var ALIASES_ = [
+  { re: /בן[\s\-־]*דור|ירון\s+רחמים/, name: 'גלריה' }
+];
 function scoreOption_(opt, p) {
   var STOP = ['הגנ', 'תשבצ', 'תשבצ', 'מאת', 'ענק'];
   var tk = function (x) { return fold_(x).split(' ').filter(function (t) { return t.length > 1 && STOP.indexOf(t) < 0; }); };
-  var o = tk(opt.text.replace(/\(.*?\)/g, ' ').replace(/יום\s+\S+/g, ' ')), hay = tk([p.title, p.pub, p.author, p.subject].join(' ')), au = tk(p.author);
+  var raw = [p.title, p.pub, p.author, p.subject].join(' ');
+  ALIASES_.forEach(function (al) { if (al.re.test(raw)) raw += ' ' + al.name; });   // puzzles the site lists under another name
+  var o = tk(opt.text.replace(/\(.*?\)/g, ' ').replace(/יום\s+\S+/g, ' ')), hay = tk(raw), au = tk(p.author);
   if (!o.length) return -1;
   // the option's own name (everything that is not our setter's name) must share a word with our puzzle
   var own = o.filter(function (t) { return au.indexOf(t) < 0; });
