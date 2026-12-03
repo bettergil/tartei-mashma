@@ -121,7 +121,7 @@ body.cal #calp{display:flex}
 .off{color:#c2410c!important}
 .c{position:relative}.c.ch::before,.c.cv::after{content:'';position:absolute;background:#e11d48;border-radius:3px;box-shadow:0 0 0 1px #fff}
 .c.ch::before{left:-2.5px;top:18%;bottom:18%;width:4px}.c.cv::after{bottom:-2.5px;left:18%;right:18%;height:4px}
-.c.r{color:#c2410c}.c.sol{color:#15803d}
+.c.r{color:#15803d}.c.sol{color:#15803d}
 #qB{position:absolute;z-index:5;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:1.5px solid #fff;background:#f59e0b;color:#fff;box-shadow:0 1px 5px #0004;display:none;padding:0;place-items:center}
 #qB svg{width:15px;height:15px;stroke-width:2.4}
 #qB.show{display:grid}.inkmode #qB,.cal #qB{display:none!important}
@@ -167,7 +167,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.20</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.21</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
   <button class="ibtn" id="setB" type="button" aria-label="הגדרות"><svg class="i"><use href="#i-gear"/></svg></button>
@@ -643,7 +643,7 @@ async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK)return;const id=cur.i
 function curCuts(){if(!cutsT||cutsFor!==cur?.id)return{};const key=st.rows+'|'+st.cols+'|'+st.black;if(key===cutsKey)return cuts;cutsKey=key;cuts={};
  const L=d=>wordsList(d).map(w=>({w,L:w.cells.length})),res=alignTuples(cutsT,L('h'),L('v'));
  res.pairs.forEach(([t,{w}])=>{let n=0;t.slice(0,-1).forEach(k=>{n+=k;const c=w.cells[n-1];if(c!==undefined)cuts[c]=(cuts[c]||'')+w.d})});return cuts}
-$('#qB').onclick=async()=>{if(await ask('אתה בטוח שאתה רוצה לראות את התשובה למילה המסומנת?'))revealWord()};
+$('#qB').onclick=async()=>{if(await ask('אתה בטוח שאתה רוצה לראות את הפתרון להגדרה המסומנת?'))revealWord()};
 async function revealWord(){const cells=wordCells(sel,dir);
  let r;try{r=await answers()}catch{toast('הפנייה לאתר הפתרונות נכשלה');return}
  if(!r.ok){toast(r.msg||'אין תשובה באתר');return}
@@ -651,7 +651,7 @@ async function revealWord(){const cells=wordCells(sel,dir);
  st.rev=st.rev||{};cells.forEach((c,k)=>{if(L[k]){st.letters[c]=L[k];st.rev[c]=1}});save();drawGrid()}
 $('#solB').onclick=async()=>{if(showSol){showSol=false;$('#solB').classList.remove('on');drawGrid();return}
  const w=st.mode!=='ink'&&!cal&&sel>=0&&wordOf(sel,dir).length>1;
- const k=await pick('אתה בטוח שאתה רוצה לראות פתרון?',[{t:w?'התשובה המסומנת':'התשובה המסומנת (בחרו קודם מילה)',off:!w},{t:'כל התשבץ'}]);
+ const k=await pick('אתה בטוח שאתה רוצה לראות פתרון?',[{t:w?'ההגדרה המסומנת':'ההגדרה המסומנת (בחרו קודם מילה)',off:!w},{t:'כל התשבץ'}]);
  if(k<0)return;if(k===0){revealWord();return}
  let r;try{r=await answers()}catch{toast('הפנייה לאתר הפתרונות נכשלה');return}
  if(!r.ok){toast(r.msg||'אין פתרונות באתר לתשבץ הזה');return}
@@ -749,7 +749,7 @@ async function start(){await load();netLine();await refresh();flushQ()}
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-const APP_VER='3.20';$('#sVer').textContent='גרסה '+APP_VER;
+const APP_VER='3.21';$('#sVer').textContent='גרסה '+APP_VER;
 async function hardReload(){try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch{}location.reload()}
 $('#sReload').onclick=hardReload;$('#upd').onclick=hardReload;
 async function checkVer(){if(!online())return;try{const v=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();const nw=!!(v.v&&v.v!==APP_VER);$('#upd').hidden=!nw;$('#sReload').hidden=!nw}catch{}}
