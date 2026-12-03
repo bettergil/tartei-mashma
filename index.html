@@ -248,7 +248,7 @@ const safeUrl=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let toastT;const toast=m=>{$('#toast').textContent=m;clearTimeout(toastT);if(m)toastT=setTimeout(()=>$('#toast').textContent='',3500)};
 /* ---------- storage: everything lives on the device (works offline) and syncs to the Google script when online ---------- */
-const API_URL='%%API_URL%%';
+const API_URL='https://script.google.com/macros/s/AKfycbwJOYnYlXjuOZt3NFBVJWNp7RCw2-LP0iu8XAY_CmcxS9vPl97A-mc2T-EQOMezGs3T/exec';
 const idb=(()=>{let p;const mem={};const db=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('tartei',1);r.onupgradeneeded=()=>{['kv','img','ink','ans','q'].forEach(n=>r.result.createObjectStore(n))};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
  const tx=(s,m,f)=>db().then(d=>new Promise((res,rej)=>{const t=d.transaction(s,m),o=f(t.objectStore(s));t.oncomplete=()=>res(o&&o.result);t.onerror=()=>rej(t.error)})).catch(()=>null);
  return{get:(s,k)=>tx(s,'readonly',o=>o.get(k)).then(v=>v??(mem[s+k]??undefined)),set:(s,k,v)=>{mem[s+k]=v;return tx(s,'readwrite',o=>o.put(v,k))},
