@@ -316,10 +316,10 @@ function getAnswers(id, force) {
   var d = load_(), p = d.puzzles[id];
   if (!p) return { ok: false, msg: 'התשבץ לא נמצא' };
   var c = p.answers;
-  if (!force && c && c.ok && c.v === 2 && Date.now() - c.at < 3 * 3600e3) return c;   // v2: older saved answers may be from another date
+  if (!force && c && c.ok && c.ver === 2 && Date.now() - c.at < 3 * 3600e3) return c;   // v2: older saved answers may be from another date
   var res;
   try { res = fetchAnswers_(p); } catch (e) { res = { ok: false, msg: 'שגיאה בפנייה לאתר: ' + e }; }
-  res.at = Date.now(); res.v = 2;
+  res.at = Date.now(); res.ver = 2;
   withLock_(function () { var cur = load_(); if (cur.puzzles[id]) { cur.puzzles[id].answers = res; save_(cur); } });
   return res;
 }
