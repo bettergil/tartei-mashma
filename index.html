@@ -100,7 +100,9 @@ body.cal #calp{display:flex}
 #noimg h3{font:700 22px "Frank Ruhl Libre",serif;margin:0 0 8px}
 .toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:999px;font-size:14px;z-index:20;max-width:90vw;box-shadow:0 8px 30px #0003}
 .toast:empty{display:none}
-.spin svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.spin svg,#syncMsg svg{animation:sp 1s linear infinite}
+#syncMsg{display:flex;align-items:center;gap:12px;margin:4px 18px 10px;padding:14px 16px;border-radius:16px;background:#eef2ff;border:1px solid #c7d2fe;color:#1e3a8a;font-size:14px;line-height:1.5}
+#syncMsg[hidden]{display:none}#syncMsg b{display:block;font-size:15px}#syncMsg .i{width:26px;height:26px;flex:none;color:#4338ca}@keyframes sp{to{transform:rotate(360deg)}}
 .spin{opacity:.8;pointer-events:none}
 #upd{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:25;border:0;border-radius:999px;background:var(--acc);color:#fff;font-weight:600;padding:12px 20px;box-shadow:0 8px 24px #0004;min-height:48px}
 .dlg{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:40;padding:20px}.dlg.show{display:flex}
@@ -174,7 +176,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.29</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.30</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="שם המשתמש – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -187,6 +189,7 @@ a{color:var(--acc)}
   <label class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="q" placeholder="חיפוש" aria-label="חיפוש"></label>
  </div>
 </header>
+<div id="syncMsg" hidden><svg class="i"><use href="#i-sync"/></svg><div><b id="smT">מסנכרן תשבצים…</b><span id="smS">זה יכול לקחת דקה-שתיים. אפשר להמשיך לפתור בינתיים.</span></div></div>
 <main id="lib"><p class="empty">טוען…</p></main>
 </div>
 
@@ -355,7 +358,7 @@ let refreshing=null;function refresh(force){if(!me||!online())return Promise.res
 let pre=false;async function prefetch(){if(pre)return;pre=true;try{const need=[];for(const p of puzzles)if(p.hasImage&&!(await idb.get('img',p.id)))need.push(p);
  for(let i=0;i<need.length&&online();i++){$('#last').textContent=`שומר לשימוש בלי אינטרנט ${i+1}/${need.length}`;try{const v=await api('image',{id:need[i].id});if(v){await storeImg(need[i].id,v);const el=$(`.thumb[data-t="${CSS.escape(need[i].id)}"]`);if(el&&thumbs[need[i].id])el.style.backgroundImage=`url('${thumbs[need[i].id]}')`}}catch{}}
  showLast(await idb.get('kv','lastSync'))}finally{pre=false}}
-let puzzles=[],prog={},tpl={},group='author',thumbs={};
+let puzzles=[],prog={},tpl={},group='author',thumbs={},syncing=false;
 const imgCache=new Map();const getImg=id=>{if(!imgCache.has(id))imgCache.set(id,run('getImage',id).catch(e=>{imgCache.delete(id);throw e}));return imgCache.get(id)};
 const today=new Date();
 const fmt=d=>{if(!d)return'';const[y,m,dd]=d.split('-');return `${+dd}/${+m}/${y.slice(2)}`};
@@ -371,7 +374,7 @@ function render(){
  let list=puzzles.filter(p=>(!cut||(p.date||'')>=cut)&&(!q||[p.author,p.pub,p.title].join(' ').includes(q)));
  list.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(a.title||'').localeCompare(b.title||''));
  $('#cnt').textContent=puzzles.length?`${puzzles.length} תשבצים · ${puzzles.filter(p=>prog[p.id]?.done).length} נפתרו`:'תשבצי היגיון מהקבוצה';
- if(!list.length){$('#lib').innerHTML=`<p class="empty">${puzzles.length?'אין תשבצים בטווח הזה. נסו "הכול".':'אין עדיין תשבצים. לחצו "סנכרן".'}</p>`;return}
+ if(!list.length){$('#lib').innerHTML=`<p class="empty">${puzzles.length?'אין תשבצים בטווח הזה. נסו "הכול".':(syncing?'התשבצים בדרך…':'אין עדיין תשבצים. לחצו "סנכרן".')}</p>`;return}
  const key=p=>group==='author'?(p.author||'כותב לא ידוע'):group==='pub'?(p.pub||'אחר'):p.date||'';
  const piles=new Map();list.forEach(p=>{const k=key(p);piles.has(k)||piles.set(k,[]);piles.get(k).push(p)});
  let keys=[...piles.keys()];if(group!=='date')keys.sort((a,b)=>piles.get(b).length-piles.get(a).length||a.localeCompare(b,'he'));
@@ -395,9 +398,18 @@ $('#lib').onkeydown=e=>{if(e.key==='Enter'){const c=e.target.closest('.card');if
 function showLast(t){if(!t){$('#last').textContent='';return}const m=Math.round((Date.now()-new Date(t))/6e4);
  $('#last').textContent='עודכן '+(m<1?'עכשיו':m<60?`לפני ${m} דק׳`:m<1440?`לפני ${Math.round(m/60)} שע׳`:new Date(t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'}))}
 async function load(){const s=await run('getState');puzzles=s.puzzles||[];prog=s.progress||{};tpl=s.tpl||{};showLast(s.lastSync);render()}
-$('#syncB').onclick=async()=>{if(!online()){toast('אין חיבור לאינטרנט');return}const b=$('#syncB');b.classList.add('spin');b.querySelector('span').textContent='מוריד…';
- try{const r=await run('sync');await load();toast(r.added?`נוספו ${r.added} תשבצים${r.failed?` (${r.failed} בלי תמונה)`:''}`:'אין תשבצים חדשים');if(r.errors&&r.errors.length)console.warn(r.errors)}
- catch(e){toast('ההורדה נכשלה: '+(e&&e.message||e))}b.classList.remove('spin');b.querySelector('span').textContent='סנכרן'};
+// first = the library is empty (first sign-in): a bigger message, and keep going while the server asks for another round
+
+async function doSync(first){if(syncing)return;if(!online()){toast('אין חיבור לאינטרנט');return}syncing=true;const b=$('#syncB');b.classList.add('spin');b.querySelector('span').textContent='מוריד…';
+ $('#smT').textContent=first?'מורידים את התשבצים בפעם הראשונה…':'מסנכרן תשבצים…';
+ $('#smS').textContent=first?'זה לוקח כמה דקות. אל תסגרו את האפליקציה – התשבצים יופיעו כאן כשההורדה תסתיים.':'זה יכול לקחת דקה-שתיים. אפשר להמשיך לפתור בינתיים.';$('#syncMsg').hidden=false;render();
+ let added=0,failed=0;
+ try{for(let round=0;round<(first?4:1);round++){const r=await run('sync');await load();added+=r.added||0;failed+=r.failed||0;if(r.errors&&r.errors.length)console.warn(r.errors);
+   if(!(r.errors||[]).some(e=>/הזמן נגמר/.test(e)))break;$('#smT').textContent='ממשיכים להוריד… ('+added+' עד עכשיו)'}
+  toast(added?`נוספו ${added} תשבצים${failed?` (${failed} בלי תמונה)`:''}`:'אין תשבצים חדשים')}
+ catch(e){toast('ההורדה נכשלה: '+(e&&e.message||e))}
+ finally{syncing=false;$('#syncMsg').hidden=true;render();render();b.classList.remove('spin');b.querySelector('span').textContent='סנכרן'}}
+$('#syncB').onclick=()=>doSync(!puzzles.length);
 
 /* ---------- solver ---------- */
 let cur=null,st=null,sel=-1,dir='h',zoom=1,cal=false,saveT=null,imgOK=false;
@@ -791,7 +803,7 @@ async function signIn2(code,u,join){const dev=devId();let r;
   for(const s of ['kv','ink','ans','q'])for(const k of await idb.keys(s))if(!(s==='kv'&&k==='me'))await idb.del(s,k);puzzles=[];prog={};tpl={};thumbs={}}
  const prevUser=me&&me.user;await setMe({code,name:u,user:u,dev,reg:true});
  if(old&&old!==code&&!prevUser)await enqueue('merge:'+old,'merge',{from:old});   // a library from before user names moves to the user name
- closeDlg();toast('נכנסת כ-'+u);await load();netLine();await flushQ();await refresh(true)}
+ closeDlg();toast('נכנסת כ-'+u);await load();netLine();await flushQ();await refresh(true);if(!puzzles.length)doSync(true)}
 function needJoin(){if(!me||!me.user)return;pending={code:me.code,u:me.user};dlg('dCode');$('#cCode').value=''}
 $('#cGo').onclick=()=>{const j=$('#cCode').value.replace(/\D/g,'');if(j.length!==6){toast('קוד הסנכרון הוא 6 ספרות');return}if(pending)signIn(pending.code,pending.u,j)};
 $('#cBack').onclick=()=>{$('#dName').value='';dlg('dWelcome')};
@@ -809,7 +821,7 @@ async function start(){await load();netLine();await refresh();flushQ()}
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.29';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.30';$('#sVer').textContent='גרסה '+APP_VER;
 async function hardReload(){try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch{}location.reload()}
 $('#sReload').onclick=hardReload;$('#upd').onclick=hardReload;
 async function checkVer(){if(!online())return;try{const v=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();const nw=!!(v.v&&v.v!==APP_VER);$('#upd').hidden=!nw;$('#sReload').hidden=!nw}catch{}}
