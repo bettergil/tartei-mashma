@@ -173,7 +173,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.24</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.25</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="שם המשתמש – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -278,7 +278,7 @@ a{color:var(--acc)}
     <li>לוחצים על תשבץ כדי לפתוח אותו.</li>
     <li><b>הקלדה</b> – לוחצים על משבצת ומקלידים. לחיצה נוספת על אותה משבצת מחליפה בין מאוזן למאונך.</li>
     <li><b>עט</b> – כותבים בכתב יד, באצבע או בעט, גם בתשבצים בלי שלד.</li>
-    <li><b>כיול</b> – אם הריבועים לא יושבים על התשבץ: מותחים את המסגרת בנקודות האדומות עד קצוות התשבץ, והשלד מזוהה לבד.</li>
+    <li><b>כיול</b> – כדי להקליד צריך שהשלד יתאים לתשבץ; בלי כיול נכון אי אפשר לעבוד במצב הקלדה (אפשר תמיד לכתוב בעט). אם הריבועים לא יושבים על התשבץ: בלשונית "מסגרת" מותחים את המסגרת בנקודות האדומות עד קצוות התשבץ, והשלד מזוהה לבד. בלשונית "משבצות" מקישים על משבצת כדי לסמן אותה כשחורה או לבנה.</li>
     <li><b>פתרון</b> – מציג את התשובה להגדרה המסומנת או את כל התשבץ (מאתר 14across, כשיש שם פתרון). האותיות מהפתרון יופיעו בירוק.</li>
     <li>קו אדום קטן בין משבצות אומר שהתשובה היא כמה מילים, כמו (3,4).</li>
     <li><b>נפתר</b> מסמן תשבץ שסיימתם; <b>מחיקה</b> מוציאה אותו מהרשימה.</li>
@@ -290,7 +290,7 @@ a{color:var(--acc)}
   </section>
   <section class="scard info warn">
    <h3>זכויות יוצרים</h3>
-   <p>התשבצים שייכים לעיתונים ולכותבים שלהם. האפליקציה נועדה לשימוש אישי בלבד – <b>אין להפיץ, להעתיק או לפרסם את התשבצים</b> מחוץ לה.</p>
+   <p>התשבצים שייכים לעיתונים ולכותבים שלהם. האפליקציה נועדה לשימוש אישי בלבד, לפתרון להנאתכם. <b>אין לעשות בה או בתשבצים שימוש מסחרי</b>, ואין להפיץ או לפרסם את התשבצים מחוץ לה.</p>
   </section>
  </div>
  <div id="dCode" hidden>
@@ -801,7 +801,7 @@ async function start(){await load();netLine();await refresh();flushQ()}
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.24';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.25';$('#sVer').textContent='גרסה '+APP_VER;
 async function hardReload(){try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch{}location.reload()}
 $('#sReload').onclick=hardReload;$('#upd').onclick=hardReload;
 async function checkVer(){if(!online())return;try{const v=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();const nw=!!(v.v&&v.v!==APP_VER);$('#upd').hidden=!nw;$('#sReload').hidden=!nw}catch{}}
