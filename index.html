@@ -119,6 +119,8 @@ body.cal #calp{display:flex}
 .fld{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}.fld small{font-size:12px}
 .code{font:600 22px Rubik,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:2px;color:var(--ink);background:var(--bg);border-radius:12px;padding:10px;text-align:center;direction:ltr;user-select:all;-webkit-user-select:all}
 .off{color:#c2410c!important}
+.c{position:relative}.c.ch::before,.c.cv::after{content:'';position:absolute;background:#e11d48;border-radius:3px;box-shadow:0 0 0 1px #fff}
+.c.ch::before{left:-2.5px;top:18%;bottom:18%;width:4px}.c.cv::after{bottom:-2.5px;left:18%;right:18%;height:4px}
 .c.r{color:#c2410c}.c.sol{color:#15803d}
 #qB{position:absolute;z-index:5;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:1.5px solid #fff;background:#f59e0b;color:#fff;box-shadow:0 1px 5px #0004;display:none;padding:0;place-items:center}
 #qB svg{width:15px;height:15px;stroke-width:2.4}
@@ -165,7 +167,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.17</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.18</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
   <button class="ibtn" id="setB" type="button" aria-label="הגדרות"><svg class="i"><use href="#i-gear"/></svg></button>
@@ -370,7 +372,7 @@ function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;showSol=false;s
  $('#noimg').hidden=true;$('#wrap').hidden=true;$('#doneB').classList.toggle('on',!!st.done);imgOK=false;setCal(false);scrollTo(0,0);
  const me=cur;if(!cur.hasImage){$('#noimg').hidden=false;return}
  toast('טוען תמונה…');getImg(cur.id).then(src=>{if(cur!==me)return;toast('');if(!src){$('#noimg').hidden=false;return}
-  $('#wrap').hidden=false;const im=$('#im');im.onload=()=>{imgOK=true;if(st.mode==='ink'){setMode('ink',true)}else{setMode('type',true);if(st.fresh){st.fresh=false;autoGrid(true)}}layout()};im.src=src}).catch(()=>{toast(online()?'טעינת התמונה נכשלה':'התמונה של התשבץ הזה עוד לא נשמרה במכשיר');$('#noimg').hidden=false})}
+  $('#wrap').hidden=false;const im=$('#im');im.onload=()=>{imgOK=true;if(st.mode==='ink'){setMode('ink',true)}else{setMode('type',true);if(st.fresh){st.fresh=false;autoGrid(true)}}layout();loadCuts()};im.src=src}).catch(()=>{toast(online()?'טעינת התמונה נכשלה':'התמונה של התשבץ הזה עוד לא נשמרה במכשיר');$('#noimg').hidden=false})}
 $('#back').onclick=()=>{flush();flushInk();document.body.classList.remove('solving','inkmode');render()};
 function layout(){const w=$('#stage').clientWidth-24;$('#wrap').style.width=Math.round(w*zoom)+'px';fontSize();if(!pinch)drawGrid();sizeInk()}
 function fontSize(){if(!st)return;$('#ov').style.fontSize=Math.max(10,$('#wrap').clientWidth*st.box[2]/st.cols*.6)+'px'}
@@ -391,7 +393,7 @@ S.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZoom(zoom*Mat
 const isB=i=>st.black[i]==='1';
 function drawGrid(){if(!st)return;const ov=$('#ov'),[x,y,w,h]=st.box,R=st.rows,C=st.cols;
  Object.assign(ov.style,{left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%',gridTemplateColumns:`repeat(${C},1fr)`,gridTemplateRows:`repeat(${R},1fr)`});
- fontSize();const word=wordOf(sel,dir);let html='';for(let i=0;i<R*C;i++){const cl=['c'];if(isB(i))cl.push('b');if(i===sel)cl.push('s');else if(word.includes(i))cl.push('w');let L=st.letters[i]||'';if(showSol&&sol&&sol[i]){L=sol[i];cl.push('sol')}else if(L&&st.rev&&st.rev[i])cl.push('r');html+=`<div class="${cl.join(' ')}" data-i="${i}">${esc(L)}</div>`}
+ fontSize();const word=wordOf(sel,dir),cutMap=cal?{}:curCuts();let html='';for(let i=0;i<R*C;i++){const cl=['c'];if(isB(i))cl.push('b');if(i===sel)cl.push('s');else if(word.includes(i))cl.push('w');{const k=cutMap[i];if(k){if(k.includes('h'))cl.push('ch');if(k.includes('v'))cl.push('cv')}}let L=st.letters[i]||'';if(showSol&&sol&&sol[i]){L=sol[i];cl.push('sol')}else if(L&&st.rev&&st.rev[i])cl.push('r');html+=`<div class="${cl.join(' ')}" data-i="${i}">${esc(L)}</div>`}
  ov.innerHTML=html;$('#wrap').classList.toggle('cal',cal);
  const pos={tl:[x,y],tr:[x+w,y],bl:[x,y+h],br:[x+w,y+h]};$$('.h').forEach(e=>{const[a,b]=pos[e.dataset.k];e.style.left=a*100+'%';e.style.top=b*100+'%'});
  $('#dirB').innerHTML=dir==='h'?icon('h')+'<span>מאוזן</span>':icon('v')+'<span>מאונך</span>';placeKey();placeQ(word)}
@@ -565,17 +567,27 @@ function alignDir(W,A){// W: our words, A: answers sorted by number → list of 
  const out=[];for(let i=m,j=k;i>0&&j>0;){if(B[i][j]===3){const w=W[i-1],a=A[j-1];if(w.cells.length===a.L.length||(w.n===a.n&&w.cells.length<a.L.length))out.push([w,a]);i--;j--}else if(B[i][j]===1)i--;else j--}
  return out.reverse()}
 function buildSol(r){const all={h:wordsList('h'),v:wordsList('v')},place=[],used=new Set();let bad=0;
- ['h','v'].forEach(d=>{const A=Object.keys(r[d]||{}).map(n=>({n:+n,L:lettersOf(r[d][n])})).filter(a=>a.L.length).sort((x,y)=>x.n-y.n);
+ ['h','v'].forEach(d=>{const A=Object.keys(r[d]||{}).map(n=>({n:+n,L:lettersOf(r[d][n]),br:breaksOf(r[d][n])})).filter(a=>a.L.length).sort((x,y)=>x.n-y.n);
   const pairs=alignDir(all[d],A);bad+=A.length-pairs.length;
-  pairs.forEach(([w,a])=>{place.push({w,L:a.L.slice(0,w.cells.length)});used.add(d+w.cells[0]);
+  pairs.forEach(([w,a])=>{place.push({w,L:a.L.slice(0,w.cells.length),br:a.br.filter(k=>k<w.cells.length)});used.add(d+w.cells[0]);
    if(a.L.length>w.cells.length){// linked clue ("ראו 6 מאונך"): the rest goes to an empty word of that length with no answer of its own
     const rest=a.L.slice(w.cells.length),cand=all[d].find(x=>!used.has(d+x.cells[0])&&x.cells.length===rest.length&&!(r[d]||{})[x.n]);
-    if(cand){place.push({w:cand,L:rest});used.add(d+cand.cells[0])}}})});
+    if(cand){place.push({w:cand,L:rest,br:a.br.filter(k=>k>w.cells.length).map(k=>k-w.cells.length)});used.add(d+cand.cells[0])}}})});
  // drop placements that disagree with the crossing words (a sign they landed on the wrong word)
  for(;;){const at={};place.forEach((p,k)=>p.w.cells.forEach((c,j)=>(at[c]=at[c]||[]).push([k,p.L[j]])));
   const conf=place.map((p,k)=>p.w.cells.reduce((n,c,j)=>n+(at[c].some(([q,l])=>q!==k&&l!==p.L[j])?1:0),0));
   const mx=Math.max(0,...conf);if(!mx)break;const k=conf.indexOf(mx);place.splice(k,1);bad++}
- const res={sol:{},byWord:{},found:place.length,bad};place.forEach(p=>{p.w.cells.forEach((c,j)=>res.sol[c]=p.L[j]);res.byWord[p.w.d+p.w.cells[0]]=p.L});return res}
+ const res={sol:{},byWord:{},found:place.length,bad,cuts:{}};place.forEach(p=>{p.w.cells.forEach((c,j)=>res.sol[c]=p.L[j]);res.byWord[p.w.d+p.w.cells[0]]=p.L;
+  (p.br||[]).forEach(k=>{const c=p.w.cells[k-1];if(c!==undefined)res.cuts[c]=(res.cuts[c]||'')+p.w.d})});return res}
+// letters count before each word break: "משא ומתן" → [3]
+function breaksOf(a){const parts=String(a).split(/[\s\-־]+/).map(x=>lettersOf(x).length).filter(Boolean),out=[];let n=0;parts.slice(0,-1).forEach(k=>{n+=k;out.push(n)});return out}
+/* word dividers: answers that are more than one word, e.g. (3,4), get a small line on the grid where one word ends.
+   The lengths come from the answers site; the letters themselves are not shown. */
+let cuts={},cutsFor=null,cutsKey='';
+async function loadCuts(){if(!cur||st.mode==='ink')return;const id=cur.id;if(cutsFor!==id){cutsFor=id;cuts={};cutsKey=''}
+ let r=null;try{r=await run('getAnswers',id,false)}catch{}if(cur?.id!==id||!r||!r.ok)return;ansCut=r;cutsKey='';drawGrid()}
+let ansCut=null;
+function curCuts(){if(!ansCut||cutsFor!==cur?.id)return{};const k=st.rows+'|'+st.cols+'|'+st.black;if(k!==cutsKey){cutsKey=k;cuts=buildSol(ansCut).cuts}return cuts}
 $('#qB').onclick=async()=>{const cells=wordCells(sel,dir);
  if(!await ask('אתה בטוח שאתה רוצה לראות את התשובה למילה המסומנת?'))return;
  let r;try{r=await answers()}catch{toast('הפנייה לאתר הפתרונות נכשלה');return}
@@ -596,7 +608,7 @@ const COLORS=['#1a46d6','#d61a1a','#111111','#138a36'];
 const cvs=$('#ink'),cx=cvs.getContext('2d');
 function setMode(m,quiet){st.mode=m;document.body.classList.toggle('inkmode',m==='ink');
  if(m!=='ink')tool='pen';modeBtns();
- if(m==='ink'){setCal(false);sel=-1;$('#key').blur()}loadInk();if(!quiet)save();layout()}
+ if(m==='ink'){setCal(false);sel=-1;$('#key').blur()}else loadCuts();loadInk();if(!quiet)save();layout()}
 $('#typeB').onclick=()=>{if(st.mode!=='type')setMode('type')};
 async function loadInk(){const id=cur.id;if(inkFor===id)return drawInk();ink={s:[]};inkUndo=[];inkFor=id;drawInk();
  try{const t=await run('getInk',id);if(inkFor===id&&t&&typeof t==='string'){try{const o=JSON.parse(t);if(o&&Array.isArray(o.s)){ink=o;drawInk()}}catch{}}}catch{toast('טעינת כתב היד נכשלה')}}
@@ -680,7 +692,7 @@ async function start(){await load();netLine();await refresh();flushQ()}
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-const APP_VER='3.17';$('#sVer').textContent='גרסה '+APP_VER;
+const APP_VER='3.18';$('#sVer').textContent='גרסה '+APP_VER;
 async function hardReload(){try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch{}location.reload()}
 $('#sReload').onclick=hardReload;$('#upd').onclick=hardReload;
 async function checkVer(){if(!online())return;try{const v=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();const nw=!!(v.v&&v.v!==APP_VER);$('#upd').hidden=!nw;$('#sReload').hidden=!nw}catch{}}
