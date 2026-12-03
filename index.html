@@ -154,7 +154,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.7</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.8</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
   <button class="ibtn" id="setB" type="button" aria-label="הגדרות"><svg class="i"><use href="#i-gear"/></svg></button>
@@ -470,20 +470,25 @@ function trimEnds(P,A,B,vertA){const{L,W,H}=P,dark=(x,y)=>{for(let d=-2;d<=2;d++
  while(A.lines.length>4&&crossed(A.lines.at(-2),A.lines.at(-1))<.5)A.lines.pop()}
 const span=c=>({a:c.lines[0],b:c.lines.at(-1),n:c.lines.slice(1).reduce((s,x,i)=>s+Math.max(1,Math.round((x-c.lines[i])/c.p)),0)});
 function autoGrid(silent){const P=pixels();if(!P){silent||toast('הזיהוי האוטומטי צריך תמונה');return false}
- const{W,H}=P;let cv=chain(runs(P,0,W,0,H,true),0),ch=chain(runs(P,0,W,0,H,false),0);
- if(!cv||!ch){const[bx,by,bw,bh]=st.box,pad=.04,x0=Math.max(0,Math.floor((bx-pad)*W)),x1=Math.min(W,Math.ceil((bx+bw+pad)*W)),y0=Math.max(0,Math.floor((by-pad)*H)),y1=Math.min(H,Math.ceil((by+bh+pad)*H));
-  cv=chain(runs(P,x0,x1,y0,y1,true),x0);ch=chain(runs(P,x0,x1,y0,y1,false),y0)}
+ const{W,H}=P;let cv=null,ch=null;
+ const inFrame=()=>{const[bx,by,bw,bh]=st.box,pad=.03,x0=Math.max(0,Math.floor((bx-pad)*W)),x1=Math.min(W,Math.ceil((bx+bw+pad)*W)),y0=Math.max(0,Math.floor((by-pad)*H)),y1=Math.min(H,Math.ceil((by+bh+pad)*H));
+  cv=chain(runs(P,x0,x1,y0,y1,true),x0);ch=chain(runs(P,x0,x1,y0,y1,false),y0)};
+ // "זיהוי מחדש" looks only inside the frame the user marked; a new puzzle is first searched as a whole
+ if(silent){cv=chain(runs(P,0,W,0,H,true),0);ch=chain(runs(P,0,W,0,H,false),0);if(!cv||!ch)inFrame()}else inFrame();
  if(cv&&ch){for(let k=0;k<2;k++){trimEnds(P,ch,cv,true);trimEnds(P,cv,ch,false)}}
  const v=cv&&span(cv),hz=ch&&span(ch);
  const ratio=v&&hz?((v.b-v.a)/v.n)/((hz.b-hz.a)/hz.n):0;
- if(!v||!hz||v.n>40||hz.n>40||v.n<4||hz.n<4||ratio<.65||ratio>1.55){if(silent){setMode('ink');toast('לא זוהה שלד – עברתי לכתב יד. אפשר לחזור להקלדה מהתפריט')}else{toast('לא הצלחתי לזהות את השלד – סמנו אותו באצבע');setCal(true,'frame')}return false}
+ if(!v||!hz||v.n>40||hz.n>40||v.n<4||hz.n<4||ratio<.65||ratio>1.55){if(silent){setMode('ink');toast('לא זוהה שלד – עברתי לכתב יד. אפשר לחזור להקלדה מהתפריט')}else{blacks(P);save();drawGrid();toast('לא זוהו קווי השלד בתוך המסגרת – השלד הוצב לפי המסגרת. קבעו שורות ועמודות ב־+/−')}return false}
  st.box=[v.a/W,hz.a/H,(v.b-v.a)/W,(hz.b-hz.a)/H];if(hz.n!==st.rows||v.n!==st.cols){st.rows=hz.n;st.cols=v.n;st.letters=[]}
  blacks(P);save();if(!silent)drawGrid();toast(`זוהה שלד ${st.rows}×${st.cols}`);return true}
-// a cell counts as black when its centre is not white (black, blue, grey…)
-function cellBlack(P,r,c,R,C){const{M,W,H}=P,[x,y,w,h]=st.box,cw=w*W/C,ch=h*H/R,cx=x*W+c*cw,cy=y*H+r*ch;let sum=0,n=0;
+// a cell is black unless its centre is bright white: black, blue, grey and light grey all count as black.
+// "white" is measured on the puzzle itself (its brightest cells), so scans with greyish paper work too.
+function cellMean(P,r,c,R,C){const{M,W,H}=P,[x,y,w,h]=st.box,cw=w*W/C,ch=h*H/R,cx=x*W+c*cw,cy=y*H+r*ch;let sum=0,n=0;
  for(let j=.3;j<=.71;j+=.1)for(let i=.3;i<=.71;i+=.1){const px=Math.round(cx+i*cw),py=Math.round(cy+j*ch);if(px<0||py<0||px>=W||py>=H)continue;sum+=M[px+py*W];n++}
- return n&&sum/n<200?'1':'0'}
-function blacks(P){P=P||pixels();if(!P)return;let s='';for(let r=0;r<st.rows;r++)for(let c=0;c<st.cols;c++)s+=cellBlack(P,r,c,st.rows,st.cols);st.black=s}
+ return n?sum/n:255}
+function cellBlack(P,r,c,R,C){return cellMean(P,r,c,R,C)<(st.bth||200)?'1':'0'}
+function blacks(P){P=P||pixels();if(!P)return;const R=st.rows,C=st.cols,m=[];for(let r=0;r<R;r++)for(let c=0;c<C;c++)m.push(cellMean(P,r,c,R,C));
+ const sorted=[...m].sort((a,b)=>a-b),white=sorted[Math.floor(sorted.length*.9)]||255;st.bth=Math.min(228,white-30);st.black=m.map(v=>v<st.bth?'1':'0').join('')}
 $('#autoB').onclick=()=>{if(autoGrid(false))setCal(true,'cells')};
 $('#tplB').onclick=()=>{const k=seriesKey(cur);tpl[k]={rows:st.rows,cols:st.cols,box:st.box};run('saveTemplate',k,tpl[k]).catch(()=>{});toast('נשמר כברירת מחדל לסדרה')};
 
@@ -633,7 +638,7 @@ async function start(){await load();netLine();await refresh();flushQ()}
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-const APP_VER='3.7';$('#sVer').textContent='גרסה '+APP_VER;
+const APP_VER='3.8';$('#sVer').textContent='גרסה '+APP_VER;
 async function hardReload(){try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch{}location.reload()}
 $('#sReload').onclick=hardReload;$('#upd').onclick=hardReload;
 async function checkVer(){if(!online())return;try{const v=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();const nw=!!(v.v&&v.v!==APP_VER);$('#upd').hidden=!nw;$('#sReload').hidden=!nw}catch{}}
