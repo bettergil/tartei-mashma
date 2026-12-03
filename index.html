@@ -24,7 +24,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .btn:active{transform:scale(.97)}
 /* app bar */
 .appbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.ab{max-width:1200px;margin:0 auto;padding:14px 18px 10px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ab{max-width:1200px;margin:0 auto;padding:14px 18px 10px;display:flex;align-items:center;gap:10px;flex-wrap:nowrap}.ab>div:nth-child(2){min-width:0}#setB{order:99}
+.syncw{display:flex;align-items:center;gap:8px}
 .logo{width:42px;height:42px;border-radius:12px;background:var(--acc);display:grid;place-items:center;box-shadow:0 4px 14px #2f5bea40}
 .logo svg{width:26px;height:26px}
 .ttl{font:700 26px/1.05 "Frank Ruhl Libre",serif;margin:0}
@@ -173,16 +174,16 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.25</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.26</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="שם המשתמש – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
   <button class="ibtn" id="setB" type="button" aria-label="הגדרות"><svg class="i"><use href="#i-gear"/></svg></button>
-  <div style="text-align:center"><button class="btn pri" id="syncB" type="button"><svg class="i"><use href="#i-sync"/></svg><span>תשבצים חדשים</span></button><div class="sub" id="last"></div></div>
  </div>
  <div class="filters">
   <div class="seg" role="group" aria-label="מיון"><button type="button" data-g="author" class="on">כותב</button><button type="button" data-g="date">תאריך</button><button type="button" data-g="pub">עיתון</button></div>
   <select id="range" aria-label="טווח"><option value="7">השבוע</option><option value="14">שבועיים</option><option value="all">הכול</option></select>
+  <div class="syncw"><button class="btn pri" id="syncB" type="button"><svg class="i"><use href="#i-sync"/></svg><span>סנכרן</span></button><div class="sub" id="last"></div></div>
   <label class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="q" placeholder="חיפוש" aria-label="חיפוש"></label>
  </div>
 </header>
@@ -274,7 +275,7 @@ a{color:var(--acc)}
   <section class="scard info">
    <h3>צעד אחר צעד</h3>
    <ol>
-    <li><b>תשבצים חדשים</b> – הכפתור הכחול למעלה מוריד את מה שנוסף מאז הפעם הקודמת.</li>
+    <li><b>סנכרן</b> – הכפתור הכחול ליד החיפוש מוריד את מה שנוסף מאז הפעם הקודמת.</li>
     <li>לוחצים על תשבץ כדי לפתוח אותו.</li>
     <li><b>הקלדה</b> – לוחצים על משבצת ומקלידים. לחיצה נוספת על אותה משבצת מחליפה בין מאוזן למאונך.</li>
     <li><b>עט</b> – כותבים בכתב יד, באצבע או בעט, גם בתשבצים בלי שלד.</li>
@@ -370,7 +371,7 @@ function render(){
  let list=puzzles.filter(p=>(!cut||(p.date||'')>=cut)&&(!q||[p.author,p.pub,p.title].join(' ').includes(q)));
  list.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(a.title||'').localeCompare(b.title||''));
  $('#cnt').textContent=puzzles.length?`${puzzles.length} תשבצים · ${puzzles.filter(p=>prog[p.id]?.done).length} נפתרו`:'תשבצי היגיון מהקבוצה';
- if(!list.length){$('#lib').innerHTML=`<p class="empty">${puzzles.length?'אין תשבצים בטווח הזה. נסו "הכול".':'אין עדיין תשבצים. לחצו "תשבצים חדשים".'}</p>`;return}
+ if(!list.length){$('#lib').innerHTML=`<p class="empty">${puzzles.length?'אין תשבצים בטווח הזה. נסו "הכול".':'אין עדיין תשבצים. לחצו "סנכרן".'}</p>`;return}
  const key=p=>group==='author'?(p.author||'כותב לא ידוע'):group==='pub'?(p.pub||'אחר'):p.date||'';
  const piles=new Map();list.forEach(p=>{const k=key(p);piles.has(k)||piles.set(k,[]);piles.get(k).push(p)});
  let keys=[...piles.keys()];if(group!=='date')keys.sort((a,b)=>piles.get(b).length-piles.get(a).length||a.localeCompare(b,'he'));
@@ -396,7 +397,7 @@ function showLast(t){if(!t){$('#last').textContent='';return}const m=Math.round(
 async function load(){const s=await run('getState');puzzles=s.puzzles||[];prog=s.progress||{};tpl=s.tpl||{};showLast(s.lastSync);render()}
 $('#syncB').onclick=async()=>{if(!online()){toast('אין חיבור לאינטרנט');return}const b=$('#syncB');b.classList.add('spin');b.querySelector('span').textContent='מוריד…';
  try{const r=await run('sync');await load();toast(r.added?`נוספו ${r.added} תשבצים${r.failed?` (${r.failed} בלי תמונה)`:''}`:'אין תשבצים חדשים');if(r.errors&&r.errors.length)console.warn(r.errors)}
- catch(e){toast('ההורדה נכשלה: '+(e&&e.message||e))}b.classList.remove('spin');b.querySelector('span').textContent='תשבצים חדשים'};
+ catch(e){toast('ההורדה נכשלה: '+(e&&e.message||e))}b.classList.remove('spin');b.querySelector('span').textContent='סנכרן'};
 
 /* ---------- solver ---------- */
 let cur=null,st=null,sel=-1,dir='h',zoom=1,cal=false,saveT=null,imgOK=false;
@@ -801,7 +802,7 @@ async function start(){await load();netLine();await refresh();flushQ()}
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.25';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.26';$('#sVer').textContent='גרסה '+APP_VER;
 async function hardReload(){try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch{}location.reload()}
 $('#sReload').onclick=hardReload;$('#upd').onclick=hardReload;
 async function checkVer(){if(!online())return;try{const v=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();const nw=!!(v.v&&v.v!==APP_VER);$('#upd').hidden=!nw;$('#sReload').hidden=!nw}catch{}}
