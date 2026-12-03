@@ -154,7 +154,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.9</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.10</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
   <button class="ibtn" id="setB" type="button" aria-label="הגדרות"><svg class="i"><use href="#i-gear"/></svg></button>
@@ -416,13 +416,17 @@ const cellsMoved=(a,b)=>Math.abs(a[0]-b[0])>a[2]/st.cols/2||Math.abs(a[1]-b[1])>
 // letters are kept where they are on the picture: after the grid moves or changes size, each letter goes to the
 // new cell under the same spot (nothing is erased; a letter that ends up outside the grid or on a black cell waits there)
 const geom=()=>({box:[...st.box],rows:st.rows,cols:st.cols,letters:[...(st.letters||[])],rev:{...(st.rev||{})}});
-function remap(o){if(!o.letters.some(Boolean))return;const[x,y,w,h]=st.box,R=st.rows,C=st.cols,nl=[],nr={},lost=[];
+function remap(o){if(!o.letters.some(Boolean)){settle();return}const[x,y,w,h]=st.box,R=st.rows,C=st.cols,nl=[],nr={},lost=[];
  o.letters.forEach((L,i)=>{if(!L)return;const r=Math.floor(i/o.cols),c=i%o.cols,fx=o.box[0]+(c+.5)*o.box[2]/o.cols,fy=o.box[1]+(r+.5)*o.box[3]/o.rows;
   const nc=Math.floor((fx-x)/w*C),nrw=Math.floor((fy-y)/h*R);if(nc<0||nrw<0||nc>=C||nrw>=R){lost.push([fx,fy,L]);return}const j=nrw*C+nc;nl[j]=L;if(o.rev[i])nr[j]=1});
- st.letters=nl;st.rev=nr;st.away=(st.away||[]).concat(lost);
- // letters that were outside the grid earlier come back when the grid covers their spot again
- st.away=st.away.filter(([fx,fy,L])=>{const nc=Math.floor((fx-x)/w*C),nrw=Math.floor((fy-y)/h*R);if(nc<0||nrw<0||nc>=C||nrw>=R)return true;const j=nrw*C+nc;if(!st.letters[j])st.letters[j]=L;return false})}
-function boxDone(old){const o=geom();o.box=old;if(imgOK)blacks();remap(o);save();drawGrid()}
+ st.letters=nl;st.rev=nr;st.away=(st.away||[]).concat(lost);settle()}
+// a letter never disappears: one that would sit outside the grid or on a black square is parked at its spot on the
+// picture, and comes back as soon as that spot is a white square again (after re-detecting, painting or moving the frame)
+function settle(){if(!st)return;const[x,y,w,h]=st.box,R=st.rows,C=st.cols;st.away=st.away||[];st.letters=st.letters||[];
+ st.letters.forEach((L,i)=>{if(L&&isB(i)){const r=Math.floor(i/C),c=i%C;st.away.push([x+(c+.5)*w/C,y+(r+.5)*h/R,L]);st.letters[i]='';if(st.rev)delete st.rev[i]}});
+ st.away=st.away.filter(([fx,fy,L])=>{const nc=Math.floor((fx-x)/w*C),nrw=Math.floor((fy-y)/h*R);if(nc<0||nrw<0||nc>=C||nrw>=R)return true;
+  const j=nrw*C+nc;if(isB(j))return true;if(!st.letters[j])st.letters[j]=L;return false})}
+function boxDone(old){const o=geom();o.box=old;if(imgOK)blacks();if(o.letters.some(Boolean))remap(o);else settle();save();drawGrid()}
 /* frame mode: draw the grid's frame with one finger */
 let rect=null;
 onDrag($('#wrap'),(x,y,t)=>{if(!cal||calMode!=='frame'||t.closest('.h'))return false;rect={p:imFrac(x,y),box:[...st.box],moved:false};return true},
@@ -434,7 +438,7 @@ let paint=null;
 function paintAt(x,y){const el=document.elementFromPoint(x,y),c=el&&el.closest&&el.closest('#ov .c');if(!c)return;const i=+c.dataset.i;
  const a=st.black.padEnd(st.rows*st.cols,'0').split('');if(paint.v===null)paint.v=a[i]==='1'?'0':'1';if(a[i]===paint.v)return;
  a[i]=paint.v;st.black=a.join('');c.classList.toggle('b',paint.v==='1')}
-onDrag($('#ov'),(x,y)=>{if(!cal||calMode!=='cells')return false;paint={v:null};paintAt(x,y);return true},(x,y)=>paintAt(x,y),()=>{paint=null;save();drawGrid()});
+onDrag($('#ov'),(x,y)=>{if(!cal||calMode!=='cells')return false;paint={v:null};paintAt(x,y);return true},(x,y)=>paintAt(x,y),()=>{paint=null;settle();save();drawGrid()});
 $('#calB').onclick=()=>setCal(!cal);
 /* add/remove a row at the top or a column at the right, keeping cell size and everything already marked */
 function resize(dr,dc){const R=st.rows,C=st.cols,R2=R+dr,C2=C+dc;if(R2<3||C2<3||R2>40||C2>40)return;
@@ -443,7 +447,7 @@ function resize(dr,dc){const R=st.rows,C=st.cols,R2=R+dr,C2=C+dc;if(R2<3||C2<3||
  st.box=[x,y,w,h];const nb=[],nl=[],P=imgOK?pixels():null;
  for(let r=0;r<R2;r++)for(let c=0;c<C2;c++){const or=r-dr,oc=c,j=r*C2+c;
   if(or>=0&&or<R&&oc<C){nb[j]=st.black[or*C+oc]||'0';nl[j]=st.letters[or*C+oc]||''}else{nb[j]=P?cellBlack(P,r,c,R2,C2):'0';nl[j]=''}}
- st.rows=R2;st.cols=C2;st.black=nb.join('');st.letters=nl;$('#nR').textContent=R2;$('#nC').textContent=C2;save();layout()}
+ st.rows=R2;st.cols=C2;st.black=nb.join('');st.letters=nl;settle();$('#nR').textContent=R2;$('#nC').textContent=C2;save();layout()}
 $$('#calp [data-s]').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;b.dataset.s==='r'?resize(d,0):resize(0,d)});
 let drag=null;
 $$('.h').forEach(h=>onDrag(h,()=>{if(!cal)return false;drag={k:h.dataset.k,box:[...st.box]};return true},
@@ -489,7 +493,7 @@ function autoGrid(silent){const P=pixels();if(!P){silent||toast('הזיהוי ה
  const ratio=v&&hz?((v.b-v.a)/v.n)/((hz.b-hz.a)/hz.n):0;
  if(!v||!hz||v.n>40||hz.n>40||v.n<4||hz.n<4||ratio<.65||ratio>1.55){if(silent){setMode('ink');toast('לא זוהה שלד – עברתי לכתב יד. אפשר לחזור להקלדה מהתפריט')}else{blacks(P);save();drawGrid();toast('לא זוהו קווי השלד בתוך המסגרת – השלד הוצב לפי המסגרת. קבעו שורות ועמודות ב־+/−')}return false}
  const o=geom();st.box=[v.a/W,hz.a/H,(v.b-v.a)/W,(hz.b-hz.a)/H];st.rows=hz.n;st.cols=v.n;
- blacks(P);remap(o);save();if(!silent)drawGrid();toast(`זוהה שלד ${st.rows}×${st.cols}`);return true}
+ blacks(P);if(o.letters.some(Boolean)||(st.away||[]).length)remap(o);save();if(!silent)drawGrid();toast(`זוהה שלד ${st.rows}×${st.cols}`);return true}
 // a cell is black unless its centre is bright white: black, blue, grey and light grey all count as black.
 // "white" is measured on the puzzle itself (its brightest cells), so scans with greyish paper work too.
 function cellMean(P,r,c,R,C){const{M,W,H}=P,[x,y,w,h]=st.box,cw=w*W/C,ch=h*H/R,cx=x*W+c*cw,cy=y*H+r*ch;let sum=0,n=0;
@@ -647,7 +651,7 @@ async function start(){await load();netLine();await refresh();flushQ()}
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-const APP_VER='3.9';$('#sVer').textContent='גרסה '+APP_VER;
+const APP_VER='3.10';$('#sVer').textContent='גרסה '+APP_VER;
 async function hardReload(){try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch{}location.reload()}
 $('#sReload').onclick=hardReload;$('#upd').onclick=hardReload;
 async function checkVer(){if(!online())return;try{const v=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();const nw=!!(v.v&&v.v!==APP_VER);$('#upd').hidden=!nw;$('#sReload').hidden=!nw}catch{}}
