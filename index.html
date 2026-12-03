@@ -105,6 +105,7 @@ body.cal #calp{display:flex}
 #syncMsg{display:flex;align-items:center;gap:12px;margin:4px 18px 10px;padding:14px 16px;border-radius:16px;background:#eef2ff;border:1px solid #c7d2fe;color:#1e3a8a;font-size:14px;line-height:1.5}
 #syncMsg[hidden]{display:none}#syncMsg b{display:block;font-size:15px}#syncMsg .i{width:26px;height:26px;flex:none;color:#4338ca}@keyframes sp{to{transform:rotate(360deg)}}
 .spin{opacity:.8;pointer-events:none}
+#upd.busy,.sitem.busy{opacity:.85}#upd,#sReload{touch-action:manipulation}#upd:active{transform:translateX(-50%) scale(.96)}
 #upd{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:25;border:0;border-radius:999px;background:var(--acc);color:#fff;font-weight:600;padding:12px 20px;box-shadow:0 8px 24px #0004;min-height:48px}
 .dlg{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:40;padding:20px}.dlg.show{display:flex}
 .dlg .box{background:var(--card);border-radius:22px;padding:24px;max-width:420px;width:100%;max-height:calc(100dvh - 40px);overflow:auto;box-shadow:0 20px 60px #0005;display:flex;flex-direction:column;gap:12px}
@@ -177,7 +178,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.33</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.34</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="שם המשתמש – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -830,9 +831,14 @@ async function start(){await load();netLine();await refresh();flushQ()}
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.33';$('#sVer').textContent='גרסה '+APP_VER;
-async function hardReload(){try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch{}location.reload()}
+$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.34';$('#sVer').textContent='גרסה '+APP_VER;
+// shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
+async function hardReload(){if(hardReload.on)return;hardReload.on=true;
+ ['#upd','#sReload'].forEach(q=>{const b=$(q);b.disabled=true;b.classList.add('spin','busy');const t=b.querySelector('span')||b;t.textContent='מעדכן…'});
+ try{await Promise.race([(async()=>{const r=await navigator.serviceWorker?.getRegistration();await r?.update()})(),new Promise(r=>setTimeout(r,3000))])}catch{}
+ location.replace(location.pathname+'?u='+Date.now()+location.hash)}
 $('#sReload').onclick=hardReload;$('#upd').onclick=hardReload;
+if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,'',location.pathname+location.hash)}catch{}
 async function checkVer(){if(!online())return;try{const v=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();const nw=!!(v.v&&v.v!==APP_VER);$('#upd').hidden=!nw;$('#sReload').hidden=!nw}catch{}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkVer();if(me&&me.reg)refresh()}});setTimeout(checkVer,2000);
 /* share the app with friends: the phone's own share sheet (WhatsApp, mail, messages…), or copy the link */
