@@ -351,9 +351,18 @@ function fetchAnswers_(p) {
   // "להצגת כל הפתרונות לחצו כאן"
   var all = page.html.match(/להצגת כל הפתרונות[\s\S]{0,300}?<a\b([^>]*)>/);
   var first = parseAnswers_(page.html);   // keep what this page already shows, in case the full list misses a direction
-  if (all) { var href = attr_(all[1], 'href'); if (href && !/^javascript:|^#/i.test(href)) page = jarFetch_(jar, absUrl_(href, page.url)); }
-  var ans = parseAnswers_(page.html);
-  ['h', 'v'].forEach(function (d) { Object.keys(first[d]).forEach(function (n) { if (!ans[d][n]) ans[d][n] = first[d][n]; }); });
+  var ans = { h: {}, v: {} }, add = function (x) { ['h', 'v'].forEach(function (d) { Object.keys(x[d]).forEach(function (n) { if (!ans[d][n]) ans[d][n] = x[d][n]; }); }); };
+  if (all) {
+    var href = attr_(all[1], 'href');
+    if (href && !/^javascript:|^#/i.test(href)) {
+      // "?crossword=…" links: the full list (both directions) has always come from the site's main address,
+      // so read that first and the same address under answers.php as well
+      var urls = [absUrl_(href, page.url)];
+      if (href.trim().charAt(0) === '?') urls.unshift(SITE.replace(/\/$/, '') + '/' + href.trim());
+      urls.forEach(function (u, k) { try { var pg = jarFetch_(jar, u); add(parseAnswers_(pg.html)); if (!k) page = pg; } catch (e) { } });
+    }
+  }
+  add(first);
   var n = Object.keys(ans.h).length + Object.keys(ans.v).length;
   return { ok: n > 0, h: ans.h, v: ans.v, date: hd, title: best.text, url: page.url, msg: n ? '' : 'עדיין אין פתרונות באתר לתשבץ הזה' };
 }
