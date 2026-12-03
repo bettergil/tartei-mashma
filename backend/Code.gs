@@ -217,6 +217,7 @@ function absUrl_(u, base) {
   u = decode_(u.trim());
   if (/^https?:\/\//i.test(u)) return u;
   if (u.charAt(0) === '/') return SITE.replace(/\/$/, '') + u;
+  if (u.charAt(0) === '?') return (base || SITE).replace(/[?#].*$/, '') + u;   // "?crossword=61&date=…" stays on the same page
   var b = (base || SITE).replace(/[?#].*$/, ''); b = b.slice(0, b.lastIndexOf('/') + 1);
   return b + u;
 }
