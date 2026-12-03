@@ -110,8 +110,9 @@ body.cal #calp{display:flex}
 .code{font:700 22px ui-monospace,monospace;letter-spacing:2px;color:var(--ink);background:var(--bg);border-radius:12px;padding:10px;text-align:center;direction:ltr;user-select:all;-webkit-user-select:all}
 .off{color:#c2410c!important}
 .c.r{color:#c2410c}.c.sol{color:#15803d}
-#qB{position:absolute;z-index:5;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid #fff;background:#f59e0b;color:#fff;font:700 19px Rubik,sans-serif;box-shadow:0 2px 8px #0004;display:none;padding:0}
-#qB.show{display:block}.inkmode #qB,.cal #qB{display:none!important}
+#qB{position:absolute;z-index:5;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:1.5px solid #fff;background:#f59e0b;color:#fff;box-shadow:0 1px 5px #0004;display:none;padding:0;place-items:center}
+#qB svg{width:15px;height:15px;stroke-width:2.4}
+#qB.show{display:grid}.inkmode #qB,.cal #qB{display:none!important}
 #modal{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:30;padding:20px}
 #modal.show{display:flex}
 #modal .box{background:var(--card);border-radius:20px;padding:22px;max-width:380px;width:100%;box-shadow:0 20px 60px #0005;text-align:center}
@@ -153,7 +154,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.6</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.7</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
   <button class="ibtn" id="setB" type="button" aria-label="הגדרות"><svg class="i"><use href="#i-gear"/></svg></button>
@@ -203,7 +204,7 @@ a{color:var(--acc)}
   <div class="hint" id="hintC" hidden>הקישו על משבצת כדי להפוך אותה משחורה ללבנה ולהפך, או גררו את האצבע על כמה משבצות. <span class="legend"><i style="background:#16181d"></i>שחורה</span> <span class="legend"><i style="border:1px solid #dc2626"></i>לבנה</span></div>
  </div>
  <div id="stage">
-  <div id="wrap"><img id="im" alt="התשבץ"><div id="ov"></div><canvas id="ink"></canvas><button type="button" id="qB" aria-label="הצגת התשובה למילה">?</button>
+  <div id="wrap"><img id="im" alt="התשבץ"><div id="ov"></div><canvas id="ink"></canvas><button type="button" id="qB" aria-label="הצגת התשובה למילה"><svg class="i"><use href="#i-eye"/></svg></button>
    <div class="h" data-k="tl"></div><div class="h" data-k="tr"></div><div class="h" data-k="bl"></div><div class="h" data-k="br"></div>
   </div>
   <div id="noimg" hidden>
@@ -507,7 +508,7 @@ async function answers(){const id=cur.id;if(!ansCache[id]){toast('מחפש פת�
 function placeQ(word){const q=$('#qB');if(sel<0||cal||st.mode==='ink'||!word.length||word.length<2){q.classList.remove('show');return}
  const s=word.reduce((a,b)=>dir==='h'?(b>a?b:a):(b<a?b:a)),C=st.cols,[x,y,w,h]=st.box,cw=w/C,ch=h/st.rows,r=Math.floor(s/C),c=s%C;
  const W=$('#wrap'),fx=dir==='h'?x+(c+1)*cw:x+(c+.5)*cw,fy=dir==='h'?y+(r+.5)*ch:y+r*ch;
- q.style.left=(fx*100)+'%';q.style.top=(fy*100)+'%';q.style.marginLeft=dir==='h'?'4px':'-17px';q.style.marginTop=dir==='h'?'-17px':'-38px';q.classList.add('show')}
+ q.style.left=(fx*100)+'%';q.style.top=(fy*100)+'%';q.style.marginLeft=dir==='h'?'3px':'-12px';q.style.marginTop=dir==='h'?'-12px':'-27px';q.classList.add('show')}
 $('#qB').addEventListener('mousedown',e=>e.preventDefault());
 /* map the site's answers onto our words. Numbers are tried first; when lengths disagree (e.g. one black square
    detected wrong) the answers are lined up with the words by length, so one mistake does not shift everything. */
@@ -632,7 +633,7 @@ async function start(){await load();netLine();await refresh();flushQ()}
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-const APP_VER='3.6';$('#sVer').textContent='גרסה '+APP_VER;
+const APP_VER='3.7';$('#sVer').textContent='גרסה '+APP_VER;
 async function hardReload(){try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch{}location.reload()}
 $('#sReload').onclick=hardReload;$('#upd').onclick=hardReload;
 async function checkVer(){if(!online())return;try{const v=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();const nw=!!(v.v&&v.v!==APP_VER);$('#upd').hidden=!nw;$('#sReload').hidden=!nw}catch{}}
