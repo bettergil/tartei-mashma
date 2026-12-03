@@ -295,7 +295,7 @@ function headingDate_(html) {
   return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : '';
 }
 function parseAnswers_(html) {
-  var out = { h: {}, v: {} }, re = /(\d{1,3})\s*(מאוזן|מאונך)\s*:/g, hits = [], m, t = html.replace(/<script[\s\S]*?<\/script>/gi, ' ');
+  var out = { h: {}, v: {} }, re = /(\d{1,3})(?:\s|&nbsp;|&#160;|<[^>]{0,80}>)*(מאוזן|מאונך)(?:\s|&nbsp;|&#160;|<[^>]{0,80}>)*:/g, hits = [], m, t = html.replace(/<script[\s\S]*?<\/script>/gi, ' ');
   while ((m = re.exec(t))) hits.push({ n: m[1], d: m[2] === 'מאוזן' ? 'h' : 'v', i: m.index, e: re.lastIndex });
   hits.forEach(function (h, k) {
     var seg = t.slice(h.e, k + 1 < hits.length ? hits[k + 1].i : h.e + 600);
@@ -350,8 +350,11 @@ function fetchAnswers_(p) {
   }
   // "להצגת כל הפתרונות לחצו כאן"
   var all = page.html.match(/להצגת כל הפתרונות[\s\S]{0,300}?<a\b([^>]*)>/);
+  var first = parseAnswers_(page.html);   // keep what this page already shows, in case the full list misses a direction
   if (all) { var href = attr_(all[1], 'href'); if (href && !/^javascript:|^#/i.test(href)) page = jarFetch_(jar, absUrl_(href, page.url)); }
-  var ans = parseAnswers_(page.html), n = Object.keys(ans.h).length + Object.keys(ans.v).length;
+  var ans = parseAnswers_(page.html);
+  ['h', 'v'].forEach(function (d) { Object.keys(first[d]).forEach(function (n) { if (!ans[d][n]) ans[d][n] = first[d][n]; }); });
+  var n = Object.keys(ans.h).length + Object.keys(ans.v).length;
   return { ok: n > 0, h: ans.h, v: ans.v, date: hd, title: best.text, url: page.url, msg: n ? '' : 'עדיין אין פתרונות באתר לתשבץ הזה' };
 }
 
@@ -359,7 +362,7 @@ function fetchAnswers_(p) {
 function testFind() {
   var word = 'רחמים', d = load_();
   Object.keys(d.puzzles).forEach(function (id) { var p = d.puzzles[id]; if ([p.title, p.pub, p.author].join(' ').indexOf(word) < 0) return;
-    var r = getAnswers(id, true); Logger.log(p.date + ' | ' + p.title + ' | ' + p.author + ' → ' + JSON.stringify({ ok: r.ok, msg: r.msg, title: r.title, date: r.date, n: Object.keys(r.h || {}).length })); });
+    var r = getAnswers(id, true); Logger.log(p.date + ' | ' + p.title + ' → ' + JSON.stringify({ ok: r.ok, msg: r.msg, date: r.date, across: Object.keys(r.h || {}).length, down: Object.keys(r.v || {}).length, url: r.url })); });
 }
 /** Run from the editor to check the answers for the newest puzzle (see the log). */
 function testAnswers() {
