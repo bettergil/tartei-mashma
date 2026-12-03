@@ -152,7 +152,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.4</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.5</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button class="ibtn" id="setB" type="button" aria-label="הגדרות"><svg class="i"><use href="#i-gear"/></svg></button>
   <div style="text-align:center"><button class="btn pri" id="syncB" type="button"><svg class="i"><use href="#i-sync"/></svg><span>תשבצים חדשים</span></button><div class="sub" id="last"></div></div>
@@ -227,9 +227,10 @@ a{color:var(--acc)}
   <div class="fld">שם המשתמש שלך<div class="code" id="sUser"></div></div>
   <div class="fld">קוד לחיבור מכשיר נוסף<div class="code" id="sJoin">…</div><small>במכשיר נוסף נכנסים עם אותו שם משתמש, ובפעם הראשונה מקלידים את הקוד הזה. אחר כך המכשיר זוכר אתכם.</small></div>
   <button type="button" class="btn wide" id="sChange">החלפת שם משתמש</button>
-  <button type="button" class="btn wide" id="sReload">רענון האפליקציה (<span id="sVer"></span>)</button>
+  <button type="button" class="btn pri wide" id="sReload" hidden>עדכון לגרסה החדשה</button>
   <button type="button" class="btn wide" id="sImport">ייבוא התשבצים וההתקדמות מהגרסה הקודמת</button>
   <button type="button" class="btn pri wide" id="sClose">סגירה</button>
+  <small class="hint2" style="text-align:center" id="sVer"></small>
  </div>
  <div id="dCode" hidden>
   <h2>מכשיר חדש</h2>
@@ -283,7 +284,7 @@ const LOCAL={
 const run=(fn,...a)=>LOCAL[fn](...a);
 // bring the library and this user's data from the server, then keep images on the device for offline use
 let refreshing=null;function refresh(force){if(!me||!online())return Promise.resolve();if(refreshing&&!force)return refreshing;
- return refreshing=(async()=>{try{const[l,u]=await Promise.all([api('list'),api('user',{name:me.name})]);
+ return refreshing=(async()=>{try{const[l,u]=await Promise.all([api('list'),api('user',{name:me.name})]);if(u.join&&u.join!==me.join){me.join=u.join;setMe(me)}
   const del=new Set(u.deleted||[]),qk=new Set(await idb.keys('q'));puzzles=(l.puzzles||[]).filter(p=>!del.has(p.id));
   for(const id in u.progress){const loc=prog[id];if(!qk.has('p:'+id)&&(!loc||(u.progress[id].updated||0)>(loc.updated||0)))prog[id]=u.progress[id]}
   for(const k in u.tpl)if(!qk.has('t:'+k))tpl[k]=u.tpl[k];
@@ -619,7 +620,7 @@ $('#cGo').onclick=()=>{const j=$('#cCode').value.replace(/\D/g,'');if(j.length!=
 $('#cBack').onclick=()=>{$('#dName').value='';dlg('dWelcome')};
 $('#dStart').onclick=()=>useUser($('#dName').value);
 $('#dName').addEventListener('keydown',e=>{if(e.key==='Enter')useUser($('#dName').value)});
-$('#setB').onclick=async()=>{$('#sUser').textContent=me?.user||'';$('#sJoin').textContent='…';dlg('dSet');try{const u=await api('user');$('#sJoin').textContent=u.join||'—'}catch{$('#sJoin').textContent=online()?'—':'דרוש חיבור לאינטרנט'}};
+$('#setB').onclick=async()=>{$('#sUser').textContent=me?.user||'';$('#sJoin').textContent=me?.join||'…';dlg('dSet');checkVer();if(!me?.join)try{const u=await api('user');if(u.join){me.join=u.join;setMe(me)}$('#sJoin').textContent=u.join||'—'}catch{$('#sJoin').textContent=online()?'—':'דרוש חיבור לאינטרנט'}};
 $('#sClose').onclick=()=>closeDlg();
 $('#sChange').onclick=()=>{$('#dName').value='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),200)};
 $('#sImport').onclick=async()=>{if(!await ask('לייבא לספרייה שלך את התשבצים, ההתקדמות וכתב היד מהגרסה הקודמת?'))return;closeDlg();toast('מייבא…');
@@ -629,10 +630,10 @@ async function start(){await load();netLine();await refresh();flushQ()}
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-const APP_VER='3.4';$('#sVer').textContent='גרסה '+APP_VER;
+const APP_VER='3.5';$('#sVer').textContent='גרסה '+APP_VER;
 async function hardReload(){try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch{}location.reload()}
 $('#sReload').onclick=hardReload;$('#upd').onclick=hardReload;
-async function checkVer(){if(!online())return;try{const v=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();$('#upd').hidden=!(v.v&&v.v!==APP_VER)}catch{}}
+async function checkVer(){if(!online())return;try{const v=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();const nw=!!(v.v&&v.v!==APP_VER);$('#upd').hidden=!nw;$('#sReload').hidden=!nw}catch{}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkVer();if(me&&me.reg)refresh()}});setTimeout(checkVer,2000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
