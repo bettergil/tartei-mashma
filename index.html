@@ -165,7 +165,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.12</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.13</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
   <button class="ibtn" id="setB" type="button" aria-label="הגדרות"><svg class="i"><use href="#i-gear"/></svg></button>
@@ -210,6 +210,7 @@ a{color:var(--acc)}
   <span class="num">עמודות <button type="button" data-s="c" data-d="-1" aria-label="להוריד עמודה מימין">−</button><output id="nC"></output><button type="button" data-s="c" data-d="1" aria-label="להוסיף עמודה מימין">+</button></span>
   <button type="button" class="btn" id="autoB">זיהוי מחדש</button>
   <button type="button" class="btn" id="tplB">ברירת מחדל לסדרה</button>
+  <button type="button" class="btn" id="calCancel">ביטול</button>
   <button type="button" class="btn pri" id="calSave">שמירת הכיול</button>
   <div class="hint" id="hintF">גררו אצבע על התמונה מפינה אחת של השלד לפינה הנגדית – המסגרת תצויר לפי האצבע. אפשר לדייק בעזרת הנקודות האדומות. אחר כך קבעו מספר שורות ועמודות.</div>
   <div class="hint" id="hintC" hidden>הקישו על משבצת כדי להפוך אותה משחורה ללבנה ולהפך, או גררו את האצבע על כמה משבצות. <span class="legend"><i style="background:#16181d"></i>שחורה</span> <span class="legend"><i style="border:1px solid #dc2626"></i>לבנה</span></div>
@@ -419,7 +420,8 @@ $('#doneB').onclick=()=>{st.done=!st.done;$('#doneB').classList.toggle('on',st.d
 
 /* calibration */
 let calMode='cells';
-function setCal(v,m){cal=v;if(m)calMode=m;const b=document.body;b.classList.toggle('cal',v);b.classList.toggle('calf',v&&calMode==='frame');b.classList.toggle('calc',v&&calMode==='cells');
+let calSnap=null;
+function setCal(v,m){if(v&&!cal&&st)calSnap=JSON.stringify(st);cal=v;if(m)calMode=m;const b=document.body;b.classList.toggle('cal',v);b.classList.toggle('calf',v&&calMode==='frame');b.classList.toggle('calc',v&&calMode==='cells');
  $$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.m===calMode));$('#hintF').hidden=calMode!=='frame';$('#hintC').hidden=calMode!=='cells';
  $('#calB').classList.toggle('on',v);$('#nR').textContent=st.rows;$('#nC').textContent=st.cols;if(cur&&!$('#wrap').hidden){layout()}}
 $$('.tabs button').forEach(x=>x.onclick=()=>setCal(true,x.dataset.m));
@@ -452,7 +454,9 @@ let rect=null;
 onDrag($('#wrap'),(x,y,t)=>{if(!cal||calMode!=='frame'||t.closest('.h'))return false;rect={p:imFrac(x,y),box:[...st.box],moved:false};return true},
  (x,y)=>{const[a,b]=rect.p,[c,d]=imFrac(x,y);if(Math.abs(c-a)<.02||Math.abs(d-b)<.02)return;rect.moved=true;st.box=[Math.min(a,c),Math.min(b,d),Math.abs(c-a),Math.abs(d-b)];drawGrid()},
  cancel=>{const r=rect;rect=null;if(cancel||!r.moved){st.box=r.box;drawGrid()}else boxDone(r.box)});
-$('#calSave').onclick=()=>{setCal(false);save();flush();toast('הכיול נשמר')};
+$('#calSave').onclick=()=>{calSnap=null;setCal(false);save();flush();toast('הכיול נשמר')};
+// cancel: everything goes back to how it was when calibration was opened
+$('#calCancel').onclick=()=>{if(calSnap){const keep=st.mode;st=JSON.parse(calSnap);st.mode=keep}calSnap=null;setCal(false);save();flush();drawGrid();toast('הכיול בוטל')};
 /* paint black/white: tap toggles, dragging keeps painting the same colour */
 let paint=null;
 function paintAt(x,y){const el=document.elementFromPoint(x,y),c=el&&el.closest&&el.closest('#ov .c');if(!c)return;const i=+c.dataset.i;
@@ -675,7 +679,7 @@ async function start(){await load();netLine();await refresh();flushQ()}
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-const APP_VER='3.12';$('#sVer').textContent='גרסה '+APP_VER;
+const APP_VER='3.13';$('#sVer').textContent='גרסה '+APP_VER;
 async function hardReload(){try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch{}location.reload()}
 $('#sReload').onclick=hardReload;$('#upd').onclick=hardReload;
 async function checkVer(){if(!online())return;try{const v=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();const nw=!!(v.v&&v.v!==APP_VER);$('#upd').hidden=!nw;$('#sReload').hidden=!nw}catch{}}
