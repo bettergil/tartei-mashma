@@ -165,7 +165,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.15</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.16</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
   <button class="ibtn" id="setB" type="button" aria-label="הגדרות"><svg class="i"><use href="#i-gear"/></svg></button>
@@ -252,7 +252,6 @@ a{color:var(--acc)}
   <section class="scard list">
    <button type="button" class="sitem upd" id="sReload" hidden><svg class="i"><use href="#i-sync"/></svg><span>יש גרסה חדשה – עדכון</span></button>
    <button type="button" class="sitem" id="sShare"><svg class="i"><use href="#i-share"/></svg><span>שיתוף האפליקציה עם חברים</span></button>
-   <button type="button" class="sitem" id="sImport"><svg class="i"><use href="#i-undo"/></svg><span>ייבוא מהגרסה הקודמת (גוגל)</span></button>
   </section>
   <small class="hint2" style="text-align:center" id="sVer"></small>
  </div>
@@ -672,14 +671,12 @@ $('#sCopyJ').onclick=async()=>{try{await navigator.clipboard.writeText(me.join||
 $('#sShare').onclick=()=>$('#shareB').click();
 $('#sChange').onclick=()=>{$('#dName').value=me?.user||'';$('#dCur').hidden=false;$('#dCur').textContent='כרגע מחובר בשם: '+(me?.user||'');$('#dCancel').hidden=false;dlg('dWelcome');setTimeout(()=>{$('#dName').focus();$('#dName').select()},200)};
 $('#dCancel').onclick=()=>{$('#dCur').hidden=true;$('#dCancel').hidden=true;$('#sUser').textContent=me?.user||'';dlg('dSet')};
-$('#sImport').onclick=async()=>{if(!await ask('לייבא לספרייה שלך את התשבצים, ההתקדמות וכתב היד מהגרסה הקודמת?'))return;closeDlg();toast('מייבא…');
- try{const n=await api('importLegacy');await refresh(true);toast(`יובאו ${n} תשבצים`)}catch(e){toast('הייבוא נכשל: '+e.message)}};
 async function start(){await load();netLine();await refresh();flushQ()}
 (async()=>{me=(await idb.get('kv','me'))||(()=>{try{return JSON.parse(localStorage.getItem('tm-me'))}catch{return null}})();
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-const APP_VER='3.15';$('#sVer').textContent='גרסה '+APP_VER;
+const APP_VER='3.16';$('#sVer').textContent='גרסה '+APP_VER;
 async function hardReload(){try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch{}location.reload()}
 $('#sReload').onclick=hardReload;$('#upd').onclick=hardReload;
 async function checkVer(){if(!online())return;try{const v=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();const nw=!!(v.v&&v.v!==APP_VER);$('#upd').hidden=!nw;$('#sReload').hidden=!nw}catch{}}
