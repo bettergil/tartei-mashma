@@ -373,6 +373,24 @@ function testFind() {
   Object.keys(d.puzzles).forEach(function (id) { var p = d.puzzles[id]; if ([p.title, p.pub, p.author].join(' ').indexOf(word) < 0) return;
     var r = getAnswers(id, true); Logger.log(p.date + ' | ' + p.title + ' → ' + JSON.stringify({ ok: r.ok, msg: r.msg, date: r.date, across: Object.keys(r.h || {}).length, down: Object.keys(r.v || {}).length, url: r.url })); });
 }
+/** Run from the editor: shows what the site sends for the Galeria page – where "מאונך" appears and what follows it. */
+function debugDown() {
+  var jar = {}, start = jarFetch_(jar, SITE + 'answers.php');
+  var f = forms_(start.html, start.url).filter(function (f) { return f.selects.some(function (s) { return s.options.length > 5; }); })[0];
+  var sel = f.selects.filter(function (s) { return s.options.length > 5; })[0], o = sel.options.filter(function (o) { return o.text.indexOf('גלריה') >= 0; })[0], ex = {};
+  ex[sel.name] = o.value; var page = submit_(jar, f, ex);
+  var show = function (label, pg) {
+    var h = pg.html, i = h.indexOf('מאונך');
+    Logger.log(label + ' ' + pg.url + ' | אורך ' + h.length + ' | מאוזן×' + (h.split('מאוזן').length - 1) + ' מאונך×' + (h.split('מאונך').length - 1));
+    if (i >= 0) Logger.log(h.slice(Math.max(0, i - 300), i + 500));
+  };
+  show('עמוד', page);
+  var all = page.html.match(/להצגת כל הפתרונות[\s\S]{0,300}?<a\b([^>]*)>/);
+  if (all) { var href = attr_(all[1], 'href'); Logger.log('קישור כל הפתרונות: ' + href);
+    show('ראשי', jarFetch_(jar, SITE.replace(/\/$/, '') + '/' + href.replace(/^\//, '')));
+    show('יחסי', jarFetch_(jar, absUrl_(href, page.url))); }
+  var r = parseAnswers_(page.html); Logger.log('בעמוד: מאוזן ' + Object.keys(r.h).length + ', מאונך ' + Object.keys(r.v).length);
+}
 /** Run from the editor to check the answers for the newest puzzle (see the log). */
 function testAnswers() {
   var d = load_(), ids = Object.keys(d.puzzles).sort(function (a, b) { return (d.puzzles[b].date || '').localeCompare(d.puzzles[a].date || ''); });
