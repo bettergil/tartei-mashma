@@ -366,6 +366,7 @@ function doPost(e) {
     var q = JSON.parse(e.postData.contents || '{}'), fn = API_[q.action];
     if (!fn) throw new Error('unknown action');
     if (q.action !== 'ping' && !/^[a-z0-9]{8,32}$/.test(q.code || '')) throw new Error('bad code');
+    if (q.action !== 'ping' && q.action !== 'register') auth_(q);
     out = { ok: true, data: fn(q) };
   } catch (err) { out = { ok: false, error: String(err && err.message || err) }; }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
@@ -394,8 +395,24 @@ var API_ = {
 
   user: function (q) {
     var u = loadUser_(q.code);
-    if (q.name && !u.name) withUser_(q.code, function (x) { x.name = q.name; });
-    return { name: u.name || q.name || '', progress: u.progress, tpl: u.tpl, deleted: u.deleted, lastSync: u.lastSync };
+    return { name: u.name || '', join: u.join || '', progress: u.progress, tpl: u.tpl, deleted: u.deleted, lastSync: u.lastSync };
+  },
+
+  /** sign a device in to a user name. The first device is free; every further device needs the join code
+      shown in the settings of a device that is already signed in. */
+  register: function (q) {
+    if (!/^[A-Za-z0-9]{16,64}$/.test(q.dev || '')) throw new Error('bad device');
+    var r = withUser_(q.code, function (u) {
+      var now = new Date().toISOString(); u.devices = u.devices || [];
+      if (u.devices.some(function (d) { return d.id === q.dev; })) return { ok: true };
+      if (u.devices.length && String(q.join || '').trim() !== u.join) return { need: true, bad: !!q.join };
+      if (!u.join) u.join = String(100000 + Math.floor(Math.random() * 900000));
+      u.name = u.name || String(q.name || '').slice(0, 40); u.created = u.created || now;
+      u.devices.push({ id: q.dev, added: now, last: now, ua: String(q.ua || '').slice(0, 120) });
+      return { ok: true };
+    });
+    if (r.ok) track_(q.code);
+    return r;
   },
   setName: function (q) { return withUser_(q.code, function (u) { u.name = String(q.name || '').slice(0, 40); return true; }); },
 
@@ -479,6 +496,10 @@ var API_ = {
 
   /** copy the owner's data from the old Google version into this user's library */
   importLegacy: function (q) {
+    // the data of the old version belongs to one person: only the first user name that imports it gets it
+    var props = PropertiesService.getScriptProperties(), taken = props.getProperty('LEGACY_TO');
+    if (taken && taken !== q.code) throw new Error('הנתונים מהגרסה הקודמת כבר יובאו לשם משתמש אחר');
+    props.setProperty('LEGACY_TO', q.code);
     var d = load_();
     var n = withUser_(q.code, function (u) {
       Object.keys(d.puzzles).forEach(function (id) {
@@ -520,3 +541,39 @@ API_.merge = function (q) {
   while (it.hasNext()) { var x = it.next(), id = x.getName().replace('ink-' + q.from + '-', '').replace(/\.json$/, ''); if (!inkFileU_(q.code, id, false)) x.setName('ink-' + q.code + '-' + id + '.json'); }
   return n;
 };
+
+/* ---------- device check + tracking sheet ---------- */
+function auth_(q) {
+  var u = loadUser_(q.code), devs = u.devices || [], d = null;
+  for (var i = 0; i < devs.length; i++) if (devs[i].id === q.dev) d = devs[i];
+  if (!d) throw new Error(devs.length ? 'not signed in' : 'register first');
+  if (Date.now() - new Date(d.last).getTime() > 15 * 60e3 || q.action === 'sync') {
+    withUser_(q.code, function (x) { (x.devices || []).forEach(function (y) { if (y.id === q.dev) y.last = new Date().toISOString(); }); });
+    track_(q.code);
+  }
+}
+function sheet_() {
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty('TRACK_SHEET'), ss = null;
+  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }
+  if (!ss) {
+    ss = SpreadsheetApp.create('משתמשי תרתי משמע');
+    var file = DriveApp.getFileById(ss.getId()); folder_().addFile(file); DriveApp.getRootFolder().removeFile(file);
+    var sh = ss.getSheets()[0]; sh.setName('משתמשים'); sh.setRightToLeft(true);
+    sh.appendRow(['שם משתמש', 'נרשם', 'פעילות אחרונה', 'מכשירים', 'תשבצים בספרייה', 'נפתרו', 'בתהליך', 'הורדה אחרונה', 'מזהה']);
+    sh.setFrozenRows(1); sh.getRange(1, 1, 1, 9).setFontWeight('bold');
+    props.setProperty('TRACK_SHEET', ss.getId());
+  }
+  return ss.getSheets()[0];
+}
+function track_(code) {
+  try {
+    var u = loadUser_(code), sh = sheet_(), devs = u.devices || [], last = devs.reduce(function (m, d) { return d.last > m ? d.last : m; }, '');
+    var solved = 0, prog = 0; Object.keys(u.progress).forEach(function (id) { var p = u.progress[id]; if (p.done) solved++; else if ((p.letters || []).some(String) || p.inked) prog++; });
+    var fmt = function (t) { return t ? Utilities.formatDate(new Date(t), Session.getScriptTimeZone(), 'dd/MM/yy HH:mm') : ''; };
+    var row = [u.name || '', fmt(u.created), fmt(last), devs.length, Object.keys(u.lib).length, solved, prog, fmt(u.lastSync), code];
+    var codes = sh.getRange(1, 9, Math.max(1, sh.getLastRow()), 1).getValues().map(function (r) { return r[0]; }), at = codes.indexOf(code);
+    if (at > 0) sh.getRange(at + 1, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
+  } catch (e) { console.warn('track: ' + e); }
+}
+/** run once from the editor: approves the sheet permission and prints the link to the tracking sheet */
+function setupTracking() { var sh = sheet_(); Logger.log(sh.getParent().getUrl()); }

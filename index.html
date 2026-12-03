@@ -153,7 +153,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.2</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.3</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button class="ibtn" id="setB" type="button" aria-label="הגדרות"><svg class="i"><use href="#i-gear"/></svg></button>
   <div style="text-align:center"><button class="btn pri" id="syncB" type="button"><svg class="i"><use href="#i-sync"/></svg><span>תשבצים חדשים</span></button><div class="sub" id="last"></div></div>
@@ -224,17 +224,18 @@ a{color:var(--acc)}
  </div>
  <div id="dSet" hidden>
   <h2>הגדרות</h2>
-  <div class="fld">שם המשתמש שלך<div class="code" id="sUser"></div><small>במכשיר נוסף נכנסים עם אותו שם משתמש ורואים את אותה ספרייה.</small></div>
+  <div class="fld">שם המשתמש שלך<div class="code" id="sUser"></div></div>
+  <div class="fld">קוד לחיבור מכשיר נוסף<div class="code" id="sJoin">…</div><small>במכשיר נוסף נכנסים עם אותו שם משתמש, ובפעם הראשונה מקלידים את הקוד הזה. אחר כך המכשיר זוכר אתכם.</small></div>
   <button type="button" class="btn wide" id="sChange">החלפת שם משתמש</button>
   <button type="button" class="btn wide" id="sImport">ייבוא התשבצים וההתקדמות מהגרסה הקודמת</button>
   <button type="button" class="btn pri wide" id="sClose">סגירה</button>
  </div>
  <div id="dCode" hidden>
-  <h2>חיבור עם קוד</h2>
-  <p>הקלידו את הקוד האישי מההגדרות במכשיר השני.</p>
-  <input id="cCode" placeholder="הקוד" autocomplete="off" autocapitalize="off" dir="ltr">
+  <h2>מכשיר חדש</h2>
+  <p id="cMsg">שם המשתמש הזה כבר בשימוש. כדי לחבר את המכשיר הזה, הקלידו את <b>קוד החיבור</b> שמופיע ב⚙️ הגדרות במכשיר שבו אתם כבר מחוברים.</p>
+  <input id="cCode" placeholder="קוד חיבור (6 ספרות)" inputmode="numeric" autocomplete="off" dir="ltr">
   <button type="button" class="btn pri wide" id="cGo">חיבור</button>
-  <button type="button" class="lnk" id="cBack">חזרה</button>
+  <button type="button" class="lnk" id="cBack">שם משתמש אחר</button>
  </div>
 </div></div>
 <div id="modal" role="dialog" aria-modal="true"><div class="box"><p id="mText"></p><div class="row"><button type="button" class="btn" id="mNo">ביטול</button><button type="button" class="btn pri" id="mYes">כן, להציג</button></div></div></div>
@@ -254,8 +255,9 @@ const idb=(()=>{let p;const mem={};const db=()=>p||(p=new Promise((res,rej)=>{tr
   del:(s,k)=>{delete mem[s+k];return tx(s,'readwrite',o=>o.delete(k))},keys:s=>tx(s,'readonly',o=>o.getAllKeys()).then(v=>v||[])}})();
 let me=null;
 async function api(action,data={}){if(!API_URL||API_URL.includes('%%'))throw new Error('האפליקציה עוד לא חוברה לשרת');
- const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,code:me.code,...data})});
- const j=await r.json();if(!j.ok)throw new Error(j.error||'שגיאת שרת');return j.data}
+ const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,code:me.code,dev:me.dev,...data})});
+ const j=await r.json();if(!j.ok){if(/not signed in|register first/.test(j.error||'')&&me){me.reg=false;setMe(me);needJoin()}throw new Error(j.error||'שגיאת שרת')}return j.data}
+async function post(body){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw new Error(j.error);return j.data}
 const online=()=>navigator.onLine!==false;
 // writes wait in a queue on the device and are sent when there is a connection
 let qBusy=false;async function enqueue(key,action,data){await idb.set('q',key,{action,data});flushQ()}
@@ -596,23 +598,35 @@ async function setMe(m){me=m;await idb.set('kv','me',m);try{localStorage.setItem
 // the library is kept under a key made from the user name, so the same name opens the same library on every device
 const normUser=u=>u.trim().toLowerCase().replace(/\s+/g,' ');
 async function codeFor(u){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tartei:'+normUser(u)));return 'u'+[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,23)}
-async function useUser(u){u=normUser(u);if(!u){$('#dName').focus();return}const code=await codeFor(u),old=me&&me.code;
- if(old===code){closeDlg();return}
- if(me&&me.user){// a different user on this device: their own library, nothing moves
-  for(const s of ['kv','ink','ans','q'])for(const k of await idb.keys(s))if(!(s==='kv'&&k==='me'))await idb.del(s,k);
-  await setMe({code,name:u,user:u});closeDlg();puzzles=[];prog={};tpl={};thumbs={};render();await start();return}
- await setMe({code,name:u,user:u});if(old)await enqueue('merge:'+old,'merge',{from:old});   // whatever was on this device moves to the user name
- closeDlg();toast('נכנסת כ'+u+' – מסנכרן…');await load();netLine();await flushQ();await refresh(true)}
+const newDev=()=>[...crypto.getRandomValues(new Uint8Array(18))].map(b=>'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'[b%56]).join('');
+let pending=null;   // {code,user} waiting for the join code
+async function useUser(u){u=normUser(u);if(!u){$('#dName').focus();return}
+ if(!online()){toast('הכניסה הראשונה דורשת חיבור לאינטרנט');return}
+ const code=await codeFor(u);if(me&&me.code===code&&me.reg){closeDlg();return}
+ await signIn(code,u,'')}
+async function signIn(code,u,join){const dev=(me&&me.dev)||newDev();let r;
+ try{r=await post({action:'register',code,dev,name:u,join,ua:navigator.userAgent})}catch(e){toast('החיבור נכשל: '+e.message);return}
+ if(r.need){pending={code,u};dlg('dCode');$('#cMsg').innerHTML=r.bad?'<b>הקוד לא נכון.</b> בדקו את קוד החיבור ב⚙️ הגדרות במכשיר שבו אתם כבר מחוברים.':'שם המשתמש הזה כבר בשימוש. כדי לחבר את המכשיר הזה, הקלידו את <b>קוד החיבור</b> שמופיע ב⚙️ הגדרות במכשיר שבו אתם כבר מחוברים.';$('#cCode').value='';setTimeout(()=>$('#cCode').focus(),200);return}
+ const old=me&&me.code,sameUser=me&&me.user===u;
+ if(me&&me.user&&!sameUser){// a different user on this device: their own library, nothing moves
+  for(const s of ['kv','ink','ans','q'])for(const k of await idb.keys(s))if(!(s==='kv'&&k==='me'))await idb.del(s,k);puzzles=[];prog={};tpl={};thumbs={}}
+ const prevUser=me&&me.user;await setMe({code,name:u,user:u,dev,reg:true});
+ if(old&&old!==code&&!prevUser)await enqueue('merge:'+old,'merge',{from:old});   // a library from before user names moves to the user name
+ closeDlg();toast('נכנסת כ-'+u);await load();netLine();await flushQ();await refresh(true)}
+function needJoin(){if(!me||!me.user)return;pending={code:me.code,u:me.user};dlg('dCode');$('#cCode').value=''}
+$('#cGo').onclick=()=>{const j=$('#cCode').value.replace(/\D/g,'');if(j.length!==6){toast('קוד החיבור הוא 6 ספרות');return}if(pending)signIn(pending.code,pending.u,j)};
+$('#cBack').onclick=()=>{$('#dName').value='';dlg('dWelcome')};
 $('#dStart').onclick=()=>useUser($('#dName').value);
 $('#dName').addEventListener('keydown',e=>{if(e.key==='Enter')useUser($('#dName').value)});
-$('#setB').onclick=()=>{$('#sUser').textContent=me?.user||'';dlg('dSet')};
+$('#setB').onclick=async()=>{$('#sUser').textContent=me?.user||'';$('#sJoin').textContent='…';dlg('dSet');try{const u=await api('user');$('#sJoin').textContent=u.join||'—'}catch{$('#sJoin').textContent=online()?'—':'דרוש חיבור לאינטרנט'}};
 $('#sClose').onclick=()=>closeDlg();
 $('#sChange').onclick=()=>{$('#dName').value='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),200)};
 $('#sImport').onclick=async()=>{if(!await ask('לייבא לספרייה שלך את התשבצים, ההתקדמות וכתב היד מהגרסה הקודמת?'))return;closeDlg();toast('מייבא…');
  try{const n=await api('importLegacy');await refresh(true);toast(`יובאו ${n} תשבצים`)}catch(e){toast('הייבוא נכשל: '+e.message)}};
 async function start(){await load();netLine();await refresh();flushQ()}
 (async()=>{me=(await idb.get('kv','me'))||(()=>{try{return JSON.parse(localStorage.getItem('tm-me'))}catch{return null}})();
- if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
+ if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
+ if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
