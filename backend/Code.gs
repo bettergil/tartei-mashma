@@ -334,16 +334,16 @@ function fetchAnswers_(p) {
   var page = submit_(jar, f, extra), want = p.date || '';
   var hd = headingDate_(page.html);
   if (want && hd && hd !== want && !p.dateLabel) {
-    // the group's post date and the paper's date can differ by a few days (weekly puzzles), so take the closest
-    // date the site lists, up to 10 days before or 3 days after the post
+    // the group posts a puzzle a few days after the paper (weekly puzzles), so take the newest date the site lists
+    // that is not after the post, up to 10 days back
     var dist = function (iso) { return (new Date(iso + 'T12:00:00') - new Date(want + 'T12:00:00')) / 864e5; };
-    var ok = function (iso) { var x = dist(iso); return x >= -10 && x <= 3; };
-    var toIso = function (t) { var m = t.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : ''; };
+    var ok = function (iso) { var x = dist(iso); return x >= -10 && x <= 0; };
+    var toIso = function (t) { var m = String(t || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : ''; };
     var cands = [], re = /<a\b([^>]*)>\s*(\d{1,2}\/\d{1,2}\/\d{4})\s*<\/a>/g, lm;
     while ((lm = re.exec(page.html))) cands.push({ iso: toIso(lm[2]), go: { href: attr_(lm[1], 'href') } });
     forms_(page.html, page.url).forEach(function (df) { df.selects.forEach(function (ds) { ds.options.forEach(function (o) { var iso = toIso(o.text); if (iso) cands.push({ iso: iso, go: { form: df, sel: ds, opt: o } }); }); }); });
-    cands = cands.filter(function (c) { return c.iso && ok(c.iso); }).sort(function (a, b) { return Math.abs(dist(a.iso)) - Math.abs(dist(b.iso)) || dist(a.iso) - dist(b.iso); });
-    if (!(ok(hd) && (!cands.length || Math.abs(dist(hd)) <= Math.abs(dist(cands[0].iso))))) {
+    cands = cands.filter(function (c) { return c.iso && ok(c.iso); }).sort(function (a, b) { return dist(b.iso) - dist(a.iso); });
+    if (!(ok(hd) && (!cands.length || dist(hd) >= dist(cands[0].iso)))) {
       if (!cands.length) return { ok: false, msg: 'באתר אין עדיין פתרונות לתאריך ' + ddmmyyyy_(want), title: best.text };
       var g = cands[0].go;
       if (g.href) page = jarFetch_(jar, absUrl_(g.href, page.url));
