@@ -179,7 +179,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.38</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.39</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="שם המשתמש – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -705,8 +705,11 @@ function ocrTuples(words,skip){
 // the second direction); otherwise the order and lengths are lined up.
 function alignTuples(T,A,D){
  const sm=a=>a.reduce((x,y)=>x+y,0),fit=(t,L)=>sm(t)===L?t:t.alt&&sm(t.alt)===L?t.alt:null;
- let sec=0,prev=0;const tagged=T.map(t=>{if(t.num&&prev&&t.num<prev-3)sec=1;if(t.num)prev=t.num;return{t,sec}}).filter(x=>x.t.num);
- const byNum=(W0,W1)=>{const pairs=[];tagged.forEach(({t,sec})=>{const w=(sec?W1:W0).find(w=>w.w.n===t.num),h=w&&fit(t,w.L);if(h)pairs.push([h,w])});return{score:pairs.length,pairs}};
+ // the list restarts at 1 for the second direction; a number read wrong ("15" as "5") is tried +10/+20,
+ // and a number seen twice keeps only its first tuple (the second one belongs to a clue whose number was missed)
+ let sec=0,prev=0;const tagged=T.map(t=>{if(t.num&&!sec&&t.num<=2&&prev>=5)sec=1;if(t.num)prev=Math.max(prev,t.num);return{t,sec}}).filter(x=>x.t.num);
+ const byNum=(W0,W1)=>{const pairs=[],used=new Set(),seen=new Set();tagged.forEach(({t,sec})=>{const k=sec+':'+t.num;if(seen.has(k))return;seen.add(k);
+   for(const n of [t.num,t.num+10,t.num+20]){const w=(sec?W1:W0).find(w=>w.w.n===n),h=w&&!used.has(w)&&fit(t,w.L);if(h){used.add(w);pairs.push([h,w]);break}}});return{score:pairs.length,pairs}};
  const nb=[byNum(A,D),byNum(D,A)].sort((x,y)=>y.score-x.score)[0];
  if(nb.score>=Math.max(3,tagged.length*.5))return nb;
  const run=W=>{const m=T.length,k=W.length,S=[...Array(m+1)].map(()=>new Array(k+1).fill(0)),B=[...Array(m+1)].map(()=>new Array(k+1).fill(0));
@@ -838,7 +841,7 @@ async function start(){await load();netLine();await refresh();flushQ()}
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.38';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.39';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
