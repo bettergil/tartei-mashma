@@ -181,7 +181,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.48</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.49</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="שם המשתמש – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -890,7 +890,7 @@ async function start(){await load();netLine();await refresh();flushQ();if(iconFi
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.48';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.49';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
@@ -904,9 +904,15 @@ async function checkVer(){if(!online())return;try{const v=await (await fetch('ve
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkVer();if(me&&me.reg)refresh()}});setTimeout(checkVer,2000);
 /* share the app with friends: the phone's own share sheet (WhatsApp, mail, messages…), or copy the link */
 const SHARE_URL='https://bettergil.github.io/tartei-mashma/';
-$('#shareB').onclick=async()=>{const data={title:'תרתי משמע',text:'אפליקציה לפתרון תשבצי היגיון מהקבוצה – כל התשבצים של השבוע במקום אחד, מקלידים ישר על השלד:',url:SHARE_URL};
+// sharing: a link, or the install file for iPhone/iPad – opening it adds the icon to the home screen
+$('#shareB').onclick=async()=>{const k=await pick('איך לשתף?',[{t:'קישור לאפליקציה'},{t:'קובץ התקנה לאייפון/אייפד'}]);if(k<0)return;if(k===1){shareFile();return}const data={title:'תרתי משמע',text:'אפליקציה לפתרון תשבצי היגיון מהקבוצה – כל התשבצים של השבוע במקום אחד, מקלידים ישר על השלד:',url:SHARE_URL};
  try{if(navigator.share){await navigator.share(data);return}}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(data.text+' '+SHARE_URL);toast('הקישור הועתק – אפשר להדביק בוואטסאפ או במייל')}catch{toast(SHARE_URL)}};
+async function shareFile(){const url=SHARE_URL+'install.mobileconfig',text='קובץ התקנה של תרתי משמע: פותחים אותו, ואז הגדרות ← "פרופיל הורד" ← התקנה. האייקון יופיע במסך הבית.';
+ try{const b=await (await fetch('install.mobileconfig',{cache:'no-store'})).blob(),f=new File([b],'תרתי משמע.mobileconfig',{type:'application/x-apple-aspen-config'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}}catch(e){if(e.name==='AbortError')return}
+ try{if(navigator.share){await navigator.share({title:'תרתי משמע – התקנה',text,url});return}}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text+' '+url);toast('קישור ההתקנה הועתק')}catch{toast(url)}}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
