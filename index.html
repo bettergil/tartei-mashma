@@ -114,6 +114,8 @@ body.cal #calp{display:flex}
 .dlg input{min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:17px;background:var(--bg);width:100%}
 .dlg .wide{width:100%}.lnk{border:0;background:none;color:var(--acc);min-height:40px;font-weight:500}
 .tip{margin:4px 0 14px;padding:12px 14px;border-radius:14px;background:#eef2ff;color:#1e3a8a;font-size:14px;line-height:1.55;text-align:start}
+.taken{margin:6px 0 0;color:#b45309;font-size:14px;line-height:1.5}
+.ordiv{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--mute);font-size:13px}.ordiv::before,.ordiv::after{content:'';flex:1;height:1px;background:var(--line)}
 .hint2{font-size:12px;color:var(--mute)}
 #dSet:not([hidden]),#dInfo:not([hidden]),#dWelcome:not([hidden]),#dCode:not([hidden]){display:flex;flex-direction:column;gap:12px}.sitem[hidden]{display:none}
 .shead{display:flex;align-items:center;justify-content:space-between}
@@ -182,7 +184,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.51</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.52</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -255,6 +257,7 @@ a{color:var(--acc)}
   <h2>ברוכים הבאים!</h2>
   <p>הקלידו את השם שלכם. התשבצים וההתקדמות נשמרים לפי השם, ובכל מכשיר שתיכנסו עם אותו שם תראו את אותם תשבצים.</p>
   <input id="dName" placeholder="השם שלך" autocomplete="off" autocapitalize="off">
+  <p id="dTaken" class="taken" hidden></p>
   <div class="tip"><b>טיפ:</b> כדאי לשמור את האפליקציה במסך הבית, כדי לפתוח אותה כמו כל אפליקציה. באייפון ובאייפד: כפתור השיתוף בספארי (ריבוע עם חץ למעלה) ← "הוסף למסך הבית". באנדרואיד: תפריט ⋮ בכרום ← "הוספה למסך הבית".</div>
   <p id="dCur" class="hint2" hidden></p>
   <button type="button" class="btn pri wide" id="dStart">כניסה</button>
@@ -307,11 +310,12 @@ a{color:var(--acc)}
    <button type="button" class="btn pri" id="iDone" style="width:100%;margin-top:6px">סגירה</button>
  </div>
  <div id="dCode" hidden>
-  <h2>מכשיר חדש</h2>
-  <p id="cMsg">השם הזה כבר בשימוש. כדי לחבר את המכשיר הזה, הקלידו את <b>קוד החיבור</b> שמופיע ב⚙️ הגדרות במכשיר שבו אתם כבר מחוברים.</p>
+  <h2>השם הזה כבר קיים</h2>
+  <p id="cMsg"></p>
   <input id="cCode" placeholder="קוד סנכרון (6 ספרות)" inputmode="numeric" autocomplete="off" dir="ltr">
-  <button type="button" class="btn pri wide" id="cGo">חיבור</button>
-  <button type="button" class="lnk" id="cBack">בחירת שם אחר</button>
+  <button type="button" class="btn pri wide" id="cGo">חיבור עם קוד</button>
+  <div class="ordiv">או</div>
+  <button type="button" class="btn wide" id="cNew">אני משתמש חדש</button>
  </div>
 </div></div>
 <div id="modal" role="dialog" aria-modal="true"><div class="box"><p id="mText"></p><div class="row" id="mRow"></div></div></div>
@@ -863,16 +867,18 @@ async function signIn(code,u,join){if(signing)return;signing=true;const busy=[$(
  try{await signIn2(code,u,join)}finally{signing=false;busy.forEach(b=>{b.disabled=false;b.textContent=b.dataset.t})}}
 async function signIn2(code,u,join){const dev=devId();let r;
  try{r=await post({action:'register',code,dev,name:u,join,ua:navigator.userAgent})}catch(e){toast('החיבור נכשל: '+e.message);return}
- if(r.need){pending={code,u};dlg('dCode');$('#cMsg').innerHTML=r.bad?'<b>הקוד לא נכון.</b> את קוד הסנכרון רואים ב⚙️ הגדרות במכשיר שבו אתם כבר מחוברים.':'<b>השם הזה כבר קיים.</b> אם זה אתם ממכשיר אחר – הקלידו את קוד הסנכרון מ⚙️ הגדרות במכשיר השני. אם לא – חזרו ובחרו שם אחר.';$('#cCode').value='';setTimeout(()=>$('#cCode').focus(),200);return}
+ if(r.need){pending={code,u};dlg('dCode');$('#cMsg').innerHTML=r.bad?'<b>הקוד לא נכון.</b> את קוד הסנכרון רואים ב⚙️ הגדרות במכשיר שבו אתם כבר מחוברים.':'אם זה אתם ממכשיר אחר – הקלידו את <b>קוד הסנכרון</b> שמופיע ב⚙️ הגדרות במכשיר השני. אם לא – לחצו "אני משתמש חדש" ובחרו שם אחר.';$('#cCode').value='';setTimeout(()=>$('#cCode').focus(),200);return}
  const old=me&&me.code,sameUser=me&&me.user===u;
  if(me&&me.user&&!sameUser){// a different user on this device: their own library, nothing moves
   for(const s of ['kv','ink','ans','q'])for(const k of await idb.keys(s))if(!(s==='kv'&&k==='me'))await idb.del(s,k);puzzles=[];prog={};tpl={};thumbs={}}
  const prevUser=me&&me.user;await setMe({code,name:u,user:u,dev,reg:true});
  if(old&&old!==code&&!prevUser)await enqueue('merge:'+old,'merge',{from:old});   // a library from before user names moves to the user name
  closeDlg();toast('נכנסת כ-'+u);await load();netLine();await flushQ();await refresh(true);if(!puzzles.length)doSync(true)}
-function needJoin(){if(!me||!me.user)return;pending={code:me.code,u:me.user};dlg('dCode');$('#cCode').value=''}
+const JOIN_MSG='אם זה אתם ממכשיר אחר – הקלידו את <b>קוד הסנכרון</b> שמופיע ב⚙️ הגדרות במכשיר השני. אם לא – לחצו "אני משתמש חדש" ובחרו שם אחר.';
+function needJoin(){if(!me||!me.user)return;pending={code:me.code,u:me.user};dlg('dCode');$('#cMsg').innerHTML=JOIN_MSG;$('#cCode').value=''}
 $('#cGo').onclick=()=>{const j=$('#cCode').value.replace(/\D/g,'');if(j.length!==6){toast('קוד הסנכרון הוא 6 ספרות');return}if(pending)signIn(pending.code,pending.u,j)};
-$('#cBack').onclick=()=>{$('#dName').value='';dlg('dWelcome')};
+// someone else already uses this name: back to the name, with a word on why
+$('#cNew').onclick=()=>{const u=pending?.u||'';dlg('dWelcome');$('#dName').value=u?u+' ':'';$('#dTaken').hidden=!u;$('#dTaken').textContent='השם "'+u+'" כבר תפוס. הוסיפו לו משהו כדי שיהיה שונה – למשל שם משפחה או אות.';setTimeout(()=>{const i=$('#dName');i.focus();i.setSelectionRange(i.value.length,i.value.length)},200)};
 $('#dStart').onclick=()=>useUser($('#dName').value);
 $('#dName').addEventListener('keydown',e=>{if(e.key==='Enter')useUser($('#dName').value)});
 const fmtJ=j=>j&&j.length===6?j.slice(0,3)+' '+j.slice(3):(j||'…');
@@ -891,7 +897,7 @@ async function start(){await load();netLine();await refresh();flushQ();if(iconFi
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.51';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.52';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
