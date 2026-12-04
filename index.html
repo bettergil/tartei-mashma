@@ -180,7 +180,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.44</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.45</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="שם המשתמש – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -274,7 +274,7 @@ a{color:var(--acc)}
   <small class="hint2" style="text-align:center" id="sVer"></small>
  </div>
  <div id="dInfo" hidden>
-  <div class="shead"><button type="button" class="ibtn" id="iBack" aria-label="חזרה"><svg class="i"><use href="#i-back"/></svg></button><h2>איך משתמשים</h2><span class="grow"></span></div>
+  <div class="shead"><button type="button" class="ibtn" id="iBack" aria-label="חזרה"><svg class="i"><use href="#i-back"/></svg></button><h2>איך משתמשים</h2><span class="grow"></span><button type="button" class="ibtn" id="iClose" aria-label="סגירה"><svg class="i"><use href="#i-x"/></svg></button></div>
   <section class="scard info">
    <h3>מה יש כאן</h3>
    <p>תשבצי ההיגיון של השבוע מהקבוצה "תרתי משמע", מסודרים לפי עיתון, כותב ותאריך. פותרים ישר על המסך.</p>
@@ -300,6 +300,7 @@ a{color:var(--acc)}
    <h3>זכויות יוצרים</h3>
    <p>התשבצים שייכים לעיתונים ולכותבים שלהם. האפליקציה נועדה לשימוש אישי בלבד, לפתרון להנאתכם. <b>אין לעשות בה או בתשבצים שימוש מסחרי</b>, ואין להפיץ או לפרסם את התשבצים מחוץ לה.</p>
   </section>
+   <button type="button" class="btn pri" id="iDone" style="width:100%;margin-top:6px">סגירה</button>
  </div>
  <div id="dCode" hidden>
   <h2>מכשיר חדש</h2>
@@ -867,7 +868,7 @@ $('#dStart').onclick=()=>useUser($('#dName').value);
 $('#dName').addEventListener('keydown',e=>{if(e.key==='Enter')useUser($('#dName').value)});
 const fmtJ=j=>j&&j.length===6?j.slice(0,3)+' '+j.slice(3):(j||'…');
 $('#setB').onclick=async()=>{$('#sUser').textContent=me?.user||'';$('#sAv').textContent=(me?.user||'?').trim().charAt(0);$('#sJoin').textContent=fmtJ(me?.join);dlg('dSet');checkVer();if(!me?.join)try{const u=await api('user');if(u.join){me.join=u.join;setMe(me)}$('#sJoin').textContent=fmtJ(u.join)||'—'}catch{$('#sJoin').textContent=online()?'—':'דרוש חיבור לאינטרנט'}};
-$('#sClose').onclick=()=>closeDlg();$('#sInfo').onclick=()=>dlg('dInfo');$('#iBack').onclick=()=>dlg('dSet');
+$('#sClose').onclick=()=>closeDlg();$('#sInfo').onclick=()=>dlg('dInfo');$('#iBack').onclick=()=>dlg('dSet');$('#iClose').onclick=$('#iDone').onclick=()=>closeDlg();
 $('#sCopyJ').onclick=async()=>{try{await navigator.clipboard.writeText(me.join||'');toast('הקוד הועתק')}catch{toast(me.join||'')}};
 $('#sShare').onclick=()=>$('#shareB').click();
 $('#sNow').onclick=syncNow;$('#sChange').onclick=()=>{$('#dName').value=me?.user||'';$('#dCur').hidden=false;$('#dCur').textContent='כרגע מחובר בשם: '+(me?.user||'');$('#dCancel').hidden=false;dlg('dWelcome');setTimeout(()=>{$('#dName').focus();$('#dName').select()},200)};
@@ -877,7 +878,7 @@ async function start(){await load();netLine();await refresh();flushQ()}
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.44';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.45';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
