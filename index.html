@@ -129,7 +129,7 @@ body.cal #calp{display:flex}
 .fld{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}.fld small{font-size:12px}
 .code{font:600 22px Rubik,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:2px;color:var(--ink);background:var(--bg);border-radius:12px;padding:10px;text-align:center;direction:ltr;user-select:all;-webkit-user-select:all}
 .off{color:#c2410c!important}
-.c{position:relative}.c.ch::before,.c.cv::after{content:'';position:absolute;background:#e11d48;border-radius:3px;box-shadow:0 0 0 1px #fff}
+.c{position:relative}#ov{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.c.ch::before,.c.cv::after{content:'';position:absolute;background:#e11d48;border-radius:3px;box-shadow:0 0 0 1px #fff}
 .c.ch::before{left:-2.5px;top:18%;bottom:18%;width:4px}.c.cv::after{bottom:-2.5px;left:18%;right:18%;height:4px}
 .c.r{color:#15803d}.c.sol{color:#15803d}
 #qB{position:absolute;z-index:5;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:1.5px solid #fff;background:#f59e0b;color:#fff;box-shadow:0 1px 5px #0004;display:none;padding:0;place-items:center}
@@ -179,7 +179,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.39</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.40</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="שם המשתמש – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -287,7 +287,7 @@ a{color:var(--acc)}
     <li><b>עט</b> – כותבים בכתב יד, באצבע או בעט, גם בתשבצים בלי שלד.</li>
     <li><b>כיול</b> – כדי להקליד צריך שהשלד יתאים לתשבץ; בלי כיול נכון אי אפשר לעבוד במצב הקלדה (אפשר תמיד לכתוב בעט). אם הריבועים לא יושבים על התשבץ: בלשונית "מסגרת" מותחים את המסגרת בנקודות האדומות עד קצוות התשבץ, והשלד מזוהה לבד. בלשונית "משבצות" מקישים על משבצת כדי לסמן אותה כשחורה או לבנה.</li>
     <li><b>פתרון</b> – מציג את התשובה להגדרה המסומנת או את כל התשבץ (מאתר 14across, כשיש שם פתרון). האותיות מהפתרון יופיעו בירוק.</li>
-    <li>קו אדום קטן בין משבצות אומר שהתשובה היא כמה מילים, כמו (3,4).</li>
+    <li>קו אדום קטן בין משבצות אומר שהתשובה היא כמה מילים, כמו (3,4). חסר קו או שהוא במקום הלא נכון? לחיצה ארוכה על משבצת מוסיפה קו אחריה (בכיוון ההקלדה), ולחיצה ארוכה נוספת מורידה אותו.</li>
     <li><b>נפתר</b> מסמן תשבץ שסיימתם; <b>מחיקה</b> מוציאה אותו מהרשימה.</li>
    </ol>
   </section>
@@ -457,7 +457,7 @@ S.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZoom(zoom*Mat
 const isB=i=>st.black[i]==='1';
 function drawGrid(){if(!st)return;const ov=$('#ov'),[x,y,w,h]=st.box,R=st.rows,C=st.cols;
  Object.assign(ov.style,{left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%',gridTemplateColumns:`repeat(${C},1fr)`,gridTemplateRows:`repeat(${R},1fr)`});
- fontSize();const word=wordOf(sel,dir),cutMap=cal?{}:curCuts();let html='';for(let i=0;i<R*C;i++){const cl=['c'];if(isB(i))cl.push('b');if(i===sel)cl.push('s');else if(word.includes(i))cl.push('w');{const k=cutMap[i];if(k){if(k.includes('h'))cl.push('ch');if(k.includes('v'))cl.push('cv')}}let L=st.letters[i]||'';if(showSol&&sol&&sol[i]){L=sol[i];cl.push('sol')}else if(L&&st.rev&&st.rev[i])cl.push('r');html+=`<div class="${cl.join(' ')}" data-i="${i}">${esc(L)}</div>`}
+ fontSize();const word=wordOf(sel,dir),cutMap=cal?{}:allCuts();let html='';for(let i=0;i<R*C;i++){const cl=['c'];if(isB(i))cl.push('b');if(i===sel)cl.push('s');else if(word.includes(i))cl.push('w');{const k=cutMap[i];if(k){if(k.includes('h'))cl.push('ch');if(k.includes('v'))cl.push('cv')}}let L=st.letters[i]||'';if(showSol&&sol&&sol[i]){L=sol[i];cl.push('sol')}else if(L&&st.rev&&st.rev[i])cl.push('r');html+=`<div class="${cl.join(' ')}" data-i="${i}">${esc(L)}</div>`}
  ov.innerHTML=html;$('#wrap').classList.toggle('cal',cal);
  const pos={tl:[x,y],tr:[x+w,y],bl:[x,y+h],br:[x+w,y+h]};$$('.h').forEach(e=>{const[a,b]=pos[e.dataset.k];e.style.left=a*100+'%';e.style.top=b*100+'%'});
  $('#dirB').innerHTML=dir==='h'?icon('h')+'<span>מאוזן</span>':icon('v')+'<span>מאונך</span>';placeKey();placeQ(word)}
@@ -466,6 +466,22 @@ function wordOf(i,d){if(i<0||isB(i))return[];const C=st.cols,r=Math.floor(i/C),c
  else{for(let k=r-1;k>=0&&!isB(k*C+c);k--)out.push(k*C+c);for(let k=r+1;k<st.rows&&!isB(k*C+c);k++)out.push(k*C+c)}return out}
 function autoDir(i){const h=wordOf(i,'h').length>1,v=wordOf(i,'v').length>1;if(dir==='h'&&!h&&v)dir='v';else if(dir==='v'&&!v&&h)dir='h'}
 function placeKey(){const k=$('#key'),c=$(`#ov .c[data-i="${sel}"]`);if(!c)return;const s=S.getBoundingClientRect(),b=c.getBoundingClientRect();k.style.left=(b.left-s.left+S.scrollLeft)+'px';k.style.top=(b.top-s.top+S.scrollTop)+'px'}
+/* a long press on a square adds a word divider after it, in the direction being typed (or takes one away) –
+   for "(3,4)" that the picture reading missed or got wrong. Kept per puzzle, for this grid size. */
+function allCuts(){const a={...curCuts()},m=st.mcut;if(!m||st.mcutKey!==st.rows+'|'+st.cols)return a;
+ for(const k in m){const[i,d]=k.split(':');const v=a[i]||'';a[i]=v.includes(d)?v.replace(d,''):v+d}return a}
+function cutNext(i,d){const w=wordOf(i,d),k=w.indexOf(i);return w.length>1&&k>=0&&k<w.length-1}
+function toggleCut(i){if(isB(i)||st.mode==='ink')return;let d=dir;if(!cutNext(i,d)){d=d==='h'?'v':'h';if(!cutNext(i,d)){toast('אין משבצת אחרי זו במילה');return}}
+ const key=st.rows+'|'+st.cols;if(st.mcutKey!==key){st.mcut={};st.mcutKey=key}const k=i+':'+d;
+ const had=(allCuts()[i]||'').includes(d);if(st.mcut[k])delete st.mcut[k];else st.mcut[k]=1;sel=i;dir=d;save();drawGrid();
+ try{navigator.vibrate&&navigator.vibrate(15)}catch{}toast(had?'המחיצה הוסרה':'נוספה מחיצה בין מילים')}
+{let lp=null,fired=0;const ov=$('#ov');
+ ov.addEventListener('pointerdown',e=>{if(cal||st?.mode==='ink'||!e.isPrimary)return;const c=e.target.closest('.c');if(!c)return;const x=e.clientX,y=e.clientY,i=+c.dataset.i;
+  clearTimeout(lp?.t);lp={x,y,t:setTimeout(()=>{lp=null;fired=Date.now();toggleCut(i)},550)}});
+ const stop=e=>{if(lp&&(e.type!=='pointermove'||Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)){clearTimeout(lp.t);lp=null}};
+ ['pointermove','pointerup','pointercancel'].forEach(n=>ov.addEventListener(n,stop));
+ ov.addEventListener('click',e=>{if(Date.now()-fired<700){e.stopImmediatePropagation();fired=0}},true);
+ ov.addEventListener('contextmenu',e=>e.preventDefault())}
 $('#ov').addEventListener('click',e=>{const c=e.target.closest('.c');if(!c||cal)return;const i=+c.dataset.i;
  if(isB(i))return;if(i===sel)dir=dir==='h'?'v':'h';else{sel=i;autoDir(i)}drawGrid();if(st.mode!=='ink')$('#key').focus({preventScroll:true})});
 $('#dirB').onclick=()=>{dir=dir==='h'?'v':'h';drawGrid();if(sel>=0)$('#key').focus({preventScroll:true})};
@@ -841,7 +857,7 @@ async function start(){await load();netLine();await refresh();flushQ()}
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.39';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.40';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
