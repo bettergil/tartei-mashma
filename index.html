@@ -180,7 +180,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.43</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.44</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="שם המשתמש – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -259,11 +259,11 @@ a{color:var(--acc)}
  <div id="dSet" hidden>
   <div class="shead"><h2>הגדרות</h2><button type="button" class="ibtn" id="sClose" aria-label="סגירה"><svg class="i"><use href="#i-x"/></svg></button></div>
   <section class="scard">
-   <div class="srow"><span class="avatar" id="sAv"></span><div class="grow"><small>מחובר בשם</small><b id="sUser"></b></div><button type="button" class="chipbtn" id="sNow" aria-label="סנכרון בין המכשירים"><svg class="i"><use href="#i-sync"/></svg>סנכרון</button><button type="button" class="chipbtn" id="sChange">החלפה</button></div>
+   <div class="srow"><span class="avatar" id="sAv"></span><div class="grow"><small>מחובר בשם</small><b id="sUser"></b></div><button type="button" class="chipbtn" id="sChange">החלפה</button></div>
   </section>
   <section class="scard">
    <h3>קוד סנכרון בין מכשירים</h3>
-   <div class="srow"><div class="joincode" id="sJoin">…</div><button type="button" class="chipbtn" id="sCopyJ">העתקה</button></div>
+   <div class="srow"><div class="joincode" id="sJoin">…</div><button type="button" class="chipbtn" id="sCopyJ">העתקה</button><button type="button" class="chipbtn" id="sNow" aria-label="סנכרון בין המכשירים"><svg class="i"><use href="#i-sync"/></svg>סנכרון</button></div>
    <small>במכשיר השני נכנסים עם אותו שם משתמש, ובפעם הראשונה מקלידים את הקוד הזה.</small>
   </section>
   <section class="scard list">
@@ -877,7 +877,7 @@ async function start(){await load();netLine();await refresh();flushQ()}
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.43';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.44';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
