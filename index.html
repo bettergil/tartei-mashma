@@ -181,7 +181,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.47</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.48</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="שם המשתמש – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -881,15 +881,16 @@ $('#sCopyJ').onclick=async()=>{try{await navigator.clipboard.writeText(me.join||
 $('#sShare').onclick=()=>$('#shareB').click();
 $('#sNow').onclick=syncNow;$('#sChange').onclick=()=>{$('#dName').value=me?.user||'';$('#dCur').hidden=false;$('#dCur').textContent='כרגע מחובר בשם: '+(me?.user||'');$('#dCancel').hidden=false;dlg('dWelcome');setTimeout(()=>{$('#dName').focus();$('#dName').select()},200)};
 $('#dCancel').onclick=()=>{$('#dCur').hidden=true;$('#dCancel').hidden=true;$('#sUser').textContent=me?.user||'';dlg('dSet')};
-// every opening (also from the home-screen icon) looks for new puzzles at once
-async function start(){await load();netLine();await refresh();flushQ();if(online()&&me&&me.reg)doSync(!puzzles.length)}
+// the first opening from a new home-screen icon (signed in from the address) looks for new puzzles at once
+let iconFirst=false;
+async function start(){await load();netLine();await refresh();flushQ();if(iconFirst&&online()&&me&&me.reg){iconFirst=false;doSync(!puzzles.length)}}
 (async()=>{me=(await idb.get('kv','me'))||(()=>{try{return JSON.parse(localStorage.getItem('tm-me'))}catch{return null}})();
- if(!me||!me.user){const u=meFromUrl();if(u){try{localStorage.setItem('tm-dev',u.dev)}catch{}await setMe(u)}}// opened from the home-screen icon
+ if(!me||!me.user){const u=meFromUrl();if(u){try{localStorage.setItem('tm-dev',u.dev)}catch{}await setMe(u);iconFirst=true}}// opened from the home-screen icon
  if(me&&me.reg)try{history.replaceState(null,'',keyUrl())}catch{}showMe();
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.47';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.48';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
