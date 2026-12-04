@@ -180,7 +180,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.45</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.46</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="שם המשתמש – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -838,7 +838,12 @@ const newCode=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>'abcdef
 function dlg(which){$('#dlg').classList.add('show');['dWelcome','dSet','dInfo','dCode'].forEach(x=>$('#'+x).hidden=x!==which)}
 const closeDlg=()=>$('#dlg').classList.remove('show');
 function showMe(){const n=me&&me.name;$('#uB').hidden=!n;$('#uName').textContent=n||''}
-async function setMe(m){me=m;showMe();await idb.set('kv','me',m);try{localStorage.setItem('tm-me',JSON.stringify(m))}catch{}}
+/* The icon on the iPad's home screen opens with storage of its own, apart from Safari. So the address carries
+   who is signed in on this device (?me=…): an icon added after signing in opens already signed in. */
+function keyUrl(){let q='';if(me&&me.reg&&me.code&&me.dev)q='?me='+btoa(unescape(encodeURIComponent(JSON.stringify({c:me.code,u:me.user,d:me.dev})))).replace(/=+$/,'');return location.pathname+q+location.hash}
+function meFromUrl(){try{const k=new URLSearchParams(location.search).get('me');if(!k)return null;const o=JSON.parse(decodeURIComponent(escape(atob(k))));
+ return o&&o.c&&o.u&&o.d?{code:o.c,name:o.u,user:o.u,dev:o.d,reg:true}:null}catch{return null}}
+async function setMe(m){me=m;showMe();try{history.replaceState(null,'',keyUrl())}catch{}await idb.set('kv','me',m);try{localStorage.setItem('tm-me',JSON.stringify(m))}catch{}}
 // the library is kept under a key made from the user name, so the same name opens the same library on every device
 const normUser=u=>u.trim().toLowerCase().replace(/\s+/g,' ');
 async function codeFor(u){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tartei:'+normUser(u)));return 'u'+[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,23)}
@@ -874,20 +879,22 @@ $('#sShare').onclick=()=>$('#shareB').click();
 $('#sNow').onclick=syncNow;$('#sChange').onclick=()=>{$('#dName').value=me?.user||'';$('#dCur').hidden=false;$('#dCur').textContent='כרגע מחובר בשם: '+(me?.user||'');$('#dCancel').hidden=false;dlg('dWelcome');setTimeout(()=>{$('#dName').focus();$('#dName').select()},200)};
 $('#dCancel').onclick=()=>{$('#dCur').hidden=true;$('#dCancel').hidden=true;$('#sUser').textContent=me?.user||'';dlg('dSet')};
 async function start(){await load();netLine();await refresh();flushQ()}
-(async()=>{me=(await idb.get('kv','me'))||(()=>{try{return JSON.parse(localStorage.getItem('tm-me'))}catch{return null}})();showMe();
+(async()=>{me=(await idb.get('kv','me'))||(()=>{try{return JSON.parse(localStorage.getItem('tm-me'))}catch{return null}})();
+ if(!me||!me.user){const u=meFromUrl();if(u){try{localStorage.setItem('tm-dev',u.dev)}catch{}await setMe(u)}}// opened from the home-screen icon
+ if(me&&me.reg)try{history.replaceState(null,'',keyUrl())}catch{}showMe();
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.45';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.46';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
  ['#upd','#sReload'].forEach(q=>{const b=$(q);b.disabled=true;b.classList.add('busy');const t=b.querySelector('span')||b;t.textContent='מעדכן…'});
- const go=()=>location.replace(location.pathname+'?u='+Date.now()+location.hash);setTimeout(go,6000);
+ const go=()=>{const k=keyUrl();location.replace(k.replace(/(\?[^#]*)?(#.*)?$/,(m,q,h)=>(q?q+'&':'?')+'u='+Date.now()+(h||'')))};setTimeout(go,6000);
  try{await Promise.race([Promise.all(['./','index.html','version.json'].map(f=>fetch(f,{cache:'reload'}).catch(()=>{}))),new Promise(r=>setTimeout(r,2500))])}catch{}
  go()}
 $('#sReload').onclick=hardReload;$('#upd').onclick=hardReload;
-if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,'',location.pathname+location.hash)}catch{}
+
 async function checkVer(){if(!online())return;try{const v=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();const nw=!!(v.v&&v.v!==APP_VER);$('#upd').hidden=!nw;$('#sReload').hidden=!nw}catch{}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkVer();if(me&&me.reg)refresh()}});setTimeout(checkVer,2000);
 /* share the app with friends: the phone's own share sheet (WhatsApp, mail, messages…), or copy the link */

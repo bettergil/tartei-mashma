@@ -3,7 +3,6 @@
   "short_name": "תרתי משמע",
   "lang": "he",
   "dir": "rtl",
-  "start_url": "./",
   "scope": "./",
   "display": "browser",
   "background_color": "#f3f4f7",
