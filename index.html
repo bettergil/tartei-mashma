@@ -180,7 +180,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.42</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.43</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="שם המשתמש – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -344,7 +344,7 @@ const LOCAL={
  async getThumbs(ids){const o={};for(const id of ids)o[id]=(await idb.get('img','t:'+id))||'';return o},
  async saveProgress(id,body){prog[id]=body;await idb.set('kv','prog',prog);enqueue('p:'+id,'progress',{id,state:body});return true},
  async saveTemplate(k,t){await idb.set('kv','tpl',tpl);enqueue('t:'+k,'tpl',{key:k,t});return true},
- async deletePuzzle(id){await idb.set('kv','lib',puzzles.filter(p=>p.id!==id));await idb.set('kv','prog',prog);['img','ink','ans'].forEach(s=>idb.del(s,id));idb.del('ans','o4:'+id);idb.del('img','t:'+id);enqueue('d:'+id,'del',{id});return true},
+ async deletePuzzle(id){await idb.set('kv','lib',puzzles.filter(p=>p.id!==id));await idb.set('kv','prog',prog);['img','ink','ans'].forEach(s=>idb.del(s,id));idb.del('ans','o5:'+id);idb.del('img','t:'+id);enqueue('d:'+id,'del',{id});return true},
  async uploadImage(id,name,dataUrl){const nid=await api('upload',{id,name,dataUrl});await storeImg(nid,dataUrl);await refresh(true);return nid},
  async getInk(id){let v=await idb.get('ink',id);if(v==null&&online()){try{v=await api('getInk',{id});if(v)await idb.set('ink',id,v)}catch{}}return v||''},
  async saveInk(id,json){await idb.set('ink',id,json);enqueue('i:'+id,'saveInk',{id,json});return true},
@@ -477,7 +477,7 @@ function cutNext(i,d){const w=wordOf(i,d),k=w.indexOf(i);return w.length>1&&k>=0
  const T=cutsT||[],L=d=>wordsList(d).map(w=>({w,L:w.cells.length})),r=T.length?alignTuples(T,L('h'),L('v')):{pairs:[]},got=new Map(r.pairs.map(([t,w])=>[t,w]));
  const line=t=>{const p=[...got].find(([x])=>x===t||x===t.alt);return (t.num||'?')+'. ('+[...t].reverse().join(',')+')'+(p?' → '+p[1].w.n+(p[1].w.d==='h'?' מאוזן':' מאונך'):' ✗')};
  const k=await pick(T.length?'מה נקרא מההגדרות:\n'+T.filter(t=>t.length>1).map(line).join('\n'):'עוד לא נקראו ההגדרות מהתמונה.',[{t:'לקרוא מחדש מהתמונה'}]);
- if(k===0){const id=cur.id;idb.del('ans','o4:'+id);cutsT=null;cutsKey='';cuts={};cutsFor=id;drawGrid();toast('קורא את ההגדרות…');await loadCuts();toast(cutsT?'נקרא מחדש':'לא הצלחתי לקרוא')}})}
+ if(k===0){const id=cur.id;idb.del('ans','o5:'+id);cutsT=null;cutsKey='';cuts={};cutsFor=id;drawGrid();toast('קורא את ההגדרות…');await loadCuts();toast(cutsT?'נקרא מחדש':'לא הצלחתי לקרוא')}})}
 function toggleCut(i){if(isB(i)||st.mode==='ink')return;let d=dir;if(!cutNext(i,d)){d=d==='h'?'v':'h';if(!cutNext(i,d)){toast('אין משבצת אחרי זו במילה');return}}
  const key=st.rows+'|'+st.cols;if(st.mcutKey!==key){st.mcut={};st.mcutKey=key}const k=i+':'+d;
  const had=(allCuts()[i]||'').includes(d);if(st.mcut[k])delete st.mcut[k];else st.mcut[k]=1;sel=i;dir=d;save();drawGrid();
@@ -559,7 +559,7 @@ onDrag($('#wrap'),(x,y,t)=>{if(!cal||calMode!=='frame'||t.closest('.h'))return f
  cancel=>{const r=rect;rect=null;if(cancel||!r.moved){st.box=r.box;drawGrid()}else boxDone(r.g)});
 // the clue list is read with the grid blanked out, so a new frame means reading it again
 $('#calSave').onclick=()=>{let moved=true;try{moved=JSON.stringify(JSON.parse(calSnap).box)!==JSON.stringify(st.box)}catch{}
- calSnap=null;setCal(false);save();flush();toast('הכיול נשמר');if(moved&&cur&&st.mode!=='ink'){const id=cur.id;idb.del('ans','o4:'+id);cutsT=null;cutsKey='';cuts={};cutsFor=id;drawGrid();loadCuts()}};
+ calSnap=null;setCal(false);save();flush();toast('הכיול נשמר');if(moved&&cur&&st.mode!=='ink'){const id=cur.id;idb.del('ans','o5:'+id);cutsT=null;cutsKey='';cuts={};cutsFor=id;drawGrid();loadCuts()}};
 // cancel: everything goes back to how it was when calibration was opened
 $('#calCancel').onclick=()=>{if(calSnap){const keep=st.mode;st=JSON.parse(calSnap);st.mode=keep}calSnap=null;setCal(false);save();flush();drawGrid();toast('הכיול בוטל')};
 /* paint black/white: tap toggles, dragging keeps painting the same colour */
@@ -720,8 +720,9 @@ function ocrTuples(words,skip){
      if(/^\d$/.test(t)){if(cur&&cur.x0-sy[j].x1<lh*.25){cur.d=t+cur.d;cur.x0=sy[j].x0}else{cur={d:t,x0:sy[j].x0,seg};nums.push(cur)}}
      else if(/^[,.،]$/.test(t))cur=null;
      else if(t===' '){if(!sy[j].cont)break;if(keep<0){keep=nums.length;keepAt=j}cur=null;seg++}
-     else{if(/[()]/.test(t)){j++;keep=-1}break}}
+     else{if(/[()]/.test(t)){if(!nums.length){i=j-1;j=-1;break}j++;keep=-1}break}}
     // words after the first one count only when the tuple closes; "(5,2) 5. מי…" — that 5 is the next clue's number
+    if(j<0)continue;
     if(keep>=0&&(j<sy.length||sy[keepAt].num)){nums.length=keep;j=keepAt}// and read that number as the next clue's
     const ok=a=>a.length&&a.every(n=>+n.d>0&&+n.d<30),alt=keep>=0?nums.slice(0,keep):null;if(ok(nums))out.push(Object.assign(ord(nums),{num:lastNum,sec:down},alt&&ok(alt)?{alt:ord(alt)}:{}));i=j-1}})});
  return out}
@@ -738,7 +739,13 @@ function alignTuples(T,A,D){
  const tagged=T.map((t,i)=>{if(head)sec=t.sec?1:0;else if(t.num&&!sec&&t.num<=2&&prev>=5&&nextNum(i)<=3)sec=1;if(t.num)prev=Math.max(prev,t.num);return{t,sec}}).filter(x=>x.t.num);
  // a thin "1" is often lost from "11." / "21.", so 1 → 11 / 12 → 21 are tried too
  const byNum=(W0,W1)=>{const pairs=[],used=new Set(),seen=new Set();tagged.forEach(({t,sec})=>{const k=sec+':'+t.num,again=seen.has(k);seen.add(k);
-   for(const n of [again?-1:t.num,t.num+10,t.num*10+1,t.num+20]){const w=(sec?W1:W0).find(w=>w.w.n===n),h=w&&!used.has(w)&&fit(t,w.L);if(h){used.add(w);pairs.push([h,w]);break}}});return{score:pairs.length,pairs}};
+   for(const n of [again?-1:t.num,t.num+10,t.num*10+1,t.num+20]){const w=(sec?W1:W0).find(w=>w.w.n===n),h=w&&!used.has(w)&&fit(t,w.L);if(h){used.add(w);pairs.push([h,w]);t._w=w;break}}});
+  // a word split in two whose number was read wrong ("13" as "18"): the free word of that length closest to it,
+  // between the numbers matched before and after it
+  tagged.forEach(({t,sec},k)=>{if(t._w||t.length<2)return;const nb=d=>{for(let j=k+d;j>=0&&j<tagged.length;j+=d){const o=tagged[j];if(o.sec===sec&&o.t._w)return o.t._w.w.n}return d<0?0:999};
+   const lo=nb(-1),hi=nb(1),c=(sec?W1:W0).filter(w=>!used.has(w)&&w.w.n>lo&&w.w.n<hi&&fit(t,w.L)).sort((a,b)=>Math.abs(a.w.n-t.num)-Math.abs(b.w.n-t.num))[0];
+   if(c&&Math.abs(c.w.n-t.num)<=6){used.add(c);pairs.push([fit(t,c.L),c]);t._w=c}});
+  tagged.forEach(({t})=>delete t._w);return{score:pairs.length,pairs}};
  const nb=[byNum(A,D),byNum(D,A)].sort((x,y)=>y.score-x.score)[0];
  if(nb.score>=Math.max(3,tagged.length*.35))return nb;
  const run=W=>{const m=T.length,k=W.length,S=[...Array(m+1)].map(()=>new Array(k+1).fill(0)),B=[...Array(m+1)].map(()=>new Array(k+1).fill(0));
@@ -751,13 +758,13 @@ let cutsT=null,cutsFor=null,cutsKey='',cuts={};const ocrBusy={};
 function loadTess(){return window.Tesseract?Promise.resolve():new Promise((res,rej)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';e.onload=res;e.onerror=rej;document.head.appendChild(e)})}
 async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK)return;const id=cur.id;
  if(cutsFor!==id){cutsFor=id;cutsT=null;cutsKey=''}
- if(!cutsT){const c=await idb.get('ans','o4:'+id).catch(()=>null);if(cur?.id!==id)return;if(c){cutsT=c.map(x=>Object.assign([...x.n],{num:x.num||0,sec:x.sec||0},x.alt?{alt:x.alt}:{}));cutsKey='';drawGrid();return}}
+ if(!cutsT){const c=await idb.get('ans','o5:'+id).catch(()=>null);if(cur?.id!==id)return;if(c){cutsT=c.map(x=>Object.assign([...x.n],{num:x.num||0,sec:x.sec||0},x.alt?{alt:x.alt}:{}));cutsKey='';drawGrid();return}}
  if(cutsT||ocrBusy[id]||!online()||st.box[2]*st.box[3]>.8)return;ocrBusy[id]=true;
  try{const im=$('#im'),k=Math.min(3,Math.max(1,2600/im.naturalWidth)),W=Math.round(im.naturalWidth*k),H=Math.round(im.naturalHeight*k),cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const g=cv.getContext('2d');g.drawImage(im,0,0,W,H);const[x,y,w,h]=st.box;g.fillStyle='#fff';g.fillRect((x-.01)*W,(y-.01)*H,(w+.02)*W,(h+.02)*H);// the grid's own numbers are not clues
   await loadTess();const wk=await Tesseract.createWorker('heb',1);let d;try{d=(await wk.recognize(cv,{},{blocks:true})).data}finally{wk.terminate()}
   const words=[];(d.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>(l.words||[]).forEach(wd=>words.push({...wd.bbox,s:(wd.symbols||[]).map(q=>({t:q.text,x0:q.bbox.x0,x1:q.bbox.x1}))})))));
-  const T=ocrTuples(words,null);if(T.length>=3)await idb.set('ans','o4:'+id,T.map(t=>({n:[...t],num:t.num||0,sec:t.sec||0,alt:t.alt||null})));// too few: try again next time
+  const T=ocrTuples(words,null);if(T.length>=3)await idb.set('ans','o5:'+id,T.map(t=>({n:[...t],num:t.num||0,sec:t.sec||0,alt:t.alt||null})));// too few: try again next time
   if(cur?.id===id){cutsT=T;cutsKey='';drawGrid()}}
  catch(e){console.warn('ocr',e)}finally{delete ocrBusy[id]}}
 function curCuts(){if(!cutsT||cutsFor!==cur?.id)return{};const key=st.rows+'|'+st.cols+'|'+st.black;if(key===cutsKey)return cuts;cutsKey=key;cuts={};
@@ -870,7 +877,7 @@ async function start(){await load();netLine();await refresh();flushQ()}
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.42';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.43';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
