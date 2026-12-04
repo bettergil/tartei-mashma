@@ -31,7 +31,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .ttl{font:700 26px/1.05 "Frank Ruhl Libre",serif;margin:0}
 .sub{font-size:13px;color:var(--mute)}
 .uchip{display:inline-flex;align-items:center;gap:6px;max-width:34vw;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:500 14px Rubik,sans-serif;color:var(--ink,#16181d)}
-.uchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uchip .i{width:18px;height:18px;flex:none;color:var(--mute)}
+.uchip[hidden]{display:none}.uchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uchip .i{width:18px;height:18px;flex:none;color:var(--mute)}
 .ver{font:500 12px Rubik,sans-serif;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 8px;vertical-align:middle}
 .grow{flex:1}
 .filters{max-width:1200px;margin:0 auto;padding:0 18px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -113,6 +113,7 @@ body.cal #calp{display:flex}
 .dlg h2{font:600 22px Rubik,system-ui,sans-serif;margin:0}.dlg p{margin:0;color:var(--mute)}
 .dlg input{min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:17px;background:var(--bg);width:100%}
 .dlg .wide{width:100%}.lnk{border:0;background:none;color:var(--acc);min-height:40px;font-weight:500}
+.tip{margin:4px 0 14px;padding:12px 14px;border-radius:14px;background:#eef2ff;color:#1e3a8a;font-size:14px;line-height:1.55;text-align:start}
 .hint2{font-size:12px;color:var(--mute)}
 #dSet:not([hidden]),#dInfo:not([hidden]),#dWelcome:not([hidden]),#dCode:not([hidden]){display:flex;flex-direction:column;gap:12px}.sitem[hidden]{display:none}
 .shead{display:flex;align-items:center;justify-content:space-between}
@@ -181,9 +182,9 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.49</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.50</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
-  <button type="button" class="uchip" id="uB" hidden aria-label="שם המשתמש – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
+  <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
   <button class="ibtn" id="setB" type="button" aria-label="הגדרות"><svg class="i"><use href="#i-gear"/></svg></button>
  </div>
@@ -202,7 +203,7 @@ a{color:var(--acc)}
  <div class="sbar">
   <button type="button" class="ibtn" id="back" aria-label="חזרה"><svg class="i"><use href="#i-back"/></svg></button>
   <div class="grow"><h1 id="sT"></h1><div class="m" id="sM"></div></div>
-  <button type="button" class="uchip" id="uB2" hidden aria-label="שם המשתמש – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName2"></span></button>
+  <button type="button" class="uchip" id="uB2" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName2"></span></button>
   <button type="button" class="ibtn" id="setB2" aria-label="הגדרות"><svg class="i"><use href="#i-gear"/></svg></button>
  </div>
  <div class="dock" id="dock">
@@ -251,10 +252,11 @@ a{color:var(--acc)}
 <button type="button" id="upd" hidden>יש גרסה חדשה – לחצו לעדכון</button>
 <div id="dlg" class="dlg" role="dialog" aria-modal="true"><div class="box">
  <div id="dWelcome">
-  <h2>שם משתמש</h2>
-  <p>הספרייה שלך – תשבצים, התקדמות וכתב יד – נשמרת לפי שם המשתמש. בכל מכשיר שתיכנסו עם אותו שם תראו את אותה ספרייה.</p>
-  <input id="dName" placeholder="שם משתמש" autocomplete="off" autocapitalize="off">
-  <small class="hint2">כדאי לבחור שם ייחודי (למשל gil.b) – כל מי שיקליד את אותו שם יראה את אותה ספרייה.</small>
+  <h2>ברוכים הבאים!</h2>
+  <p>הקלידו את השם שלכם. התשבצים וההתקדמות נשמרים לפי השם, ובכל מכשיר שתיכנסו עם אותו שם תראו את אותם תשבצים.</p>
+  <input id="dName" placeholder="השם שלך" autocomplete="off" autocapitalize="off">
+  <small class="hint2">אם יש עוד מישהו עם אותו שם, הוסיפו משהו – למשל "גיל ב".</small>
+  <div class="tip"><b>טיפ:</b> כדאי לשמור את האפליקציה במסך הבית, כדי לפתוח אותה כמו כל אפליקציה. באייפון ובאייפד: כפתור השיתוף בספארי (ריבוע עם חץ למעלה) ← "הוסף למסך הבית". באנדרואיד: תפריט ⋮ בכרום ← "הוספה למסך הבית".</div>
   <p id="dCur" class="hint2" hidden></p>
   <button type="button" class="btn pri wide" id="dStart">כניסה</button>
   <button type="button" class="lnk" id="dCancel" hidden>ביטול</button>
@@ -267,7 +269,7 @@ a{color:var(--acc)}
   <section class="scard">
    <h3>קוד סנכרון בין מכשירים</h3>
    <div class="srow"><div class="joincode" id="sJoin">…</div><button type="button" class="chipbtn" id="sCopyJ">העתקה</button><button type="button" class="chipbtn" id="sNow" aria-label="סנכרון בין המכשירים"><svg class="i"><use href="#i-sync"/></svg>סנכרון</button></div>
-   <small>במכשיר השני נכנסים עם אותו שם משתמש, ובפעם הראשונה מקלידים את הקוד הזה.</small>
+   <small>במכשיר השני נכנסים עם אותו שם, ובפעם הראשונה מקלידים את הקוד הזה.</small>
   </section>
   <section class="scard list">
    <button type="button" class="sitem upd" id="sReload" hidden><svg class="i"><use href="#i-sync"/></svg><span>יש גרסה חדשה – עדכון</span></button>
@@ -297,7 +299,7 @@ a{color:var(--acc)}
   </section>
   <section class="scard info">
    <h3>כמה מכשירים</h3>
-   <p>נכנסים עם אותו שם משתמש. בפעם הראשונה במכשיר חדש מקלידים את קוד הסנכרון שמופיע בהגדרות במכשיר הראשון. ההתקדמות נשמרת גם בלי אינטרנט ומתעדכנת כשהחיבור חוזר.</p>
+   <p>נכנסים עם אותו שם. בפעם הראשונה במכשיר חדש מקלידים את קוד הסנכרון שמופיע בהגדרות במכשיר הראשון. ההתקדמות נשמרת גם בלי אינטרנט ומתעדכנת כשהחיבור חוזר.</p>
   </section>
   <section class="scard info warn">
    <h3>זכויות יוצרים</h3>
@@ -307,7 +309,7 @@ a{color:var(--acc)}
  </div>
  <div id="dCode" hidden>
   <h2>מכשיר חדש</h2>
-  <p id="cMsg">שם המשתמש הזה כבר בשימוש. כדי לחבר את המכשיר הזה, הקלידו את <b>קוד החיבור</b> שמופיע ב⚙️ הגדרות במכשיר שבו אתם כבר מחוברים.</p>
+  <p id="cMsg">השם הזה כבר בשימוש. כדי לחבר את המכשיר הזה, הקלידו את <b>קוד החיבור</b> שמופיע ב⚙️ הגדרות במכשיר שבו אתם כבר מחוברים.</p>
   <input id="cCode" placeholder="קוד סנכרון (6 ספרות)" inputmode="numeric" autocomplete="off" dir="ltr">
   <button type="button" class="btn pri wide" id="cGo">חיבור</button>
   <button type="button" class="lnk" id="cBack">בחירת שם אחר</button>
@@ -862,7 +864,7 @@ async function signIn(code,u,join){if(signing)return;signing=true;const busy=[$(
  try{await signIn2(code,u,join)}finally{signing=false;busy.forEach(b=>{b.disabled=false;b.textContent=b.dataset.t})}}
 async function signIn2(code,u,join){const dev=devId();let r;
  try{r=await post({action:'register',code,dev,name:u,join,ua:navigator.userAgent})}catch(e){toast('החיבור נכשל: '+e.message);return}
- if(r.need){pending={code,u};dlg('dCode');$('#cMsg').innerHTML=r.bad?'<b>הקוד לא נכון.</b> את קוד הסנכרון רואים ב⚙️ הגדרות במכשיר שבו אתם כבר מחוברים.':'<b>שם המשתמש הזה כבר קיים.</b> אם זה אתם ממכשיר אחר – הקלידו את קוד הסנכרון מ⚙️ הגדרות במכשיר השני. אם לא – חזרו ובחרו שם אחר.';$('#cCode').value='';setTimeout(()=>$('#cCode').focus(),200);return}
+ if(r.need){pending={code,u};dlg('dCode');$('#cMsg').innerHTML=r.bad?'<b>הקוד לא נכון.</b> את קוד הסנכרון רואים ב⚙️ הגדרות במכשיר שבו אתם כבר מחוברים.':'<b>השם הזה כבר קיים.</b> אם זה אתם ממכשיר אחר – הקלידו את קוד הסנכרון מ⚙️ הגדרות במכשיר השני. אם לא – חזרו ובחרו שם אחר.';$('#cCode').value='';setTimeout(()=>$('#cCode').focus(),200);return}
  const old=me&&me.code,sameUser=me&&me.user===u;
  if(me&&me.user&&!sameUser){// a different user on this device: their own library, nothing moves
   for(const s of ['kv','ink','ans','q'])for(const k of await idb.keys(s))if(!(s==='kv'&&k==='me'))await idb.del(s,k);puzzles=[];prog={};tpl={};thumbs={}}
@@ -890,7 +892,7 @@ async function start(){await load();netLine();await refresh();flushQ();if(iconFi
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.49';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.50';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
@@ -904,15 +906,9 @@ async function checkVer(){if(!online())return;try{const v=await (await fetch('ve
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkVer();if(me&&me.reg)refresh()}});setTimeout(checkVer,2000);
 /* share the app with friends: the phone's own share sheet (WhatsApp, mail, messages…), or copy the link */
 const SHARE_URL='https://bettergil.github.io/tartei-mashma/';
-// sharing: a link, or the install file for iPhone/iPad – opening it adds the icon to the home screen
-$('#shareB').onclick=async()=>{const k=await pick('איך לשתף?',[{t:'קישור לאפליקציה'},{t:'קובץ התקנה לאייפון/אייפד'}]);if(k<0)return;if(k===1){shareFile();return}const data={title:'תרתי משמע',text:'אפליקציה לפתרון תשבצי היגיון מהקבוצה – כל התשבצים של השבוע במקום אחד, מקלידים ישר על השלד:',url:SHARE_URL};
+$('#shareB').onclick=async()=>{const data={title:'תרתי משמע',text:'אפליקציה לפתרון תשבצי היגיון מהקבוצה – כל התשבצים של השבוע במקום אחד, מקלידים ישר על השלד:',url:SHARE_URL};
  try{if(navigator.share){await navigator.share(data);return}}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(data.text+' '+SHARE_URL);toast('הקישור הועתק – אפשר להדביק בוואטסאפ או במייל')}catch{toast(SHARE_URL)}};
-async function shareFile(){const url=SHARE_URL+'install.mobileconfig',text='קובץ התקנה של תרתי משמע: פותחים אותו, ואז הגדרות ← "פרופיל הורד" ← התקנה. האייקון יופיע במסך הבית.';
- try{const b=await (await fetch('install.mobileconfig',{cache:'no-store'})).blob(),f=new File([b],'תרתי משמע.mobileconfig',{type:'application/x-apple-aspen-config'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}}catch(e){if(e.name==='AbortError')return}
- try{if(navigator.share){await navigator.share({title:'תרתי משמע – התקנה',text,url});return}}catch(e){if(e.name==='AbortError')return}
- try{await navigator.clipboard.writeText(text+' '+url);toast('קישור ההתקנה הועתק')}catch{toast(url)}}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
