@@ -63,6 +63,7 @@ main{max-width:1200px;margin:0 auto;padding:6px 18px 80px}
 #solver{display:none;flex-direction:column;height:calc(100dvh - env(safe-area-inset-top));background:var(--bg);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.solving #solver{display:flex}body.solving #home{display:none}
 .sbar{display:flex;gap:10px;align-items:center;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.sbar .grow{min-width:0}.sbar #sT,.sbar #sM{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#uB2{flex:none}@media(max-width:560px){#uB2 span{display:none}#uB2{padding:0 9px}}
 .ibtn{width:44px;height:44px;border-radius:50%;border:0;background:none;display:grid;place-items:center;flex:none}
 .ibtn:active{background:var(--acc2)}
 .sbar h1{font:700 20px/1.15 "Frank Ruhl Libre",serif;margin:0}
@@ -180,7 +181,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.46</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.47</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="שם המשתמש – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -201,6 +202,8 @@ a{color:var(--acc)}
  <div class="sbar">
   <button type="button" class="ibtn" id="back" aria-label="חזרה"><svg class="i"><use href="#i-back"/></svg></button>
   <div class="grow"><h1 id="sT"></h1><div class="m" id="sM"></div></div>
+  <button type="button" class="uchip" id="uB2" hidden aria-label="שם המשתמש – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName2"></span></button>
+  <button type="button" class="ibtn" id="setB2" aria-label="הגדרות"><svg class="i"><use href="#i-gear"/></svg></button>
  </div>
  <div class="dock" id="dock">
   <button type="button" id="typeB"><svg class="i"><use href="#i-key"/></svg><span>הקלדה</span></button>
@@ -837,7 +840,7 @@ let writing=false,again=false;async function flush(){clearTimeout(saveT);if(!cur
 const newCode=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
 function dlg(which){$('#dlg').classList.add('show');['dWelcome','dSet','dInfo','dCode'].forEach(x=>$('#'+x).hidden=x!==which)}
 const closeDlg=()=>$('#dlg').classList.remove('show');
-function showMe(){const n=me&&me.name;$('#uB').hidden=!n;$('#uName').textContent=n||''}
+function showMe(){const n=me&&me.name;$('#uB').hidden=$('#uB2').hidden=!n;$('#uName').textContent=$('#uName2').textContent=n||''}
 /* The icon on the iPad's home screen opens with storage of its own, apart from Safari. So the address carries
    who is signed in on this device (?me=…): an icon added after signing in opens already signed in. */
 function keyUrl(){let q='';if(me&&me.reg&&me.code&&me.dev)q='?me='+btoa(unescape(encodeURIComponent(JSON.stringify({c:me.code,u:me.user,d:me.dev})))).replace(/=+$/,'');return location.pathname+q+location.hash}
@@ -878,14 +881,15 @@ $('#sCopyJ').onclick=async()=>{try{await navigator.clipboard.writeText(me.join||
 $('#sShare').onclick=()=>$('#shareB').click();
 $('#sNow').onclick=syncNow;$('#sChange').onclick=()=>{$('#dName').value=me?.user||'';$('#dCur').hidden=false;$('#dCur').textContent='כרגע מחובר בשם: '+(me?.user||'');$('#dCancel').hidden=false;dlg('dWelcome');setTimeout(()=>{$('#dName').focus();$('#dName').select()},200)};
 $('#dCancel').onclick=()=>{$('#dCur').hidden=true;$('#dCancel').hidden=true;$('#sUser').textContent=me?.user||'';dlg('dSet')};
-async function start(){await load();netLine();await refresh();flushQ()}
+// every opening (also from the home-screen icon) looks for new puzzles at once
+async function start(){await load();netLine();await refresh();flushQ();if(online()&&me&&me.reg)doSync(!puzzles.length)}
 (async()=>{me=(await idb.get('kv','me'))||(()=>{try{return JSON.parse(localStorage.getItem('tm-me'))}catch{return null}})();
  if(!me||!me.user){const u=meFromUrl();if(u){try{localStorage.setItem('tm-dev',u.dev)}catch{}await setMe(u)}}// opened from the home-screen icon
  if(me&&me.reg)try{history.replaceState(null,'',keyUrl())}catch{}showMe();
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.46';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.47';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
