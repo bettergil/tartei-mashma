@@ -119,6 +119,7 @@ body.cal #calp{display:flex}
 .scard h3{margin:0;font-size:14px;font-weight:600;color:var(--mute)}.scard small{font-size:12px;color:var(--mute)}
 .srow{display:flex;align-items:center;gap:12px}.srow small{display:block;font-size:12px;color:var(--mute)}.srow b{font-size:22px;font-weight:600;line-height:1.2}
 .avatar{width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:700 20px Rubik,system-ui,sans-serif;flex:none;text-transform:uppercase}
+.chipbtn .i{width:16px;height:16px;margin-inline-end:4px;vertical-align:-3px}.srow .chipbtn+.chipbtn{margin-inline-start:6px}
 .chipbtn{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:36px;padding:0 14px;font-weight:500;color:var(--acc)}
 .joincode{flex:1;font:600 22px Rubik,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:2px;direction:ltr;text-align:center;color:var(--ink);user-select:all;-webkit-user-select:all}
 .scard.info p{margin:0;font-size:15px;line-height:1.6;color:inherit}.scard.info ol{margin:0;padding-inline-start:20px;font-size:15px;line-height:1.6;display:flex;flex-direction:column;gap:6px}
@@ -178,7 +179,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.37</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.38</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="שם המשתמש – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -257,7 +258,7 @@ a{color:var(--acc)}
  <div id="dSet" hidden>
   <div class="shead"><h2>הגדרות</h2><button type="button" class="ibtn" id="sClose" aria-label="סגירה"><svg class="i"><use href="#i-x"/></svg></button></div>
   <section class="scard">
-   <div class="srow"><span class="avatar" id="sAv"></span><div class="grow"><small>מחובר בשם</small><b id="sUser"></b></div><button type="button" class="chipbtn" id="sChange">החלפה</button></div>
+   <div class="srow"><span class="avatar" id="sAv"></span><div class="grow"><small>מחובר בשם</small><b id="sUser"></b></div><button type="button" class="chipbtn" id="sNow" aria-label="סנכרון בין המכשירים"><svg class="i"><use href="#i-sync"/></svg>סנכרון</button><button type="button" class="chipbtn" id="sChange">החלפה</button></div>
   </section>
   <section class="scard">
    <h3>קוד סנכרון בין מכשירים</h3>
@@ -356,7 +357,13 @@ let refreshing=null;function refresh(force){if(!me||!online())return Promise.res
   for(const id in u.progress){const loc=prog[id];if(!qk.has('p:'+id)&&(!loc||(u.progress[id].updated||0)>(loc.updated||0)))prog[id]=u.progress[id]}
   for(const k in u.tpl)if(!qk.has('t:'+k))tpl[k]=u.tpl[k];
   await idb.set('kv','lib',puzzles);await idb.set('kv','prog',prog);await idb.set('kv','tpl',tpl);await idb.set('kv','lastSync',l.lastSync);
-  showLast(l.lastSync);if(!document.body.classList.contains('solving'))render();prefetch()}catch(e){console.warn(e)}finally{refreshing=null}})()}
+  showLast(l.lastSync);if(!document.body.classList.contains('solving'))render();prefetch();return true}catch(e){console.warn(e);return false}finally{refreshing=null}})()}
+// "סנכרון" in the settings: send this device's changes, then take the other devices' ones
+async function syncNow(){if(!online()){toast('אין חיבור לאינטרנט');return}const b=$('#sNow');if(b.classList.contains('spin'))return;b.classList.add('spin');
+ try{await flushQ();const ok=await refresh(true);const left=(await idb.keys('q')).length;
+  toast(ok&&!left?'המכשיר מסונכרן':'הסנכרון לא הושלם – נסו שוב')}finally{b.classList.remove('spin')}}
+// both devices open at once: pick up the other one's changes every minute while the app is on screen
+setInterval(()=>{if(!document.hidden&&me&&me.reg&&online()){flushQ();refresh()}},60000);
 let pre=false;async function prefetch(){if(pre)return;pre=true;try{const need=[];for(const p of puzzles)if(p.hasImage&&!(await idb.get('img',p.id)))need.push(p);
  for(let i=0;i<need.length&&online();i++){$('#last').textContent=`שומר לשימוש בלי אינטרנט ${i+1}/${need.length}`;try{const v=await api('image',{id:need[i].id});if(v){await storeImg(need[i].id,v);const el=$(`.thumb[data-t="${CSS.escape(need[i].id)}"]`);if(el&&thumbs[need[i].id])el.style.backgroundImage=`url('${thumbs[need[i].id]}')`}}catch{}}
  showLast(await idb.get('kv','lastSync'))}finally{pre=false}}
@@ -824,14 +831,14 @@ $('#setB').onclick=async()=>{$('#sUser').textContent=me?.user||'';$('#sAv').text
 $('#sClose').onclick=()=>closeDlg();$('#sInfo').onclick=()=>dlg('dInfo');$('#iBack').onclick=()=>dlg('dSet');
 $('#sCopyJ').onclick=async()=>{try{await navigator.clipboard.writeText(me.join||'');toast('הקוד הועתק')}catch{toast(me.join||'')}};
 $('#sShare').onclick=()=>$('#shareB').click();
-$('#sChange').onclick=()=>{$('#dName').value=me?.user||'';$('#dCur').hidden=false;$('#dCur').textContent='כרגע מחובר בשם: '+(me?.user||'');$('#dCancel').hidden=false;dlg('dWelcome');setTimeout(()=>{$('#dName').focus();$('#dName').select()},200)};
+$('#sNow').onclick=syncNow;$('#sChange').onclick=()=>{$('#dName').value=me?.user||'';$('#dCur').hidden=false;$('#dCur').textContent='כרגע מחובר בשם: '+(me?.user||'');$('#dCancel').hidden=false;dlg('dWelcome');setTimeout(()=>{$('#dName').focus();$('#dName').select()},200)};
 $('#dCancel').onclick=()=>{$('#dCur').hidden=true;$('#dCancel').hidden=true;$('#sUser').textContent=me?.user||'';dlg('dSet')};
 async function start(){await load();netLine();await refresh();flushQ()}
 (async()=>{me=(await idb.get('kv','me'))||(()=>{try{return JSON.parse(localStorage.getItem('tm-me'))}catch{return null}})();showMe();
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.37';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.38';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
