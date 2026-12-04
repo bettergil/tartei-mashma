@@ -139,6 +139,7 @@ body.cal #calp{display:flex}
 #modal.show{display:flex}
 #modal .box{background:var(--card);border-radius:20px;padding:22px;max-width:380px;width:100%;box-shadow:0 20px 60px #0005;text-align:center}
 #modal p{margin:0 0 18px;font-size:17px;line-height:1.5}
+#mText{white-space:pre-line;max-height:60vh;overflow:auto}
 #modal .row{display:flex;gap:10px;justify-content:center}#modal .row.col{flex-direction:column;align-items:stretch}#modal .btn:disabled{opacity:.4}
 #ink{position:absolute;left:0;top:0;width:100%;height:100%;z-index:4;border-radius:6px;pointer-events:none}
 .inkmode #ink{pointer-events:auto;touch-action:none}.inkmode #ov{pointer-events:none}.inkmode .h{display:none}
@@ -179,7 +180,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.40</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.41</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="שם המשתמש – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -471,6 +472,12 @@ function placeKey(){const k=$('#key'),c=$(`#ov .c[data-i="${sel}"]`);if(!c)retur
 function allCuts(){const a={...curCuts()},m=st.mcut;if(!m||st.mcutKey!==st.rows+'|'+st.cols)return a;
  for(const k in m){const[i,d]=k.split(':');const v=a[i]||'';a[i]=v.includes(d)?v.replace(d,''):v+d}return a}
 function cutNext(i,d){const w=wordOf(i,d),k=w.indexOf(i);return w.length>1&&k>=0&&k<w.length-1}
+// three quick taps on the line under the title: what was read from the clue list, and a fresh reading
+{let n=0,t=0;$('#sM').addEventListener('click',async()=>{const now=Date.now();n=now-t<500?n+1:1;t=now;if(n<3||!cur||st.mode==='ink')return;n=0;
+ const T=cutsT||[],L=d=>wordsList(d).map(w=>({w,L:w.cells.length})),r=T.length?alignTuples(T,L('h'),L('v')):{pairs:[]},got=new Map(r.pairs.map(([t,w])=>[t,w]));
+ const line=t=>{const p=[...got].find(([x])=>x===t||x===t.alt);return (t.num||'?')+'. ('+[...t].reverse().join(',')+')'+(p?' → '+p[1].w.n+(p[1].w.d==='h'?' מאוזן':' מאונך'):' ✗')};
+ const k=await pick(T.length?'מה נקרא מההגדרות:\n'+T.filter(t=>t.length>1).map(line).join('\n'):'עוד לא נקראו ההגדרות מהתמונה.',[{t:'לקרוא מחדש מהתמונה'}]);
+ if(k===0){const id=cur.id;idb.del('ans','o3:'+id);cutsT=null;cutsKey='';cuts={};cutsFor=id;drawGrid();toast('קורא את ההגדרות…');await loadCuts();toast(cutsT?'נקרא מחדש':'לא הצלחתי לקרוא')}})}
 function toggleCut(i){if(isB(i)||st.mode==='ink')return;let d=dir;if(!cutNext(i,d)){d=d==='h'?'v':'h';if(!cutNext(i,d)){toast('אין משבצת אחרי זו במילה');return}}
  const key=st.rows+'|'+st.cols;if(st.mcutKey!==key){st.mcut={};st.mcutKey=key}const k=i+':'+d;
  const had=(allCuts()[i]||'').includes(d);if(st.mcut[k])delete st.mcut[k];else st.mcut[k]=1;sel=i;dir=d;save();drawGrid();
@@ -727,7 +734,7 @@ function alignTuples(T,A,D){
  const byNum=(W0,W1)=>{const pairs=[],used=new Set(),seen=new Set();tagged.forEach(({t,sec})=>{const k=sec+':'+t.num;if(seen.has(k))return;seen.add(k);
    for(const n of [t.num,t.num+10,t.num+20]){const w=(sec?W1:W0).find(w=>w.w.n===n),h=w&&!used.has(w)&&fit(t,w.L);if(h){used.add(w);pairs.push([h,w]);break}}});return{score:pairs.length,pairs}};
  const nb=[byNum(A,D),byNum(D,A)].sort((x,y)=>y.score-x.score)[0];
- if(nb.score>=Math.max(3,tagged.length*.5))return nb;
+ if(nb.score>=Math.max(3,tagged.length*.35))return nb;
  const run=W=>{const m=T.length,k=W.length,S=[...Array(m+1)].map(()=>new Array(k+1).fill(0)),B=[...Array(m+1)].map(()=>new Array(k+1).fill(0));
   for(let i=1;i<=m;i++)for(let j=1;j<=k;j++){const t=T[i-1],L=W[j-1].L,sm=a=>a.reduce((x,y)=>x+y,0),hit=sm(t)===L?t:t.alt&&sm(t.alt)===L?t.alt:null;let b=S[i-1][j],bb=1;if(S[i][j-1]>b){b=S[i][j-1];bb=2}
    if(hit&&S[i-1][j-1]+1>b){b=S[i-1][j-1]+1;bb=3}S[i][j]=b;B[i][j]=bb}
@@ -857,7 +864,7 @@ async function start(){await load();netLine();await refresh();flushQ()}
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.40';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=()=>$('#setB').click();const APP_VER='3.41';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
