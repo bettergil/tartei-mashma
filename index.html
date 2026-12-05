@@ -158,6 +158,7 @@ a{color:var(--acc)}
 #calp{padding:6px 10px;gap:6px}#calp .btn{min-height:34px;padding:0 12px;font-size:14px}.tabs button{min-height:32px;padding:0 12px;font-size:14px}
 .num{padding:2px 4px 2px 10px;font-size:13px}.num button{width:30px;height:30px}#calp .hint{font-size:12px;line-height:1.4;text-align:center}
 @media(max-height:820px){#calp .hint{display:none}}
+.pile.last h2{color:var(--acc)}.pile.last .card{outline:2px solid var(--acc);outline-offset:-2px}
 </style>
 </head>
 <body>
@@ -190,7 +191,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.54</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.55</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -403,9 +404,11 @@ function render(){
  const key=p=>group==='author'?(p.author||'כותב לא ידוע'):group==='pub'?(p.pub||'אחר'):p.date||'';
  const piles=new Map();list.forEach(p=>{const k=key(p);piles.has(k)||piles.set(k,[]);piles.get(k).push(p)});
  let keys=[...piles.keys()];if(group!=='date')keys.sort((a,b)=>piles.get(b).length-piles.get(a).length||a.localeCompare(b,'he'));
- $('#lib').innerHTML=keys.map(k=>{const ps=piles.get(k);return `<section class="pile"><h2>${esc(group==='date'?dayName(k):k)}<span class="chip">${ps.length}</span></h2><div class="cards">${ps.map(p=>{const g=progress(p);const t=thumbs[p.id];
-  return `<div class="card${g.done?' done':''}" role="button" tabindex="0" data-id="${esc(p.id)}"><div class="thumb" data-t="${esc(p.id)}" ${t?`style="background-image:url('${t}')"`:''}>${t?'':p.hasImage?'':'אין תמונה'}</div><button type="button" class="del" data-del="${esc(p.id)}" aria-label="מחיקה">${icon('trash')}</button><div class="cb"><b>${esc(p.title)}</b><div class="m">${esc(group==='author'?(p.pub||''):p.author||'')} · ${esc(p.dateLabel||fmt(p.date))}</div><div class="prog"><span class="bar"><i style="width:${g.pct}%"></i></span><span>${g.txt}</span></div></div></div>`}).join('')}</div></section>`}).join('');
- loadThumbs(list)}
+ // the puzzle opened last (on any device) and not finished yet comes first, under "להמשיך"
+ const lastId=Object.keys(prog).filter(id=>prog[id]?.opened&&!prog[id]?.done&&puzzles.some(p=>p.id===id)).sort((a,b)=>prog[b].opened-prog[a].opened)[0];
+ const cardH=p=>{const g=progress(p);const t=thumbs[p.id];return `<div class="card${g.done?' done':''}" role="button" tabindex="0" data-id="${esc(p.id)}"><div class="thumb" data-t="${esc(p.id)}" ${t?`style="background-image:url('${t}')"`:''}>${t?'':p.hasImage?'':'אין תמונה'}</div><button type="button" class="del" data-del="${esc(p.id)}" aria-label="מחיקה">${icon('trash')}</button><div class="cb"><b>${esc(p.title)}</b><div class="m">${esc(group==='author'?(p.pub||''):p.author||'')} · ${esc(p.dateLabel||fmt(p.date))}</div><div class="prog"><span class="bar"><i style="width:${g.pct}%"></i></span><span>${g.txt}</span></div></div></div>`};
+ const lastP=lastId&&!q&&puzzles.find(p=>p.id===lastId);
+ $('#lib').innerHTML=(lastP?`<section class="pile last"><h2>להמשיך מאיפה שהפסקתם</h2><div class="cards">${cardH(lastP)}</div></section>`:'')+keys.map(k=>{const ps=piles.get(k);return `<section class="pile"><h2>${esc(group==='date'?dayName(k):k)}<span class="chip">${ps.length}</span></h2><div class="cards">${ps.map(cardH).join('')}</div></section>`}).join(''); loadThumbs(list)}
 let thumbBusy=false;async function loadThumbs(list){if(thumbBusy)return;const need=list.filter(p=>!(p.id in thumbs)).map(p=>p.id);if(!need.length)return;thumbBusy=true;
  for(let i=0;i<need.length;i+=6){const part=need.slice(i,i+6);try{const r=await run('getThumbs',part);part.forEach(id=>{thumbs[id]=r[id]||'';const el=$(`.thumb[data-t="${CSS.escape(id)}"]`);if(el&&r[id])el.style.backgroundImage=`url('${r[id]}')`})}catch{break}}
  thumbBusy=false}
@@ -446,14 +449,14 @@ async function doSync(first){if(syncing)return;if(!online()){toast('אין חי�
 let cur=null,st=null,sel=-1,dir='h',zoom=1,cal=false,saveT=null,imgOK=false;
 const seriesKey=p=>(p.pub||p.title||'').replace(/\d+/g,'').trim()+'|'+(p.author||'');
 function blank(){const t=tpl[seriesKey(cur)];return{rows:t?.rows||13,cols:t?.cols||13,box:t?.box?[...t.box]:[.05,.05,.6,.6],...(t?.xs?{xs:[...t.xs],ys:[...t.ys]}:{}),black:'',letters:[],done:false,fresh:true}}
-function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;showSol=false;sol=null;$('#solB').classList.remove('on');st=JSON.parse(JSON.stringify(prog[id]||blank()));sel=-1;cal=false;zoom=1;
+function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;showSol=false;sol=null;$('#solB').classList.remove('on');st=JSON.parse(JSON.stringify(prog[id]||blank()));st.opened=Date.now();sel=-1;cal=false;zoom=1;
  document.body.classList.add('solving');$('#sT').textContent=cur.title;$('#sM').textContent=[cur.author,cur.pub,cur.dateLabel||fmt(cur.date)].filter(Boolean).join(' · ');
  $('#dl').href=(cur.images||[]).map(safeUrl).find(Boolean)||safeUrl(cur.thread)||'#';
  $('#noimg').hidden=true;$('#wrap').hidden=true;$('#doneB').classList.toggle('on',!!st.done);imgOK=false;setCal(false);scrollTo(0,0);
  const me=cur;if(!cur.hasImage){$('#noimg').hidden=false;return}
  toast('טוען תמונה…');getImg(cur.id).then(src=>{if(cur!==me)return;toast('');if(!src){$('#noimg').hidden=false;return}
   $('#wrap').hidden=false;const im=$('#im');im.onload=()=>{imgOK=true;if(st.mode==='ink'){setMode('ink',true)}else{setMode('type',true);if(st.fresh){st.fresh=false;autoGrid(true)}}layout();loadCuts()};im.src=src}).catch(()=>{toast(online()?'טעינת התמונה נכשלה':'התמונה של התשבץ הזה עוד לא נשמרה במכשיר');$('#noimg').hidden=false})}
-$('#back').onclick=()=>{flush();flushInk();document.body.classList.remove('solving','inkmode');render()};
+$('#back').onclick=()=>{if(cur&&st){st.opened=Date.now();save()}flush();flushInk();document.body.classList.remove('solving','inkmode');render()};
 function layout(){const w=$('#stage').clientWidth-24;$('#wrap').style.width=Math.round(w*zoom)+'px';fontSize();if(!pinch)drawGrid();sizeInk()}
 function fontSize(){if(!st)return;$('#ov').style.fontSize=Math.max(10,$('#wrap').clientWidth*st.box[2]/st.cols*.6)+'px'}
 new ResizeObserver(()=>{if(cur)layout()}).observe($('#stage'));
@@ -1083,7 +1086,7 @@ async function start(){await load();netLine();await refresh();flushQ();if(iconFi
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.54';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.55';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
