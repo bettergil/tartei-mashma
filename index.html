@@ -212,7 +212,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.64</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.65</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -324,7 +324,7 @@ body:not(.cal) .scw:has(#calp){display:none}
     <li><b>עט</b> – כותבים בכתב יד, באצבע או בעט, גם בתשבצים בלי שלד.</li>
     <li><b>כיול</b> – כדי להקליד צריך שהשלד יתאים לתשבץ; בלי כיול נכון אי אפשר לעבוד במצב הקלדה (אפשר תמיד לכתוב בעט). אם הריבועים לא יושבים על התשבץ: בלשונית "מסגרת" מותחים את המסגרת בנקודות האדומות עד קצוות התשבץ, והשלד מזוהה לבד. בלשונית "משבצות" מקישים על משבצת כדי לסמן אותה כשחורה או לבנה.</li>
     <li><b>פתרון</b> – מציג את התשובה להגדרה המסומנת או את כל התשבץ (מאתר 14across, כשיש שם פתרון). האותיות מהפתרון יופיעו בירוק.</li>
-    <li><b>הגדרה</b> – כשבוחרים מילה בשלד, ההגדרה שלה מופיעה למעלה בחלון קטן, בדיוק כמו בעיתון. ✕ מקפל אותו לכפתור "הגדרה" שפותח אותו שוב.</li>
+    <li><b>הגדרה</b> – כשבוחרים מילה בשלד, ההגדרה שלה מופיעה למעלה בחלון קטן, בדיוק כמו בעיתון. ✕ מעלים אותו; בחירת מילה אחרת מציגה את ההגדרה שלה.</li>
     <li>קו אדום קטן בין משבצות אומר שהתשובה היא כמה מילים, כמו (3,4). חסר קו או שהוא במקום הלא נכון? לחיצה ארוכה על משבצת מוסיפה קו אחריה (בכיוון ההקלדה), ולחיצה ארוכה נוספת מורידה אותו.</li>
     <li><b>נפתר</b> מסמן תשבץ שסיימתם; <b>מחיקה</b> מוציאה אותו מהרשימה.</li>
    </ol>
@@ -1024,21 +1024,20 @@ function curCuts(){if(!cutsT||cutsFor!==cur?.id)return{};const key=st.rows+'|'+s
  const L=d=>wordsList(d).map(w=>({w,L:w.cells.length})),res=alignTuples(cutsT,L('h'),L('v'));
  clueOf={};res.pairs.forEach(([t,{w}])=>{if(t.ci>=0)clueOf[w.d+w.n]=t.ci;let n=0;t.slice(0,-1).forEach(k=>{n+=k;const c=w.cells[n-1];if(c!==undefined)cuts[c]=(cuts[c]||'')+w.d})});return cuts}
 /* the selected word's clue, cut out of the picture exactly as printed (number and letter count included), in a
-   small window above the grid; ✕ folds it into a small "הגדרה" button that opens it again */
-let clueOff=(()=>{try{return localStorage.getItem('tm-clueoff')==='1'}catch{return false}})();
+   small window above the grid. It shows at once for every word chosen; ✕ hides it until another word is chosen */
+let clueOff=false,clueKey='';
 function findClue(){if(!cur||sel<0||cal||st.mode==='ink'||!cluesC.length)return null;curCuts();
  const w=wordsList(dir).find(w=>w.cells.includes(sel));if(!w)return null;let ci=clueOf[dir+w.n];
  if(ci===undefined){const want=dir==='v'?1:0,head=cluesC.some(c=>c.sec);ci=cluesC.findIndex((c,i)=>c.num===w.n&&(head?c.sec===want:true));
   if(!head&&ci>=0&&dir==='v'){const j=cluesC.findIndex((c,i)=>i>ci&&c.num===w.n);if(j>=0)ci=j}}
  return ci>=0?{c:cluesC[ci],w}:null}
-function showClue(){const p=$('#clueP'),f=findClue();if(!f){p.hidden=true;return}p.hidden=false;p.style.top=($('#stage').offsetTop+6)+'px';p.classList.toggle('off',clueOff);if(clueOff)return;
+function showClue(){const p=$('#clueP'),f=findClue();if(!f){p.hidden=true;return}const k=dir+f.w.n;if(k!==clueKey){clueKey=k;clueOff=false}if(clueOff){p.hidden=true;return}p.hidden=false;p.style.top=($('#stage').offsetTop+6)+'px';
  const im=$('#im'),IW=im.naturalWidth,IH=im.naturalHeight,R=f.c.r.map(([a,b,c,d])=>[a*IW,b*IH,c*IW,d*IH]);
  const maxW=Math.max(...R.map(q=>q[2]-q[0])),avail=Math.min(p.parentNode.clientWidth-80,640),sc=Math.min(avail/maxW,2.2),pad=2,dpr=devicePixelRatio||1;
  const hs=R.map(q=>(q[3]-q[1])*sc+pad*2),cw=Math.ceil(maxW*sc),ch=Math.ceil(hs.reduce((a,b)=>a+b,0));
  const cv=$('#clueC');cv.width=cw*dpr;cv.height=ch*dpr;cv.style.width=cw+'px';cv.style.height=ch+'px';const g=cv.getContext('2d');g.scale(dpr,dpr);g.fillStyle='#fff';g.fillRect(0,0,cw,ch);
  let y=0;R.forEach((q,i)=>{const w=(q[2]-q[0])*sc,h=(q[3]-q[1])*sc;g.drawImage(im,q[0],q[1]-pad/sc,q[2]-q[0],q[3]-q[1]+2*pad/sc,cw-w,y,w,h+2*pad);y+=hs[i]})}// right-aligned, line under line
-$('#clueX').onclick=e=>{e.stopPropagation();clueOff=true;try{localStorage.setItem('tm-clueoff','1')}catch{}showClue()};
-$('#clueP').onclick=()=>{if(!clueOff)return;clueOff=false;try{localStorage.setItem('tm-clueoff','0')}catch{}showClue()};
+$('#clueX').onclick=e=>{e.stopPropagation();clueOff=true;showClue()};$('#clueX').addEventListener('mousedown',e=>e.preventDefault());
 $('#qB').onclick=async()=>{if(await ask('אתה בטוח שאתה רוצה לראות את הפתרון להגדרה המסומנת?'))revealWord()};
 async function revealWord(){const cells=wordCells(sel,dir);
  let r;try{r=await answers()}catch{toast('הפנייה לאתר הפתרונות נכשלה');return}
@@ -1165,7 +1164,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.64';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.65';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
