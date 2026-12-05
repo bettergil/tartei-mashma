@@ -412,6 +412,29 @@ function debugDown() {
     show('יחסי', jarFetch_(jar, absUrl_(href, page.url))); }
   var r = parseAnswers_(page.html); Logger.log('בעמוד: מאוזן ' + Object.keys(r.h).length + ', מאונך ' + Object.keys(r.v).length);
 }
+/** Run from the editor: a table of the newest puzzles – the puzzle's date against the date of the answers found on the
+ *  site, and which have none. Writes a new Google Sheet (its link is in the log). Change HOW_MANY to check more. */
+function answersReport() {
+  var HOW_MANY = 40, d = load_(), t0 = Date.now();
+  var ids = Object.keys(d.puzzles).sort(function (a, b) { return (d.puzzles[b].date || '').localeCompare(d.puzzles[a].date || ''); }).slice(0, HOW_MANY);
+  var rows = [['תאריך התשבץ', 'כותרת', 'כותב', 'עיתון', 'תאריך הפתרון באתר', 'יש פתרון?', 'הפרש בימים', 'מאוזן', 'מאונך', 'השם באתר', 'הודעה']];
+  var day = function (x) { return x ? Date.parse(x + 'T12:00:00Z') / 864e5 : NaN; };
+  ids.forEach(function (id) {
+    var p = d.puzzles[id], r;
+    if (Date.now() - t0 > 300e3) { rows.push([p.date || '', p.title || '', p.author || '', p.pub || '', '', '', '', '', '', '', 'לא נבדק – נגמר הזמן']); return; }
+    try { r = getAnswers(id, false); } catch (e) { r = { ok: false, msg: String(e) }; }
+    var df = r.date && p.date ? day(r.date) - day(p.date) : '';
+    rows.push([p.date || '', p.title || '', p.author || '', p.pub || '', r.date || '', r.ok ? 'כן' : 'לא', df === '' || isNaN(df) ? '' : df,
+      Object.keys(r.h || {}).length, Object.keys(r.v || {}).length, r.title || '', r.msg || '']);
+  });
+  var ss = SpreadsheetApp.create('תרתי משמע – דוח פתרונות ' + Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'dd/MM/yyyy HH:mm'));
+  var sh = ss.getSheets()[0]; sh.setRightToLeft(true);
+  sh.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
+  sh.getRange(1, 1, 1, rows[0].length).setFontWeight('bold'); sh.setFrozenRows(1);
+  for (var i = 2; i <= rows.length; i++) if (rows[i - 1][5] === 'לא') sh.getRange(i, 1, 1, rows[0].length).setBackground('#fde2e2');
+  sh.autoResizeColumns(1, rows[0].length);
+  Logger.log('הדוח: ' + ss.getUrl());
+}
 /** Run from the editor to check the answers for the newest puzzle (see the log). */
 function testAnswers() {
   var d = load_(), ids = Object.keys(d.puzzles).sort(function (a, b) { return (d.puzzles[b].date || '').localeCompare(d.puzzles[a].date || ''); });
