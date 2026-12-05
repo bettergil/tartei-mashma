@@ -158,6 +158,11 @@ a{color:var(--acc)}
 #calp{padding:6px 10px;gap:6px}#calp .btn{min-height:34px;padding:0 12px;font-size:14px}.tabs button{min-height:32px;padding:0 12px;font-size:14px}
 .num{padding:2px 4px 2px 10px;font-size:13px}.num button{width:30px;height:30px}#calp .hint{font-size:12px;line-height:1.4;text-align:center}
 @media(max-height:820px){#calp .hint{display:none}}
+
+.scw{position:relative;flex:none}.scA{position:absolute;top:0;bottom:0;width:30px;border:0;padding:0 0 3px;font:800 30px/1 system-ui;color:var(--acc);z-index:3;display:flex;align-items:center;justify-content:center}
+.scA[hidden]{display:none}.scA.l{left:0;background:linear-gradient(to right,var(--card) 55%,transparent)}.scA.r{right:0;background:linear-gradient(to left,var(--card) 55%,transparent)}
+#calp+.scA.l,.scw:has(#calp) .scA.l{background:linear-gradient(to right,var(--acc2) 55%,transparent)}.scw:has(#calp) .scA.r{background:linear-gradient(to left,var(--acc2) 55%,transparent)}
+body:not(.cal) .scw:has(#calp){display:none}
 /* phone: every bar is one row that scrolls sideways, the toolbar shows icons only */
 @media(max-width:600px){
  .dock{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;-webkit-overflow-scrolling:touch}.dock::-webkit-scrollbar{display:none}
@@ -200,7 +205,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.56</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.57</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1098,7 +1103,14 @@ async function start(){await load();netLine();await refresh();flushQ();if(iconFi
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
 $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('aria-label',b.textContent.trim())});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.56';$('#sVer').textContent='גרסה '+APP_VER;
+// a row that scrolls sideways (on a phone) shows a small arrow on each side that has more buttons
+['#dock','#calp'].forEach(q=>{const el=$(q),w=document.createElement('div');w.className='scw';el.parentNode.insertBefore(w,el);w.appendChild(el);
+ const mk=(side,dx)=>{const a=document.createElement('button');a.type='button';a.className='scA '+side;a.setAttribute('aria-label','עוד כפתורים');a.innerHTML=side==='l'?'‹':'›';a.onclick=()=>el.scrollBy({left:dx,behavior:'smooth'});w.appendChild(a);return a};
+ const L=mk('l',-160),R=mk('r',160);
+ const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
+  R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
+ el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.57';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
