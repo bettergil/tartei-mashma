@@ -212,7 +212,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.65</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.66</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -948,7 +948,7 @@ function ocrTuples(words,skip){
  const out=[],ord=a=>[...a].sort((x,y)=>y.x0-x.x0).map(n=>+n.d);let lastNum=0,down=0;
  // each clue's place in the picture, line by line (for showing the clue itself above the grid)
  const clues=[];let cc=null;
- cols.reverse().forEach(col=>{// right column first; lines top to bottom; right to left in a line
+ cols.reverse().forEach((col,colI)=>{// right column first; lines top to bottom; right to left in a line
   col.sort((a,b)=>(a.y0+a.y1)-(b.y0+b.y1));const lines=[];
   col.forEach(w=>{const cy=(w.y0+w.y1)/2,L=lines[lines.length-1];if(L&&Math.abs(cy-L.cy)<lh*.5)L.w.push(w);else lines.push({cy,w:[w]})});
   lines.forEach(L=>{const sy=[];L.w.sort((a,b)=>b.x1-a.x1);
@@ -958,7 +958,7 @@ function ocrTuples(words,skip){
    L.w.forEach((w,k)=>{const tx=w.s.map(s=>s.t).join('');if(!tx.trim())return;
     // a clue number starts a line or follows the end of the clue before it ("…(5) 6. …")
     const prev=k?[...L.w[k-1].s].sort((a,b)=>b.x1-a.x1).map(q=>q.t).join(''):'',isNum=/^\.?\d{1,2}\.?$/.test(tx.trim())&&(!k||/[()؛;.]/.test(prev.slice(-1))||/^[()]/.test(prev));
-    if(isNum){if(cc){const l=cc.r[cc.r.length-1];if(l){l.x0=Math.max(l.x0,w.x1+1);if(l.x1-l.x0<lh*.6)cc.r.pop()}}cc={num:+tx.replace(/\./g,''),sec:down,r:[{x0:lb.x0,x1:w.x1,y0:lb.y0,y1:lb.y1}]};clues.push(cc)}
+    if(isNum){if(cc){const l=cc.r[cc.r.length-1];if(l){l.x0=Math.max(l.x0,w.x1+1);if(l.x1-l.x0<lh*.6)cc.r.pop()}}cc={num:+tx.replace(/\./g,''),sec:down,col:colI,r:[{x0:lb.x0,x1:w.x1,y0:lb.y0,y1:lb.y1}]};clues.push(cc)}
     // a word made only of digits and commas (not a clue number like "5.") may continue a tuple: (2, 3, 2, 4)
     sy.push({t:' ',cont:/^[\d,.،()]+$/.test(tx)&&!/^\d+[.\]]$|^\.\d+$/.test(tx),num:isNum?+tx.replace(/\./g,''):0,cl:cc});[...w.s].sort((a,b)=>b.x1-a.x1).forEach(s=>sy.push(s))});
    let cl=null;for(let i=0;i<sy.length;i++){if(sy[i].t===' ')cl=sy[i].cl;if(sy[i].num)lastNum=sy[i].num;if(!/[()]/.test(sy[i].t))continue;
@@ -971,8 +971,22 @@ function ocrTuples(words,skip){
     // words after the first one count only when the tuple closes; "(5,2) 5. מי…" — that 5 is the next clue's number
     if(j<0)continue;
     if(keep>=0&&(j<sy.length||sy[keepAt].num)){nums.length=keep;j=keepAt}// and read that number as the next clue's
-    const ok=a=>a.length&&a.every(n=>+n.d>0&&+n.d<30),alt=keep>=0?nums.slice(0,keep):null;if(ok(nums))out.push(Object.assign(ord(nums),{num:lastNum,sec:down,ci:cl?clues.indexOf(cl):-1},alt&&ok(alt)?{alt:Object.assign(ord(alt),{ci:cl?clues.indexOf(cl):-1})}:{}));i=j-1}})});
+    const ok=a=>a.length&&a.every(n=>+n.d>0&&+n.d<30),alt=keep>=0?nums.slice(0,keep):null;if(ok(nums))out.push(Object.assign(ord(nums),{num:lastNum,sec:down,col:colI,ci:cl?clues.indexOf(cl):-1},alt&&ok(alt)?{alt:Object.assign(ord(alt),{ci:cl?clues.indexOf(cl):-1})}:{}));i=j-1}})});
  out.clues=clues.filter(c=>c.r.length);return out}
+// where the down list starts, for items in reading order ({num,sec,col}): the "מאונך" heading if it was read;
+// otherwise the numbering starting again at 1 or 2 – preferably at the top of a new column
+function downFrom(items){if(items.some(t=>t.sec))return items.findIndex(t=>t.sec);
+ const it=items.map((t,i)=>({n:t.num||0,c:t.col??0,i})).filter(x=>x.n);let best=-1,mx=0;
+ for(let k=0;k<it.length;k++){const x=it[k];if(k&&x.n<=2&&mx>=5&&(it[k+1]?.n??0)<=4){if(best<0)best=x.i;if(x.c!==it[k-1].c){best=x.i;break}}mx=Math.max(mx,x.n)}
+ return best}
+// clues → grid words, list by list in printed order: the same number, or one that lost a digit ("1" for 11, "7"
+// for 17); the order of the list keeps a misread number from jumping to another clue
+function mapClues(C,H,V){const df=downFrom(C),out={};
+ [[C.map((c,i)=>({c,i})).filter(x=>df<0||x.i<df),H,'h'],[df<0?[]:C.map((c,i)=>({c,i})).filter(x=>x.i>=df),V,'v']].forEach(([S,Wd,d])=>{
+  const n=S.length,m=Wd.length,sc=(a,w)=>a===w?3:(a===w-10||a===w-20||a===w%10||a*10+1===w)?1:0,D=[...Array(n+1)].map(()=>new Array(m+1).fill(0)),B=[...Array(n+1)].map(()=>new Array(m+1).fill(0));
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){let b=D[i-1][j],k=1;if(D[i][j-1]>b){b=D[i][j-1];k=2}const v=sc(S[i-1].c.num,Wd[j-1]);if(v&&D[i-1][j-1]+v>b){b=D[i-1][j-1]+v;k=3}D[i][j]=b;B[i][j]=k}
+  for(let i=n,j=m;i>0&&j>0;){if(B[i][j]===3){out[d+Wd[j-1]]=S[i-1].i;i--;j--}else if(B[i][j]===1)i--;else j--}});
+ return out}
 // T: tuples in reading order; A,D: word lengths of across/down by number → best alignment.
 // When the clue numbers were read too, each tuple goes to the word with its own number (the list restarts at
 // the second direction); otherwise the order and lengths are lined up.
@@ -982,8 +996,8 @@ function alignTuples(T,A,D){
  // and a number seen twice keeps only its first tuple (the second one belongs to a clue whose number was missed)
  // (a restart is a 1 or 2 whose next number is small too – a lone "1" may just be "11" read short)
  let sec=0,prev=0;const nums=T.map(t=>t.num||0),nextNum=i=>{for(let j=i+1;j<nums.length;j++)if(nums[j])return nums[j];return 0};
- const head=T.some(t=>t.sec);// the down heading was read: trust it
- const tagged=T.map((t,i)=>{if(head)sec=t.sec?1:0;else if(t.num&&!sec&&t.num<=2&&prev>=5&&nextNum(i)<=3)sec=1;if(t.num)prev=Math.max(prev,t.num);return{t,sec}}).filter(x=>x.t.num);
+ const df=downFrom(T);
+ const tagged=T.map((t,i)=>({t,sec:df>=0&&i>=df?1:0})).filter(x=>x.t.num);
  // a thin "1" is often lost from "11." / "21.", so 1 → 11 / 12 → 21 are tried too
  const byNum=(W0,W1)=>{const pairs=[],used=new Set(),seen=new Set();tagged.forEach(({t,sec})=>{const k=sec+':'+t.num,again=seen.has(k);seen.add(k);
    for(const n of [again?-1:t.num,t.num+10,t.num*10+1,t.num+20]){const w=(sec?W1:W0).find(w=>w.w.n===n),h=w&&!used.has(w)&&fit(t,w.L);if(h){used.add(w);pairs.push([h,w]);t._w=w;break}}});
@@ -1008,7 +1022,7 @@ function loadTess(){return window.Tesseract?Promise.resolve():new Promise((res,r
 async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK)return;const id=cur.id;
  if(cutsFor!==id){cutsFor=id;cutsT=null;cutsKey='';cluesC=[];noClues=false;solVis()}
  if(!cutsT){const c=await idb.get('ans','o6:'+id).catch(()=>null);if(cur?.id!==id)return;
-  if(c){cutsT=c.T.map(x=>Object.assign([...x.n],{num:x.num||0,sec:x.sec||0,ci:x.ci??-1},x.alt?{alt:Object.assign([...x.alt],{ci:x.ci??-1})}:{}));cluesC=c.C||[];noClues=cutsT.length<3&&cluesC.length<3;cutsKey='';drawGrid();solVis();return}}
+  if(c){cutsT=c.T.map(x=>Object.assign([...x.n],{num:x.num||0,sec:x.sec||0,col:x.col||0,ci:x.ci??-1},x.alt?{alt:Object.assign([...x.alt],{ci:x.ci??-1})}:{}));cluesC=c.C||[];noClues=cutsT.length<3&&cluesC.length<3;cutsKey='';drawGrid();solVis();return}}
  // the grid fills (almost) the whole picture: there is no room for a clue list – a תשחץ
  if(!cutsT&&st.box[2]*st.box[3]>.6){noClues=true;solVis();drawGrid();return}
  if(cutsT||ocrBusy[id]||!online())return;ocrBusy[id]=true;
@@ -1016,8 +1030,8 @@ async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK)return;const id=cur.i
   const g=cv.getContext('2d');g.drawImage(im,0,0,W,H);const[x,y,w,h]=st.box;g.fillStyle='#fff';g.fillRect((x-.01)*W,(y-.01)*H,(w+.02)*W,(h+.02)*H);// the grid's own numbers are not clues
   await loadTess();const wk=await Tesseract.createWorker('heb',1);let d;try{d=(await wk.recognize(cv,{},{blocks:true})).data}finally{wk.terminate()}
   const words=[];(d.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>(l.words||[]).forEach(wd=>words.push({...wd.bbox,s:(wd.symbols||[]).map(q=>({t:q.text,x0:q.bbox.x0,x1:q.bbox.x1}))})))));
-  const T=ocrTuples(words,null),C=(T.clues||[]).map(c=>({num:c.num,sec:c.sec,r:c.r.map(q=>[q.x0/W,q.y0/H,q.x1/W,q.y1/H])}));// clue places as fractions of the picture
-  await idb.set('ans','o6:'+id,{T:T.map(t=>({n:[...t],num:t.num||0,sec:t.sec||0,ci:t.ci??-1,alt:t.alt?[...t.alt]:null})),C});
+  const T=ocrTuples(words,null),C=(T.clues||[]).map(c=>({num:c.num,sec:c.sec,col:c.col,r:c.r.map(q=>[q.x0/W,q.y0/H,q.x1/W,q.y1/H])}));// clue places as fractions of the picture
+  await idb.set('ans','o6:'+id,{T:T.map(t=>({n:[...t],num:t.num||0,sec:t.sec||0,col:t.col||0,ci:t.ci??-1,alt:t.alt?[...t.alt]:null})),C});
   if(cur?.id===id){cutsT=T;cluesC=C;cutsKey='';noClues=T.length<3&&C.length<3;drawGrid();solVis()}}
  catch(e){console.warn('ocr',e)}finally{delete ocrBusy[id]}}
 function curCuts(){if(!cutsT||cutsFor!==cur?.id)return{};const key=st.rows+'|'+st.cols+'|'+st.black;if(key===cutsKey)return cuts;cutsKey=key;cuts={};
@@ -1028,8 +1042,7 @@ function curCuts(){if(!cutsT||cutsFor!==cur?.id)return{};const key=st.rows+'|'+s
 let clueOff=false,clueKey='';
 function findClue(){if(!cur||sel<0||cal||st.mode==='ink'||!cluesC.length)return null;curCuts();
  const w=wordsList(dir).find(w=>w.cells.includes(sel));if(!w)return null;let ci=clueOf[dir+w.n];
- if(ci===undefined){const want=dir==='v'?1:0,head=cluesC.some(c=>c.sec);ci=cluesC.findIndex((c,i)=>c.num===w.n&&(head?c.sec===want:true));
-  if(!head&&ci>=0&&dir==='v'){const j=cluesC.findIndex((c,i)=>i>ci&&c.num===w.n);if(j>=0)ci=j}}
+ if(ci===undefined){if(!clueOf._m){const ns=d=>wordsList(d).map(w=>w.n);clueOf._m=mapClues(cluesC,ns('h'),ns('v'))}ci=clueOf._m[dir+w.n]??-1}
  return ci>=0?{c:cluesC[ci],w}:null}
 function showClue(){const p=$('#clueP'),f=findClue();if(!f){p.hidden=true;return}const k=dir+f.w.n;if(k!==clueKey){clueKey=k;clueOff=false}if(clueOff){p.hidden=true;return}p.hidden=false;p.style.top=($('#stage').offsetTop+6)+'px';
  const im=$('#im'),IW=im.naturalWidth,IH=im.naturalHeight,R=f.c.r.map(([a,b,c,d])=>[a*IW,b*IH,c*IW,d*IH]);
@@ -1164,7 +1177,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.65';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.66';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
