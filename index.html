@@ -133,7 +133,7 @@ body.cal #calp{display:flex}
 .fld{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}.fld small{font-size:12px}
 .code{font:600 22px Rubik,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:2px;color:var(--ink);background:var(--bg);border-radius:12px;padding:10px;text-align:center;direction:ltr;user-select:all;-webkit-user-select:all}
 .off{color:#c2410c!important}
-.c{position:relative}#ov{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.c.ch::before,.c.cv::after{content:'';position:absolute;background:#e11d48;border-radius:3px;box-shadow:0 0 0 1px #fff}
+.c{position:relative;min-width:0;min-height:0}#ov{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.c.ch::before,.c.cv::after{content:'';position:absolute;background:#e11d48;border-radius:3px;box-shadow:0 0 0 1px #fff}
 .c.ch::before{left:-2.5px;top:18%;bottom:18%;width:4px}.c.cv::after{bottom:-2.5px;left:18%;right:18%;height:4px}
 .c.r{color:#15803d}.c.sol{color:#15803d}
 #qB{position:absolute;z-index:5;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:1.5px solid #fff;background:#f59e0b;color:#fff;box-shadow:0 1px 5px #0004;display:none;padding:0;place-items:center}
@@ -205,7 +205,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.57</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.58</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -472,7 +472,7 @@ function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;showSol=false;s
   $('#wrap').hidden=false;const im=$('#im');im.onload=()=>{imgOK=true;if(st.mode==='ink'){setMode('ink',true)}else{setMode('type',true);if(st.fresh){st.fresh=false;autoGrid(true)}}layout();loadCuts()};im.src=src}).catch(()=>{toast(online()?'טעינת התמונה נכשלה':'התמונה של התשבץ הזה עוד לא נשמרה במכשיר');$('#noimg').hidden=false})}
 $('#back').onclick=()=>{if(cur&&st){st.opened=Date.now();save()}flush();flushInk();document.body.classList.remove('solving','inkmode');render()};
 function layout(){const w=$('#stage').clientWidth-24;$('#wrap').style.width=Math.round(w*zoom)+'px';fontSize();if(!pinch)drawGrid();sizeInk()}
-function fontSize(){if(!st)return;$('#ov').style.fontSize=Math.max(10,$('#wrap').clientWidth*st.box[2]/st.cols*.6)+'px'}
+function fontSize(){if(!st)return;$('#ov').style.fontSize=Math.max(5,$('#wrap').clientWidth*st.box[2]/st.cols*.6)+'px'}
 new ResizeObserver(()=>{if(cur)layout()}).observe($('#stage'));
 function setZoom(z,cx,cy){const S=$('#stage'),W=$('#wrap'),r=W.getBoundingClientRect(),sr=S.getBoundingClientRect();
  cx??=sr.left+sr.width/2;cy??=sr.top+sr.height/2;const fx=(cx-r.left)/r.width,fy=(cy-r.top)/r.height;
@@ -489,7 +489,7 @@ S.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZoom(zoom*Mat
 
 const isB=i=>st.black[i]==='1';
 function drawGrid(){if(!st)return;const ov=$('#ov'),[x,y,w,h]=st.box,R=st.rows,C=st.cols;
- Object.assign(ov.style,{left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%',gridTemplateColumns:(E=>E.slice(1).map((v,i)=>(Math.max(.001,v-E[i])/(E.at(-1)-E[0])*100).toFixed(3)+'fr').join(' '))(gx()),gridTemplateRows:(E=>E.slice(1).map((v,i)=>(Math.max(.001,v-E[i])/(E.at(-1)-E[0])*100).toFixed(3)+'fr').join(' '))(gy())});
+ Object.assign(ov.style,{left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%',gridTemplateColumns:(E=>E.slice(1).map((v,i)=>'minmax(0,'+(Math.max(.001,v-E[i])/(E.at(-1)-E[0])*100).toFixed(3)+'fr)').join(' '))(gx()),gridTemplateRows:(E=>E.slice(1).map((v,i)=>'minmax(0,'+(Math.max(.001,v-E[i])/(E.at(-1)-E[0])*100).toFixed(3)+'fr)').join(' '))(gy())});
  fontSize();const word=wordOf(sel,dir),cutMap=cal?{}:allCuts();let html='';for(let i=0;i<R*C;i++){const cl=['c'];if(isB(i))cl.push('b');if(i===sel)cl.push('s');else if(word.includes(i))cl.push('w');{const k=cutMap[i];if(k){if(k.includes('h'))cl.push('ch');if(k.includes('v'))cl.push('cv')}}let L=st.letters[i]||'';if(showSol&&sol&&sol[i]){L=sol[i];cl.push('sol')}else if(L&&st.rev&&st.rev[i])cl.push('r');html+=`<div class="${cl.join(' ')}" data-i="${i}">${esc(L)}</div>`}
  ov.innerHTML=html;$('#wrap').classList.toggle('cal',cal);
  const pos={tl:[x,y],tr:[x+w,y],bl:[x,y+h],br:[x+w,y+h]};$$('.h').forEach(e=>{const[a,b]=pos[e.dataset.k];e.style.left=a*100+'%';e.style.top=b*100+'%'});
@@ -1110,7 +1110,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.57';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.58';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
