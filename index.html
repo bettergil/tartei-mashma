@@ -215,7 +215,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.04</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.05</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1162,7 +1162,7 @@ function findClue(){if(!cur||sel<0||cal||st.mode==='ink'||!cluesC.length)return 
  if(!clueOf._m)clueOf._m=clueMap();
  let ci=clueOf._m[dir+w.n];if(ci===undefined)ci=clueOf[dir+w.n];if(ci===undefined)ci=-1;
  return ci>=0?{c:cluesC[ci],w}:null}
-function showClue(){const p=$('#clueP'),f=findClue();if(!f){p.hidden=true;return}const k=dir+f.w.n;if(k!==clueKey){clueKey=k;clueOff=false}if(clueOff){p.hidden=true;return}p.hidden=false;
+function showClue(){const p=$('#clueP'),f=findClue();if(!f){p.hidden=true;return}const k=dir+f.w.n;if(k!==clueKey){clueKey=k;clueOff=false}if(clueOff){p.hidden=true;return}p.hidden=false;requestAnimationFrame(placeClue);
  const im=$('#im'),IW=im.naturalWidth,IH=im.naturalHeight,px=q=>[q[0]*IW,q[1]*IH,q[2]*IW,q[3]*IH],dpr=devicePixelRatio||1;
  const avail=Math.min(p.parentNode.clientWidth-24,680)-44,cv=$('#clueC'),g=cv.getContext('2d');
  const W0=(f.c.w&&f.c.w.length?f.c.w:f.c.r).map(px),hh=W0.map(q=>q[3]-q[1]).sort((a,b)=>a-b)[W0.length>>1]||1;// words (or whole lines, for an older reading)
@@ -1176,7 +1176,19 @@ function showClue(){const p=$('#clueP'),f=findClue();if(!f){p.hidden=true;return
  rows.forEach((r,i)=>r.forEach(({q,w,x})=>g.drawImage(im,q[0],q[1],q[2]-q[0],q[3]-q[1],cw-x-w,i*(ht+6)+3,w,ht)))}
 $('#clueX').onclick=e=>{e.stopPropagation();clueOff=true;showClue()};
 // pinned to the top of what is on screen, also while the iPad keyboard pushes the page up
-if(window.visualViewport){const pin=()=>{$('#clueP').style.top=(visualViewport.offsetTop+4)+'px'};visualViewport.addEventListener('scroll',pin);visualViewport.addEventListener('resize',pin);addEventListener('scroll',pin,{passive:true})}$('#clueX').addEventListener('mousedown',e=>e.preventDefault());
+// it can be dragged anywhere; the place is kept per puzzle (as a share of the screen). With no place set it sits
+// centred at the top, as before
+function placeClue(){const p=$('#clueP'),vo=window.visualViewport?visualViewport.offsetTop:0,c=st&&st.clueAt;
+ if(!c){p.style.left='';p.style.right='';p.style.margin='';p.style.top=(vo+4)+'px';return}
+ const vw=innerWidth,vh=window.visualViewport?visualViewport.height:innerHeight,w=p.offsetWidth||200,h=p.offsetHeight||50;
+ p.style.margin='0';p.style.right='auto';p.style.left=Math.max(4,Math.min(vw-w-4,c.x*vw))+'px';p.style.top=(vo+Math.max(4,Math.min(vh-h-4,c.y*vh)))+'px'}
+{const pin=()=>placeClue();if(window.visualViewport){visualViewport.addEventListener('scroll',pin);visualViewport.addEventListener('resize',pin)}addEventListener('scroll',pin,{passive:true});addEventListener('resize',pin)}
+{const p=$('#clueP');let d=null;
+ p.addEventListener('pointerdown',e=>{if(e.target.closest('#clueX'))return;const r=p.getBoundingClientRect();d={x:e.clientX,y:e.clientY,l:r.left,t:r.top,on:false,id:e.pointerId};try{p.setPointerCapture(e.pointerId)}catch{}});
+ p.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.on){if(Math.hypot(dx,dy)<6)return;d.on=true;try{p.setPointerCapture(e.pointerId)}catch{}}
+  e.preventDefault();const vh=window.visualViewport?visualViewport.height:innerHeight;st.clueAt={x:(d.l+dx)/innerWidth,y:(d.t+dy-(window.visualViewport?visualViewport.offsetTop:0))/vh};placeClue()});
+ const end=e=>{if(!d)return;const was=d.on;d=null;if(was){save();e.preventDefault()}};p.addEventListener('pointerup',end);p.addEventListener('pointercancel',end);
+ p.style.touchAction='none'}$('#clueX').addEventListener('mousedown',e=>e.preventDefault());
 $('#qB').onclick=async()=>{if(await ask('אתה בטוח שאתה רוצה לראות את הפתרון להגדרה המסומנת?'))revealWord()};
 async function revealWord(){const cells=wordCells(sel,dir);
  let r;try{r=await answers()}catch{toast('הפנייה לאתר הפתרונות נכשלה');return}
@@ -1303,7 +1315,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.04';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.05';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
