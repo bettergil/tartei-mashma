@@ -215,7 +215,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.97</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.98</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -526,7 +526,9 @@ function placeKey(){const k=$('#key'),c=$(`#ov .c[data-i="${sel}"]`);if(!c)retur
 /* a long press on a square adds a word divider after it, in the direction being typed (or takes one away) –
    for "(3,4)" that the picture reading missed or got wrong. Kept per puzzle, for this grid size. */
 function allCuts(){const a={...curCuts()},m=st.mcut;if(!m||st.mcutKey!==st.rows+'|'+st.cols)return a;
- for(const k in m){const[i,d]=k.split(':');const v=a[i]||'';a[i]=v.includes(d)?v.replace(d,''):v+d}return a}
+ // a divider set or removed by hand stays as it was set, whatever the reading of the clues gives later
+ // (older marks, "1", only flipped the reading and are no longer used)
+ for(const k in m){if(m[k]!=='on'&&m[k]!=='off')continue;const[i,d]=k.split(':');const v=(a[i]||'').replace(d,'');a[i]=m[k]==='on'?v+d:v}return a}
 function cutNext(i,d){const w=wordOf(i,d),k=w.indexOf(i);return w.length>1&&k>=0&&k<w.length-1}
 // three quick taps on the line under the title: what was read from the clue list, and a fresh reading
 {let n=0,t=0;$('#sM').addEventListener('click',async()=>{const now=Date.now();n=now-t<500?n+1:1;t=now;if(n<3||!cur||st.mode==='ink')return;n=0;
@@ -544,7 +546,7 @@ function cutNext(i,d){const w=wordOf(i,d),k=w.indexOf(i);return w.length>1&&k>=0
  if(k===0){const id=cur.id;idb.del('ans','o28:'+id);cutsT=null;cutsKey='';cuts={};cutsFor=id;drawGrid();toast('קורא את ההגדרות…');await loadCuts();toast(cutsT?'נקרא מחדש':'לא הצלחתי לקרוא')}})}
 function toggleCut(i){if(isB(i)||st.mode==='ink')return;let d=dir;if(!cutNext(i,d)){d=d==='h'?'v':'h';if(!cutNext(i,d)){toast('אין משבצת אחרי זו במילה');return}}
  const key=st.rows+'|'+st.cols;if(st.mcutKey!==key){st.mcut={};st.mcutKey=key}const k=i+':'+d;
- const had=(allCuts()[i]||'').includes(d);if(st.mcut[k])delete st.mcut[k];else st.mcut[k]=1;sel=i;dir=d;save();drawGrid();
+ const had=(allCuts()[i]||'').includes(d);st.mcut[k]=had?'off':'on';sel=i;dir=d;save();drawGrid();
  try{navigator.vibrate&&navigator.vibrate(15)}catch{}toast(had?'המחיצה הוסרה':'נוספה מחיצה בין מילים')}
 {let lp=null,fired=0;const ov=$('#ov');
  ov.addEventListener('pointerdown',e=>{if(cal||st?.mode==='ink'||!e.isPrimary)return;const c=e.target.closest('.c');if(!c)return;const x=e.clientX,y=e.clientY,i=+c.dataset.i;
@@ -1269,7 +1271,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.97';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.98';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
