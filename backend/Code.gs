@@ -289,6 +289,27 @@ function scoreOption_(opt, p) {
   }
   return s;
 }
+function gotoDate_(jar, page, dd) {
+  var lm = page.html.match(new RegExp('<a\\b([^>]*)>\\s*' + dd.replace(/\//g, '\\/') + '\\s*</a>'));
+  if (lm) return jarFetch_(jar, absUrl_(attr_(lm[1], 'href'), page.url));
+  var df = forms_(page.html, page.url).filter(function (x) { return x.selects.some(function (s) { return s.options.some(function (o) { return o.text.indexOf(dd) >= 0; }); }); })[0];
+  if (!df) return null;
+  var ds = df.selects.filter(function (s) { return s.options.some(function (o) { return o.text.indexOf(dd) >= 0; }); })[0], dop = ds.options.filter(function (o) { return o.text.indexOf(dd) >= 0; })[0], ex = {};
+  if (/^https?:|\.php/.test(dop.value)) return jarFetch_(jar, absUrl_(dop.value, page.url));
+  ex[ds.name] = dop.value; return submit_(jar, df, ex);
+}
+// the site's issue within 4 days of `want`, only when the dates it lists for this puzzle are a week apart
+function weeklyNear_(html, want) {
+  var t = text_(html), re = /(\d{1,2})\/(\d{1,2})\/(\d{4})/g, m, ds = {};
+  while ((m = re.exec(t))) ds[m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2)] = 1;
+  var day = function (x) { return Date.parse(x + 'T12:00:00Z') / 864e5; }, list = Object.keys(ds).sort();
+  if (list.length < 3) return '';
+  var gaps = []; for (var i = 1; i < list.length; i++) gaps.push(day(list[i]) - day(list[i - 1]));
+  gaps.sort(function (a, b) { return a - b; }); if (gaps[gaps.length >> 1] < 6) return '';
+  var w = day(want), best = '', bd = 5;
+  list.forEach(function (x) { var d = Math.abs(day(x) - w); if (d < bd) { bd = d; best = x; } });
+  return best;
+}
 function ddmmyyyy_(iso) { var a = iso.split('-'); return a[2] + '/' + a[1] + '/' + a[0]; }
 function headingDate_(html) {
   var t = text_(html), m = t.match(/פתרונות לתשבץ[^\n]{0,160}?(\d{1,2})\/(\d{1,2})\/(\d{4})/);
@@ -336,17 +357,16 @@ function fetchAnswers_(p) {
   var hd = headingDate_(page.html);
   if (want && hd && hd !== want && !p.dateLabel) {
     // follow the link (or the date list) for the puzzle's own date
-    var dd = ddmmyyyy_(want), lm = page.html.match(new RegExp('<a\\b([^>]*)>\\s*' + dd.replace(/\//g, '\\/') + '\\s*</a>'));
-    if (lm) page = jarFetch_(jar, absUrl_(attr_(lm[1], 'href'), page.url));
+    var dd = ddmmyyyy_(want), pg = gotoDate_(jar, page, dd), hd2 = pg ? headingDate_(pg.html) : '';
+    if (pg && (!hd2 || hd2 === want)) { page = pg; hd = hd2 || want; }
     else {
-      var df = forms_(page.html, page.url).filter(function (x) { return x.selects.some(function (s) { return s.options.some(function (o) { return o.text.indexOf(dd) >= 0; }); }); })[0];
-      if (df) {
-        var ds = df.selects.filter(function (s) { return s.options.some(function (o) { return o.text.indexOf(dd) >= 0; }); })[0], dop = ds.options.filter(function (o) { return o.text.indexOf(dd) >= 0; })[0], ex = {};
-        if (/^https?:|\.php/.test(dop.value)) page = jarFetch_(jar, absUrl_(dop.value, page.url)); else { ex[ds.name] = dop.value; page = submit_(jar, df, ex); }
-      } else return { ok: false, msg: 'באתר אין עדיין פתרונות לתאריך ' + dd, title: best.text };
+      // a weekly puzzle is often posted to the group a few days after the paper: if the site lists this puzzle once
+      // a week, the issue within 4 days of the post is the same puzzle
+      var near = weeklyNear_(page.html, want);
+      if (!near) return { ok: false, msg: 'באתר אין עדיין פתרונות לתאריך ' + dd, title: best.text };
+      if (near !== hd) { pg = gotoDate_(jar, page, ddmmyyyy_(near)); if (!pg) return { ok: false, msg: 'באתר אין עדיין פתרונות לתאריך ' + dd, title: best.text }; page = pg; }
+      hd = near;
     }
-    hd = headingDate_(page.html);
-    if (hd && hd !== want) return { ok: false, msg: 'באתר אין עדיין פתרונות לתאריך ' + dd, title: best.text };
   }
   // "להצגת כל הפתרונות לחצו כאן"
   var all = page.html.match(/להצגת כל הפתרונות[\s\S]{0,300}?<a\b([^>]*)>/);
