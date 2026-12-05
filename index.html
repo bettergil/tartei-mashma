@@ -89,7 +89,7 @@ body.solving #solver{display:flex}body.solving #home{display:none}
 .cal .h{display:block}
 .dock{display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center;justify-content:center;background:var(--card);padding:4px 8px;border-bottom:1px solid var(--line);flex:none}
 .dock button{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;border-radius:999px;min-width:58px;min-height:52px;padding:4px 10px;font-size:11px;color:var(--mute);font-weight:500}
-.dock button svg{color:var(--ink)}
+.dock button svg{color:var(--ink)}.dock button[hidden]{display:none}
 .dock button.on{background:var(--acc);color:#fff}.dock button.on svg{color:#fff}
 .dock button.arm{background:var(--bad);color:#fff}.dock button.arm svg{color:#fff}
 .dock .sep{width:1px;height:30px;background:var(--line);flex:none}
@@ -212,7 +212,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.62</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.63</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -896,7 +896,7 @@ function numbering(){const R=st.rows,C=st.cols,num={};let n=0;
 function wordCells(i,d){const w=wordOf(i,d);return d==='h'?w.sort((a,b)=>b-a):w.sort((a,b)=>a-b)}   // in writing order
 const lettersOf=a=>[...String(a).replace(/[^א-תA-Za-z0-9]/g,'')];
 async function answers(){const id=cur.id;if(!ansCache[id]){toast('מחפש פתרונות באתר 14across…');ansCache[id]=run('getAnswers',id,false).catch(e=>{delete ansCache[id];throw e})}const r=await ansCache[id];toast('');if(!r.ok)delete ansCache[id];return r}
-function placeQ(word){const q=$('#qB');if(sel<0||cal||st.mode==='ink'||!word.length||word.length<2){q.classList.remove('show');return}
+function placeQ(word){const q=$('#qB');if(noClues||sel<0||cal||st.mode==='ink'||!word.length||word.length<2){q.classList.remove('show');return}
  const s=word.reduce((a,b)=>dir==='h'?(b>a?b:a):(b<a?b:a)),C=st.cols,[x,y,w,h]=st.box,cw=w/C,ch=h/st.rows,r=Math.floor(s/C),c=s%C;
  const W=$('#wrap'),fx=dir==='h'?x+(c+1)*cw:x+(c+.5)*cw,fy=dir==='h'?y+(r+.5)*ch:y+r*ch;
  q.style.left=(fx*100)+'%';q.style.top=(fy*100)+'%';q.style.marginLeft=dir==='h'?'3px':'-12px';q.style.marginTop=dir==='h'?'-12px':'-27px';q.classList.add('show')}
@@ -1001,20 +1001,22 @@ function alignTuples(T,A,D){
   const pairs=[];for(let i=m,j=k;i>0&&j>0;){if(B[i][j]===3){{const t=T[i-1],sm=a=>a.reduce((x,y)=>x+y,0);pairs.push([sm(t)===W[j-1].L?t:t.alt,W[j-1]])};i--;j--}else if(B[i][j]===1)i--;else j--}
   return{score:S[m][k],pairs}};
  const a=run([...A,...D]),b=run([...D,...A]);return a.score>=b.score?a:b}
+// no clues in the picture at all (a תשחץ): no solutions either, so the eye and the solution button are hidden
+let noClues=false;function solVis(){$('#solB').hidden=noClues;if(noClues)$('#qB').classList.remove('show')}
 let cluesC=[],clueOf={},cutsT=null,cutsFor=null,cutsKey='',cuts={};const ocrBusy={};
 function loadTess(){return window.Tesseract?Promise.resolve():new Promise((res,rej)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';e.onload=res;e.onerror=rej;document.head.appendChild(e)})}
 async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK)return;const id=cur.id;
- if(cutsFor!==id){cutsFor=id;cutsT=null;cutsKey=''}
+ if(cutsFor!==id){cutsFor=id;cutsT=null;cutsKey='';cluesC=[];noClues=false;solVis()}
  if(!cutsT){const c=await idb.get('ans','o6:'+id).catch(()=>null);if(cur?.id!==id)return;
-  if(c){cutsT=c.T.map(x=>Object.assign([...x.n],{num:x.num||0,sec:x.sec||0,ci:x.ci??-1},x.alt?{alt:Object.assign([...x.alt],{ci:x.ci??-1})}:{}));cluesC=c.C||[];cutsKey='';drawGrid();return}}
+  if(c){cutsT=c.T.map(x=>Object.assign([...x.n],{num:x.num||0,sec:x.sec||0,ci:x.ci??-1},x.alt?{alt:Object.assign([...x.alt],{ci:x.ci??-1})}:{}));cluesC=c.C||[];noClues=!cutsT.length&&!cluesC.length;cutsKey='';drawGrid();solVis();return}}
  if(cutsT||ocrBusy[id]||!online()||st.box[2]*st.box[3]>.8)return;ocrBusy[id]=true;
  try{const im=$('#im'),k=Math.min(3,Math.max(1,2600/im.naturalWidth)),W=Math.round(im.naturalWidth*k),H=Math.round(im.naturalHeight*k),cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const g=cv.getContext('2d');g.drawImage(im,0,0,W,H);const[x,y,w,h]=st.box;g.fillStyle='#fff';g.fillRect((x-.01)*W,(y-.01)*H,(w+.02)*W,(h+.02)*H);// the grid's own numbers are not clues
   await loadTess();const wk=await Tesseract.createWorker('heb',1);let d;try{d=(await wk.recognize(cv,{},{blocks:true})).data}finally{wk.terminate()}
   const words=[];(d.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>(l.words||[]).forEach(wd=>words.push({...wd.bbox,s:(wd.symbols||[]).map(q=>({t:q.text,x0:q.bbox.x0,x1:q.bbox.x1}))})))));
   const T=ocrTuples(words,null),C=(T.clues||[]).map(c=>({num:c.num,sec:c.sec,r:c.r.map(q=>[q.x0/W,q.y0/H,q.x1/W,q.y1/H])}));// clue places as fractions of the picture
-  if(T.length>=3)await idb.set('ans','o6:'+id,{T:T.map(t=>({n:[...t],num:t.num||0,sec:t.sec||0,ci:t.ci??-1,alt:t.alt?[...t.alt]:null})),C});// too few: try again next time
-  if(cur?.id===id){cutsT=T;cluesC=C;cutsKey='';drawGrid()}}
+  await idb.set('ans','o6:'+id,{T:T.map(t=>({n:[...t],num:t.num||0,sec:t.sec||0,ci:t.ci??-1,alt:t.alt?[...t.alt]:null})),C});
+  if(cur?.id===id){cutsT=T;cluesC=C;cutsKey='';noClues=!T.length&&!C.length;drawGrid();solVis()}}
  catch(e){console.warn('ocr',e)}finally{delete ocrBusy[id]}}
 function curCuts(){if(!cutsT||cutsFor!==cur?.id)return{};const key=st.rows+'|'+st.cols+'|'+st.black;if(key===cutsKey)return cuts;cutsKey=key;cuts={};
  const L=d=>wordsList(d).map(w=>({w,L:w.cells.length})),res=alignTuples(cutsT,L('h'),L('v'));
@@ -1161,7 +1163,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.62';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.63';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
