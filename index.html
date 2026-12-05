@@ -215,7 +215,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.11</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.12</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1138,17 +1138,17 @@ async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK)return;const id=cur.i
   const R1=v=>Math.round(v);idb.set('ans','ow:'+id,{W,H,words:words.map(w=>({x0:R1(w.x0),y0:R1(w.y0),x1:R1(w.x1),y1:R1(w.y1),s:w.s.map(q=>({t:q.t,x0:R1(q.x0),x1:R1(q.x1)}))}))}).catch(()=>{});// kept for a check (sent from the inspector)
   // clue text is printed black: a red or blue title, date or answer key is left out; so are the cells of last week's
   // solution grid ("מ|ו|צ")
-  {const bad=new Set();words.forEach((w,i)=>{if(/\p{L}\|\p{L}/u.test([...w.s].sort((a,b)=>b.x1-a.x1).map(q=>q.t).join(''))){bad.add(i);return}
+  {const bad=new Map();words.forEach((w,i)=>{if(/\p{L}\|\p{L}/u.test([...w.s].sort((a,b)=>b.x1-a.x1).map(q=>q.t).join(''))){bad.set(i,'cells');return}
     const x0=Math.max(0,Math.floor(w.x0)),y0=Math.max(0,Math.floor(w.y0)),ww=Math.min(W-x0,Math.ceil(w.x1-w.x0)),hh=Math.min(H-y0,Math.ceil(w.y1-w.y0));if(ww<2||hh<2)return;
     const D=g.getImageData(x0,y0,ww,hh).data;let ink=0,col=0,all=0,tint=0;for(let j=0;j<D.length;j+=8){const r=D[j],gg=D[j+1],b=D[j+2],mn=Math.min(r,gg,b),mx=Math.max(r,gg,b);all++;if(mx-mn>20)tint++;if(mn<170||mx-mn>90){ink++;if(mx-mn>90)col++}}
     // (a clue number printed in colour is still a clue number; a word on a coloured band – a title, a byline – is not clue text)
-    const numLike=/^[.:\-\/\\|]*\d{1,2}[.:\/\\|]*$/.test(w.s.map(q=>q.t).join(''));if(!numLike&&tint>all*.4){bad.add(i);return}
-    if(!numLike&&ink>10&&col>ink*.45){bad.add(i);return}
+    const numLike=/^[.:\-\/\\|]*\d{1,2}[.:\/\\|]*$/.test(w.s.map(q=>q.t).join(''));if(!numLike&&tint>all*.4){bad.set(i,'band');return}
+    if(!numLike&&ink>10&&col>ink*.45){bad.set(i,'colour');return}
     // a ruled line running through and past the word – a box of a printed grid around it
     {const bw=w.x1-w.x0,bh=w.y1-w.y0,X0=Math.max(0,Math.floor(w.x0-bw*.4)),Y0=Math.max(0,Math.floor(w.y0-bh*.4)),X1=Math.min(W,Math.ceil(w.x1+bw*.4)),Y1=Math.min(H,Math.ceil(w.y1+bh*.4)),ew=X1-X0,eh=Y1-Y0;if(ew<3||eh<3)return;
      const E=g.getImageData(X0,Y0,ew,eh).data,dk=(x,y)=>{const j=(y*ew+x)*4;return E[j]+E[j+1]+E[j+2]<330};
-     for(let y=0;y<eh;y++){let n=0;for(let x=0;x<ew;x++)if(dk(x,y))n++;if(n>ew*.85){bad.add(i);return}}
-     for(let x=0;x<ew;x++){let n=0;for(let y=0;y<eh;y++)if(dk(x,y))n++;if(n>eh*.85){bad.add(i);return}}}});for(let i=words.length-1;i>=0;i--)if(bad.has(i))words.splice(i,1)}
+     for(let y=0;y<eh;y++){let n=0;for(let x=0;x<ew;x++)if(dk(x,y))n++;if(n>ew*.85){bad.set(i,'hrule');return}}
+     for(let x=0;x<ew;x++){let n=0;for(let y=0;y<eh;y++)if(dk(x,y))n++;if(n>eh*.85){bad.set(i,'vrule');return}}}});idb.get('ans','ow:'+id).then(d=>{if(d){d.drop=[...bad].map(([i,why])=>({i,why}));d.ver=APP_VER;idb.set('ans','ow:'+id,d)}}).catch(()=>{});for(let i=words.length-1;i>=0;i--)if(bad.has(i))words.splice(i,1)}
   const T=ocrTuples(words,null),fr=q=>[q[0]/W,q[1]/H,q[2]/W,q[3]/H],C=(T.clues||[]).map(c=>({num:c.num,raw:c.raw,wide:c.wide,sec:c.sec,col:c.col,r:c.r.map(q=>fr([q.x0,q.y0,q.x1,q.y1])),w:(c.w||[]).map(fr)}));// clue places as fractions of the picture
   await idb.set('ans','o36:'+id,{T:T.map(t=>({n:[...t],num:t.num||0,sec:t.sec||0,col:t.col||0,ci:t.ci??-1,alt:t.alt?[...t.alt]:null})),C});
   if(cur?.id===id){cutsT=T;cluesC=C;cutsKey='';noClues=T.length<3&&C.length<3;drawGrid();solVis()}}
@@ -1330,7 +1330,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.11';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.12';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
