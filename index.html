@@ -152,6 +152,12 @@ body.cal #calp{display:flex}
 .sw{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
 a{color:var(--acc)}
 @media(max-width:600px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ttl{font-size:22px}.dock button{min-width:44px;min-height:48px;padding:3px 4px;font-size:10px}.dock .sep{display:none}}
+/* compact bars: more room for the puzzle */
+.sbar{padding:6px 12px}.sbar h1{font-size:17px}.sbar .m{font-size:12px}
+.dock{padding:2px 6px}.dock button{min-height:44px;padding:3px 8px;font-size:10.5px}.dock button svg{width:20px;height:20px}
+#calp{padding:6px 10px;gap:6px}#calp .btn{min-height:34px;padding:0 12px;font-size:14px}.tabs button{min-height:32px;padding:0 12px;font-size:14px}
+.num{padding:2px 4px 2px 10px;font-size:13px}.num button{width:30px;height:30px}#calp .hint{font-size:12px;line-height:1.4;text-align:center}
+@media(max-height:820px){#calp .hint{display:none}}
 </style>
 </head>
 <body>
@@ -184,7 +190,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.52</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.53</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -232,7 +238,7 @@ a{color:var(--acc)}
   <span class="num">שורות <button type="button" data-s="r" data-d="-1" aria-label="להוריד שורה מלמעלה">−</button><output id="nR"></output><button type="button" data-s="r" data-d="1" aria-label="להוסיף שורה למעלה">+</button></span>
   <span class="num">עמודות <button type="button" data-s="c" data-d="-1" aria-label="להוריד עמודה מימין">−</button><output id="nC"></output><button type="button" data-s="c" data-d="1" aria-label="להוסיף עמודה מימין">+</button></span>
   <button type="button" class="btn" id="autoB">זיהוי מחדש</button>
-  <button type="button" class="btn" id="tplB">ברירת מחדל לסדרה</button>
+  <button type="button" class="btn" id="tplB" title="ברירת מחדל לסדרה">ברירת מחדל</button>
   <button type="button" class="btn" id="calCancel">ביטול</button>
   <button type="button" class="btn pri" id="calSave">שמירת הכיול</button>
   <div class="hint" id="hintF">גררו אצבע על התמונה מפינה אחת של השלד לפינה הנגדית – המסגרת תצויר לפי האצבע. אפשר לדייק בעזרת הנקודות האדומות. השורות, העמודות והמשבצות השחורות מזוהות לבד תוך כדי מתיחה.</div>
@@ -439,7 +445,7 @@ async function doSync(first){if(syncing)return;if(!online()){toast('אין חי�
 /* ---------- solver ---------- */
 let cur=null,st=null,sel=-1,dir='h',zoom=1,cal=false,saveT=null,imgOK=false;
 const seriesKey=p=>(p.pub||p.title||'').replace(/\d+/g,'').trim()+'|'+(p.author||'');
-function blank(){const t=tpl[seriesKey(cur)];return{rows:t?.rows||13,cols:t?.cols||13,box:t?.box?[...t.box]:[.05,.05,.6,.6],black:'',letters:[],done:false,fresh:true}}
+function blank(){const t=tpl[seriesKey(cur)];return{rows:t?.rows||13,cols:t?.cols||13,box:t?.box?[...t.box]:[.05,.05,.6,.6],...(t?.xs?{xs:[...t.xs],ys:[...t.ys]}:{}),black:'',letters:[],done:false,fresh:true}}
 function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;showSol=false;sol=null;$('#solB').classList.remove('on');st=JSON.parse(JSON.stringify(prog[id]||blank()));sel=-1;cal=false;zoom=1;
  document.body.classList.add('solving');$('#sT').textContent=cur.title;$('#sM').textContent=[cur.author,cur.pub,cur.dateLabel||fmt(cur.date)].filter(Boolean).join(' · ');
  $('#dl').href=(cur.images||[]).map(safeUrl).find(Boolean)||safeUrl(cur.thread)||'#';
@@ -466,7 +472,7 @@ S.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZoom(zoom*Mat
 
 const isB=i=>st.black[i]==='1';
 function drawGrid(){if(!st)return;const ov=$('#ov'),[x,y,w,h]=st.box,R=st.rows,C=st.cols;
- Object.assign(ov.style,{left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%',gridTemplateColumns:`repeat(${C},1fr)`,gridTemplateRows:`repeat(${R},1fr)`});
+ Object.assign(ov.style,{left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%',gridTemplateColumns:(E=>E.slice(1).map((v,i)=>(Math.max(.001,v-E[i])/(E.at(-1)-E[0])*100).toFixed(3)+'fr').join(' '))(gx()),gridTemplateRows:(E=>E.slice(1).map((v,i)=>(Math.max(.001,v-E[i])/(E.at(-1)-E[0])*100).toFixed(3)+'fr').join(' '))(gy())});
  fontSize();const word=wordOf(sel,dir),cutMap=cal?{}:allCuts();let html='';for(let i=0;i<R*C;i++){const cl=['c'];if(isB(i))cl.push('b');if(i===sel)cl.push('s');else if(word.includes(i))cl.push('w');{const k=cutMap[i];if(k){if(k.includes('h'))cl.push('ch');if(k.includes('v'))cl.push('cv')}}let L=st.letters[i]||'';if(showSol&&sol&&sol[i]){L=sol[i];cl.push('sol')}else if(L&&st.rev&&st.rev[i])cl.push('r');html+=`<div class="${cl.join(' ')}" data-i="${i}">${esc(L)}</div>`}
  ov.innerHTML=html;$('#wrap').classList.toggle('cal',cal);
  const pos={tl:[x,y],tr:[x+w,y],bl:[x,y+h],br:[x+w,y+h]};$$('.h').forEach(e=>{const[a,b]=pos[e.dataset.k];e.style.left=a*100+'%';e.style.top=b*100+'%'});
@@ -534,22 +540,29 @@ const imFrac=(x,y)=>{const r=$('#im').getBoundingClientRect();return[Math.min(1,
 const cellsMoved=(a,b)=>Math.abs(a[0]-b[0])>a[2]/st.cols/2||Math.abs(a[1]-b[1])>a[3]/st.rows/2||Math.abs(a[2]-b[2])>a[2]/st.cols/2||Math.abs(a[3]-b[3])>a[3]/st.rows/2;
 // letters are kept where they are on the picture: after the grid moves or changes size, each letter goes to the
 // new cell under the same spot (nothing is erased; a letter that ends up outside the grid or on a black cell waits there)
-const geom=()=>({box:[...st.box],rows:st.rows,cols:st.cols,letters:[...(st.letters||[])],rev:{...(st.rev||{})}});
-function remap(o){if(!o.letters.some(Boolean)){settle();return}const[x,y,w,h]=st.box,R=st.rows,C=st.cols,nl=[],nr={},lost=[];
- o.letters.forEach((L,i)=>{if(!L)return;const r=Math.floor(i/o.cols),c=i%o.cols,fx=o.box[0]+(c+.5)*o.box[2]/o.cols,fy=o.box[1]+(r+.5)*o.box[3]/o.rows;
-  const nc=Math.floor((fx-x)/w*C),nrw=Math.floor((fy-y)/h*R);if(nc<0||nrw<0||nc>=C||nrw>=R){lost.push([fx,fy,L]);return}const j=nrw*C+nc;nl[j]=L;if(o.rev[i])nr[j]=1});
+/* grid lines, as fractions of the picture: the measured ones when the grid was found line by line (cells need not
+   be equal – scans are often a little uneven), otherwise evenly spaced inside the frame */
+function gx(b=st.box,C=st.cols,xs=st.xs){return xs&&xs.length===C+1?xs:[...Array(C+1)].map((_,i)=>b[0]+b[2]*i/C)}
+function gy(b=st.box,R=st.rows,ys=st.ys){return ys&&ys.length===R+1?ys:[...Array(R+1)].map((_,i)=>b[1]+b[3]*i/R)}
+const plain=()=>{delete st.xs;delete st.ys};
+const slot=(E,v)=>{if(v<E[0]||v>=E[E.length-1])return -1;let k=0;while(k<E.length-2&&v>=E[k+1])k++;return k};
+function cellAtF(fx,fy){const c=slot(gx(),fx),r=slot(gy(),fy);return c<0||r<0?-1:r*st.cols+c}
+const geom=()=>({box:[...st.box],rows:st.rows,cols:st.cols,xs:[...gx()],ys:[...gy()],letters:[...(st.letters||[])],rev:{...(st.rev||{})}});
+function remap(o){if(!o.letters.some(Boolean)){settle();return}const nl=[],nr={},lost=[],OX=gx(o.box,o.cols,o.xs),OY=gy(o.box,o.rows,o.ys);
+ o.letters.forEach((L,i)=>{if(!L)return;const r=Math.floor(i/o.cols),c=i%o.cols,fx=(OX[c]+OX[c+1])/2,fy=(OY[r]+OY[r+1])/2;
+  const j=cellAtF(fx,fy);if(j<0){lost.push([fx,fy,L]);return}nl[j]=L;if(o.rev[i])nr[j]=1});
  st.letters=nl;st.rev=nr;st.away=(st.away||[]).concat(lost);settle()}
 // a letter never disappears: one that would sit outside the grid or on a black square is parked at its spot on the
 // picture, and comes back as soon as that spot is a white square again (after re-detecting, painting or moving the frame)
-function settle(){if(!st)return;const[x,y,w,h]=st.box,R=st.rows,C=st.cols;st.away=st.away||[];st.letters=st.letters||[];
- st.letters.forEach((L,i)=>{if(L&&isB(i)){const r=Math.floor(i/C),c=i%C;st.away.push([x+(c+.5)*w/C,y+(r+.5)*h/R,L]);st.letters[i]='';if(st.rev)delete st.rev[i]}});
- st.away=st.away.filter(([fx,fy,L])=>{const nc=Math.floor((fx-x)/w*C),nrw=Math.floor((fy-y)/h*R);if(nc<0||nrw<0||nc>=C||nrw>=R)return true;
-  const j=nrw*C+nc;if(isB(j))return true;if(!st.letters[j])st.letters[j]=L;return false})}
+function settle(){if(!st)return;const C=st.cols,X=gx(),Y=gy();st.away=st.away||[];st.letters=st.letters||[];
+ st.letters.forEach((L,i)=>{if(L&&isB(i)){const r=Math.floor(i/C),c=i%C;st.away.push([(X[c]+X[c+1])/2,(Y[r]+Y[r+1])/2,L]);st.letters[i]='';if(st.rev)delete st.rev[i]}});
+ st.away=st.away.filter(([fx,fy,L])=>{const j=cellAtF(fx,fy);if(j<0)return true;
+  if(isB(j))return true;if(!st.letters[j])st.letters[j]=L;return false})}
 /* stretching the frame re-reads the grid inside it as you go: rows and columns come from the spacing of the grid
    lines inside the frame (so grids that are not square or not symmetric work), and black cells are read again */
 let pxFor=null,pxC=null,fitQ=false;
 function pxCached(){if(!imgOK)return null;if(pxFor!==cur?.id||!pxC){pxC=pixels();pxFor=cur?.id}return pxC}
-function fitFrame(snap){const P=pxCached();if(!P)return;const{W,H}=P;let[x,y,w,h]=st.box;
+function fitFrame(snap){const P=pxCached();if(!P)return;plain();const{W,H}=P;let[x,y,w,h]=st.box;
  const read=()=>{const px=.02*w,py=.02*h,x0=Math.max(0,Math.floor((x-px)*W)),x1=Math.min(W,Math.ceil((x+w+px)*W)),y0=Math.max(0,Math.floor((y-py)*H)),y1=Math.min(H,Math.ceil((y+h+py)*H));
   return x1-x0>20&&y1-y0>20?[chain(runs(P,x0,x1,y0,y1,true),x0),chain(runs(P,x0,x1,y0,y1,false),y0)]:[null,null]};
  let[cv,ch]=read();
@@ -560,12 +573,17 @@ function fitFrame(snap){const P=pxCached();if(!P)return;const{W,H}=P;let[x,y,w,h
  const C=Math.round(w*W/pv),R=Math.round(h*H/ph);if(C>=3&&R>=3&&C<=40&&R<=40){st.cols=C;st.rows=R}
  blacks(P);$('#nR').textContent=st.rows;$('#nC').textContent=st.cols}
 function fitLive(){if(fitQ)return;fitQ=true;requestAnimationFrame(()=>{fitQ=false;if(!st||!cal)return;fitFrame(false);drawGrid()})}
-function boxDone(o){fitFrame(true);if(o.letters.some(Boolean)||(st.away||[]).length)remap(o);else settle();save();layout()}
+function boxDone(o){fitFrame(true);
+ {const P=pxCached();if(P){const{W,H}=P,[bx,by,bw,bh]=st.box,pad=.025,roi=[Math.max(0,Math.floor((bx-pad*bw)*W)),Math.max(0,Math.floor((by-pad*bh)*H)),Math.min(W,Math.ceil((bx+bw+pad*bw)*W)),Math.min(H,Math.ceil((by+bh+pad*bh)*H))];
+  let g=null;try{g=gridLines(P,roi)}catch{}
+  // take the measured lines only when they fill the frame (to within half a cell)
+  if(g&&okLines(g)){const cw=bw*W/st.cols,chh=bh*H/st.rows,fit=Math.abs(g.xs[0]-bx*W)<cw/2&&Math.abs(g.xs.at(-1)-(bx+bw)*W)<cw/2&&Math.abs(g.ys[0]-by*H)<chh/2&&Math.abs(g.ys.at(-1)-(by+bh)*H)<chh/2;
+   if(fit){setLines(g,W,H);blacks(P);$('#nR').textContent=st.rows;$('#nC').textContent=st.cols}}}}if(o.letters.some(Boolean)||(st.away||[]).length)remap(o);else settle();save();layout()}
 /* frame mode: draw the grid's frame with one finger */
 let rect=null;
 onDrag($('#wrap'),(x,y,t)=>{if(!cal||calMode!=='frame'||t.closest('.h'))return false;rect={p:imFrac(x,y),box:[...st.box],g:geom(),moved:false};return true},
  (x,y)=>{const[a,b]=rect.p,[c,d]=imFrac(x,y);if(Math.abs(c-a)<.02||Math.abs(d-b)<.02)return;rect.moved=true;st.box=[Math.min(a,c),Math.min(b,d),Math.abs(c-a),Math.abs(d-b)];fitLive()},
- cancel=>{const r=rect;rect=null;if(cancel||!r.moved){st.box=r.box;drawGrid()}else boxDone(r.g)});
+ cancel=>{const r=rect;rect=null;if(cancel||!r.moved){st.box=r.box;if(r.g.xs){st.xs=r.g.xs;st.ys=r.g.ys}drawGrid()}else boxDone(r.g)});
 // the clue list is read with the grid blanked out, so a new frame means reading it again
 $('#calSave').onclick=()=>{let moved=true;try{moved=JSON.stringify(JSON.parse(calSnap).box)!==JSON.stringify(st.box)}catch{}
  calSnap=null;setCal(false);save();flush();toast('הכיול נשמר');if(moved&&cur&&st.mode!=='ink'){const id=cur.id;idb.del('ans','o5:'+id);cutsT=null;cutsKey='';cuts={};cutsFor=id;drawGrid();loadCuts()}};
@@ -582,9 +600,11 @@ $('#calB').onclick=()=>setCal(!cal);
 function resize(dr,dc){const R=st.rows,C=st.cols,R2=R+dr,C2=C+dc;if(R2<3||C2<3||R2>40||C2>40)return;
  let[x,y,w,h]=st.box;const cw=w/C,ch=h/R;w+=dc*cw;y-=dr*ch;h+=dr*ch;
  if(y<0||x+w>1){toast('אין מקום בתמונה – גררו קודם את הפינות');return}
- st.box=[x,y,w,h];const nb=[],nl=[],P=imgOK?pixels():null;
+ const OX=gx(),OY=gy();st.box=[x,y,w,h];
+ if(st.xs){const X=[...OX],Y=[...OY];if(dc>0)for(let k=0;k<dc;k++)X.push(X.at(-1)+cw);else X.length=C2+1;if(dr>0)for(let k=0;k<dr;k++)Y.unshift(Y[0]-ch);else Y.splice(0,-dr);st.xs=X;st.ys=Y}
+ const nb=[],nl=[],P=imgOK?pixels():null,R0=st.rows,C0=st.cols;st.rows=R2;st.cols=C2;
  for(let r=0;r<R2;r++)for(let c=0;c<C2;c++){const or=r-dr,oc=c,j=r*C2+c;
-  if(or>=0&&or<R&&oc<C){nb[j]=st.black[or*C+oc]||'0';nl[j]=st.letters[or*C+oc]||''}else{nb[j]=P?cellBlack(P,r,c,R2,C2):'0';nl[j]=''}}
+  if(or>=0&&or<R&&oc<C){nb[j]=st.black[or*C+oc]||'0';nl[j]=st.letters[or*C+oc]||''}else{nb[j]=P?cellBlack(P,r,c):'0';nl[j]=''}}
  st.rows=R2;st.cols=C2;st.black=nb.join('');st.letters=nl;settle();$('#nR').textContent=R2;$('#nC').textContent=C2;save();layout()}
 $$('#calp [data-s]').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;b.dataset.s==='r'?resize(d,0):resize(0,d)});
 let drag=null;
@@ -613,6 +633,10 @@ function chain(run,off){// grid lines = thin, evenly spaced, long dark runs
  let best=null;for(let i=0;i<pos.length;){let j=i;while(j+1<pos.length){const r=(pos[j+1]-pos[j])/p,k=Math.round(r);if(k>=1&&k<=3&&Math.abs(r-k)<.25)j++;else break}
   const L=pos.slice(i,j+1);if(!best||L.length>best.lines.length)best={lines:L,p};i=j>i?j+1:i+1}
  return best&&best.lines.length>=4?best:null}
+function okLines(g){const R=g.ys.length-1,C=g.xs.length-1;if(R<4||C<4||R>40||C>40)return false;
+ const md=E=>{const d=E.slice(1).map((v,i)=>v-E[i]).sort((a,b)=>a-b);return d[d.length>>1]},q=md(g.xs)/md(g.ys);return q>.6&&q<1.65}
+function setLines(g,W,H){st.xs=g.xs.map(v=>v/W);st.ys=g.ys.map(v=>v/H);st.cols=g.xs.length-1;st.rows=g.ys.length-1;
+ st.box=[st.xs[0],st.ys[0],st.xs[st.cols]-st.xs[0],st.ys[st.rows]-st.ys[0]]}
 // drop end lines that the perpendicular lines do not cross (e.g. a heading underline next to the grid)
 function trimEnds(P,A,B,vertA){const{L,W,H}=P,dark=(x,y)=>{for(let d=-2;d<=2;d++){const X=Math.round(vertA?x+d:x),Y=Math.round(vertA?y:y+d);if(X>=0&&Y>=0&&X<W&&Y<H&&L[X+Y*W]<145)return true}return false};
  const crossed=(p,q)=>{const m=(p+q)/2;let n=0;for(const b of B.lines)if(vertA?dark(b,m):dark(m,b))n++;return n/B.lines.length};
@@ -620,8 +644,146 @@ function trimEnds(P,A,B,vertA){const{L,W,H}=P,dark=(x,y)=>{for(let d=-2;d<=2;d++
  while(A.lines.length>4&&crossed(A.lines[0],A.lines[1])<.5)A.lines.shift();
  while(A.lines.length>4&&crossed(A.lines.at(-2),A.lines.at(-1))<.5)A.lines.pop()}
 const span=c=>({a:c.lines[0],b:c.lines.at(-1),n:c.lines.slice(1).reduce((s,x,i)=>s+Math.max(1,Math.round((x-c.lines[i])/c.p)),0)});
+// Grid detection v2: thin-line evidence by local contrast, grid box from long lines, lines from coverage inside the box.
+// P = {L, M, W, H}; returns {xs, ys} pixel positions of grid lines (left→right, top→bottom) or null.
+function gridLines(P, roi) {
+  const { L, W, H } = P;
+  const [rx0, ry0, rx1, ry1] = roi || [0, 0, W, H];
+  const D = 3, C = 16, DARK = 90;
+  const at = (x, y) => L[x + y * W];
+  // evidence: thin dark line here (darker than both sides at distance D), or solid dark (black cell)
+  // 1 = a thin line; 2 = no say (solid black, or a flat grey area where a light line cannot show); 0 = no line
+  const ev = (v, a, b) => v <= Math.min(a, b) - C ? 1 : v < DARK ? 2 : (v < 236 && Math.abs(v - a) < 9 && Math.abs(v - b) < 9 ? 2 : 0);
+  const ridgeV = (x, y) => x < D || x >= W - D ? 0 : ev(at(x, y), at(x - D, y), at(x + D, y));
+  const ridgeH = (x, y) => y < D || y >= H - D ? 0 : ev(at(x, y), at(x, y - D), at(x, y + D));
+  // longest run of evidence along each column/row (small gaps allowed, ±1px tilt)
+  const longest = (vert) => {
+    const n = vert ? rx1 - rx0 : ry1 - ry0, m = vert ? ry1 - ry0 : rx1 - rx0, out = [];
+    for (let k = 0; k < n; k++) {
+      let best = 0, bs = 0, be = 0, c = 0, s = 0, gap = 0;
+      for (let t = 0; t < m; t++) {
+        const x = vert ? rx0 + k : rx0 + t, y = vert ? ry0 + t : ry0 + k;
+        const e = vert ? (ridgeV(x, y) || ridgeV(Math.max(0, x - 1), y) || ridgeV(Math.min(W - 1, x + 1), y))
+                       : (ridgeH(x, y) || ridgeH(x, Math.max(0, y - 1)) || ridgeH(x, Math.min(H - 1, y + 1)));
+        if (e) { if (!c) s = t; c = t - s + 1; gap = 0; if (c > best) { best = c; bs = s; be = t; } }
+        else if (c && gap < 4) gap++; else { c = 0; gap = 0; }
+      }
+      out.push({ p: k + (vert ? rx0 : ry0), len: best, a: bs + (vert ? ry0 : rx0), b: be + (vert ? ry0 : rx0) });
+    }
+    return out;
+  };
+  const med = a => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
+  // 1. the grid box: extents of the long lines
+  const LV = longest(true), LH = longest(false);
+  const mxV = Math.max(...LV.map(r => r.len)), mxH = Math.max(...LH.map(r => r.len));
+  const longV = LV.filter(r => r.len >= mxV * .4), longH = LH.filter(r => r.len >= mxH * .4);
+  if (longV.length < 2 || longH.length < 2) return null;
+  // the grid = long lines that cross each other (a title bar or an underline crosses none of the long lines)
+  const clus = rs => { const out = []; for (const r of rs) { const l = out[out.length - 1]; if (l && r.p - l.p2 <= 3) { l.p2 = r.p; l.a = Math.min(l.a, r.a); l.b = Math.max(l.b, r.b); } else out.push({ p: r.p, p2: r.p, a: r.a, b: r.b }); } return out.map(c => ({ ...c, p: (c.p + c.p2) / 2 })); };
+  let cv = clus(longV), chh = clus(longH);
+  for (let it = 0; it < 3; it++) {
+    const crossN = (c, others) => others.filter(o => o.a - 4 <= c.p && c.p <= o.b + 4 && c.a - 4 <= o.p && o.p <= c.b + 4).length;
+    const nv = cv.filter(c => crossN(c, chh) >= 3), nh = chh.filter(c => crossN(c, cv) >= 3);
+    if (nv.length === cv.length && nh.length === chh.length) break; cv = nv; chh = nh;
+  }
+  if (cv.length < 2 || chh.length < 2) return null;
+  let x0 = Math.min(...cv.map(c => c.p)), x1 = Math.max(...cv.map(c => c.p)), y0 = Math.min(...chh.map(c => c.p)), y1 = Math.max(...chh.map(c => c.p));
+  // lines may stop short of the outermost ones: the box also covers where the crossing lines run
+  x0 = Math.min(x0, med(chh.map(c => c.a))); x1 = Math.max(x1, med(chh.map(c => c.b))); y0 = Math.min(y0, med(cv.map(c => c.a))); y1 = Math.max(y1, med(cv.map(c => c.b)));
+  if (x1 - x0 < 40 || y1 - y0 < 40) return null;
+  // 2. coverage inside the box: share of the box where a thin line runs (solid black does not count either way)
+  const cover = (vert) => {
+    const a0 = vert ? x0 - 4 : y0 - 4, a1 = vert ? x1 + 4 : y1 + 4, b0 = vert ? y0 : x0, b1 = vert ? y1 : x1, out = [];
+    for (let k = a0; k <= a1; k++) {
+      let hit = 0, tot = 0;
+      for (let t = b0; t <= b1; t++) {
+        const x = vert ? k : t, y = vert ? t : k; if (x < 0 || y < 0 || x >= W || y >= H) continue;
+        const e = Math.max(vert ? ridgeV(x, y) : ridgeH(x, y), vert ? ridgeV(Math.max(0, x - 1), y) : ridgeH(x, Math.max(0, y - 1)), vert ? ridgeV(Math.min(W - 1, x + 1), y) : ridgeH(x, Math.min(H - 1, y + 1)));
+        if (e === 2) continue; tot++; if (e === 1) hit++;
+      }
+      out.push({ p: k, v: tot > (b1 - b0) * .08 ? hit / tot : 0 });
+    }
+    return out;
+  };
+  const peaks = (cv, lo, hi) => {
+    const pk = [];
+    for (let i = 0; i < cv.length; i++) {
+      const v = cv[i].v; if (v < .35) continue;
+      if ((i && cv[i - 1].v > v) || (i < cv.length - 1 && cv[i + 1].v >= v)) continue;
+      pk.push({ p: cv[i].p, v });
+    }
+    // merge peaks closer than 5px (a thick line)
+    const m = []; for (const q of pk) { const l = m[m.length - 1]; if (l && q.p - l.p < 5) { if (q.v > l.v) { l.p = q.p; l.v = q.v; } } else m.push({ ...q }); }
+    return m;
+  };
+  const build = (pk, lo, hi) => {
+    if (pk.length < 2) return null;
+    const gaps = []; for (let i = 1; i < pk.length; i++) gaps.push(pk[i].p - pk[i - 1].p);
+    // typical cell size: the most common gap (within 12%)
+    let g = 0, gn = -1; for (const x of gaps) { if (x < 8) continue; const n = gaps.filter(y => Math.abs(y - x) <= .12 * x).length; if (n > gn) { gn = n; g = x; } }
+    if (!g) return null;
+    // drop weak peaks that sit too close to a neighbour (text, numbers)
+    let lines = [pk[0]];
+    for (let i = 1; i < pk.length; i++) { const l = lines[lines.length - 1], q = pk[i]; if (q.p - l.p < .55 * g) { if (q.v > l.v) lines[lines.length - 1] = q; } else lines.push(q); }
+    // fill lines hidden by black/grey runs: a gap of about k cells gets k-1 lines
+    const out = [lines[0].p];
+    for (let i = 1; i < lines.length; i++) { const base = out[out.length - 1], d = lines[i].p - base, k = Math.max(1, Math.round(d / g)); for (let j = 1; j < k; j++) out.push(base + d * j / k); out.push(lines[i].p); }
+    // keep the longest stretch whose gaps all look like cells (0.6g … 1.45g)
+    let best = [], cur = [out[0]];
+    for (let i = 1; i < out.length; i++) { const d = out[i] - out[i - 1]; if (d >= .6 * g && d <= 1.45 * g) cur.push(out[i]); else { if (cur.length > best.length) best = cur; cur = [out[i]]; } }
+    if (cur.length > best.length) best = cur;
+    return best.length >= 4 ? best.map(Math.round) : null;
+  };
+  const xs = build(peaks(cover(true))), ys = build(peaks(cover(false)));
+  if (!xs || !ys) return null;
+  // 3. grow outwards: one more line about a cell away, if a line really runs there (the long-line box can be short
+  //    when the lines are faint or broken)
+  const covAt = (vert, p, b0, b1) => { let best = 0;
+    for (let q = Math.round(p) - 3; q <= Math.round(p) + 3; q++) { let hit = 0, tot = 0;
+      for (let t = Math.round(b0); t <= Math.round(b1); t++) { const x = vert ? q : t, y = vert ? t : q; if (x < D || y < D || x >= W - D || y >= H - D) { tot++; continue; }
+        const e = vert ? ridgeV(x, y) : ridgeH(x, y); if (e === 2) continue; tot++; if (e === 1) hit++; }
+      if (tot > (b1 - b0) * .2) best = Math.max(best, hit / tot); }
+    return best; };
+  const grow = (A, B, vert) => { let ch = false;
+    for (let side of [-1, 1]) for (let n = 0; n < 40; n++) {
+      const g = side < 0 ? A[1] - A[0] : A[A.length - 1] - A[A.length - 2], p = side < 0 ? A[0] - g : A[A.length - 1] + g;
+      if (p < (vert ? rx0 : ry0) + 2 || p > (vert ? rx1 : ry1) - 3) break;
+      let bp = -1, bv = 0; for (let q = p - .2 * g; q <= p + .2 * g; q++) { const v = covAt(vert, q, B[0], B[B.length - 1]); if (v > bv) { bv = v; bp = q; } }
+      if (bv < .35) break;
+      // and the lines across must go on into the new strip (not a title box or a heading underline)
+      const e0 = side < 0 ? bp : A[A.length - 1], e1 = side < 0 ? A[0] : bp;
+      const cross = B.filter(q => covAt(!vert, q, e0 + 2, e1 - 2) >= .5).length / B.length;
+      if (cross < .5) break;
+      if (side < 0) A.unshift(Math.round(bp)); else A.push(Math.round(bp)); ch = true; }
+    return ch; };
+  for (let k = 0; k < 3; k++) { const a = grow(xs, ys, true), b = grow(ys, xs, false); if (!a && !b) break; }
+  return { xs, ys, box: [x0, y0, x1, y1] };
+}
+
+// black cells: the middle of each cell, compared with the paper white of this puzzle (anything clearly darker – black,
+// blue, grey or light grey – is black)
+function cellMeans(P, xs, ys) {
+  const { M, W, H } = P, out = [];
+  for (let r = 0; r < ys.length - 1; r++) for (let c = 0; c < xs.length - 1; c++) {
+    // the median of 25 points, so a clue number or a stray mark in a white cell does not darken it
+    const cx = xs[c], cw = xs[c + 1] - xs[c], cy = ys[r], ch = ys[r + 1] - ys[r], v = [];
+    for (let j = .35; j <= .76; j += .1) for (let i = .3; i <= .71; i += .1) { const x = Math.round(cx + i * cw), y = Math.round(cy + j * ch); if (x < 0 || y < 0 || x >= W || y >= H) continue; v.push(M[x + y * W]); }
+    v.sort((a, b) => a - b); out.push(v.length ? v[v.length >> 1] : 255);
+  }
+  return out;
+}
+function blackTh(m) {
+  const s = [...m].sort((a, b) => a - b), white = s[Math.floor(s.length * .85)] || 255;
+  const near = s.filter(v => v > white - 25).map(v => Math.abs(v - white)).sort((a, b) => a - b), mad = near[near.length >> 1] || 0;
+  return white - Math.max(18, 4 * mad);
+}
+
 function autoGrid(silent){const P=pixels();if(!P){silent||toast('הזיהוי האוטומטי צריך תמונה');return false}
- const{W,H}=P;let cv=null,ch=null;
+ const{W,H}=P;
+ {const[bx,by,bw,bh]=st.box,pad=.03,roi=[Math.max(0,Math.floor((bx-pad)*W)),Math.max(0,Math.floor((by-pad)*H)),Math.min(W,Math.ceil((bx+bw+pad)*W)),Math.min(H,Math.ceil((by+bh+pad)*H))];
+  let g=null;try{g=silent?(gridLines(P)||gridLines(P,roi)):gridLines(P,roi)}catch(e){console.warn(e)}
+  if(g&&okLines(g)){const o=geom();setLines(g,W,H);blacks(P);if(o.letters.some(Boolean)||(st.away||[]).length)remap(o);save();if(!silent)drawGrid();toast(`זוהה שלד ${st.rows}×${st.cols}`);return true}}
+ let cv=null,ch=null;
  const inFrame=()=>{const[bx,by,bw,bh]=st.box,pad=.03,x0=Math.max(0,Math.floor((bx-pad)*W)),x1=Math.min(W,Math.ceil((bx+bw+pad)*W)),y0=Math.max(0,Math.floor((by-pad)*H)),y1=Math.min(H,Math.ceil((by+bh+pad)*H));
   cv=chain(runs(P,x0,x1,y0,y1,true),x0);ch=chain(runs(P,x0,x1,y0,y1,false),y0)};
  // "זיהוי מחדש" looks only inside the frame the user marked; a new puzzle is first searched as a whole
@@ -630,18 +792,18 @@ function autoGrid(silent){const P=pixels();if(!P){silent||toast('הזיהוי ה
  const v=cv&&span(cv),hz=ch&&span(ch);
  const ratio=v&&hz?((v.b-v.a)/v.n)/((hz.b-hz.a)/hz.n):0;
  if(!v||!hz||v.n>40||hz.n>40||v.n<4||hz.n<4||ratio<.65||ratio>1.55){if(silent){setMode('ink');toast('לא זוהה שלד – עברתי לכתב יד. אפשר לחזור להקלדה מהתפריט')}else{blacks(P);save();drawGrid();toast('לא זוהו קווי השלד בתוך המסגרת – השלד הוצב לפי המסגרת. קבעו שורות ועמודות ב־+/−')}return false}
- const o=geom();st.box=[v.a/W,hz.a/H,(v.b-v.a)/W,(hz.b-hz.a)/H];st.rows=hz.n;st.cols=v.n;
+ const o=geom();plain();st.box=[v.a/W,hz.a/H,(v.b-v.a)/W,(hz.b-hz.a)/H];st.rows=hz.n;st.cols=v.n;
  blacks(P);if(o.letters.some(Boolean)||(st.away||[]).length)remap(o);save();if(!silent)drawGrid();toast(`זוהה שלד ${st.rows}×${st.cols}`);return true}
-// a cell is black unless its centre is bright white: black, blue, grey and light grey all count as black.
-// "white" is measured on the puzzle itself (its brightest cells), so scans with greyish paper work too.
-function cellMean(P,r,c,R,C){const{M,W,H}=P,[x,y,w,h]=st.box,cw=w*W/C,ch=h*H/R,cx=x*W+c*cw,cy=y*H+r*ch;let sum=0,n=0;
- for(let j=.3;j<=.71;j+=.1)for(let i=.3;i<=.71;i+=.1){const px=Math.round(cx+i*cw),py=Math.round(cy+j*ch);if(px<0||py<0||px>=W||py>=H)continue;sum+=M[px+py*W];n++}
- return n?sum/n:255}
-function cellBlack(P,r,c,R,C){return cellMean(P,r,c,R,C)<(st.bth||200)?'1':'0'}
-function blacks(P){P=P||pixels();if(!P)return;const R=st.rows,C=st.cols,m=[];for(let r=0;r<R;r++)for(let c=0;c<C;c++)m.push(cellMean(P,r,c,R,C));
- const sorted=[...m].sort((a,b)=>a-b),white=sorted[Math.floor(sorted.length*.9)]||255;st.bth=Math.min(228,white-30);st.black=m.map(v=>v<st.bth?'1':'0').join('')}
+// a cell is black when its middle is clearly darker than the paper white of this puzzle: black, blue, grey and light grey
+// all count. The median of 25 points is used, so a clue number in a white cell does not darken it.
+function cellMean(P,r,c){const{M,W,H}=P,X=gx(),Y=gy(),cx=X[c]*W,cw=(X[c+1]-X[c])*W,cy=Y[r]*H,ch=(Y[r+1]-Y[r])*H,v=[];
+ for(let j=.35;j<=.76;j+=.1)for(let i=.3;i<=.71;i+=.1){const px=Math.round(cx+i*cw),py=Math.round(cy+j*ch);if(px<0||py<0||px>=W||py>=H)continue;v.push(M[px+py*W])}
+ v.sort((a,b)=>a-b);return v.length?v[v.length>>1]:255}
+function cellBlack(P,r,c){return cellMean(P,r,c)<(st.bth||200)?'1':'0'}
+function blacks(P){P=P||pixels();if(!P)return;const R=st.rows,C=st.cols,m=[];for(let r=0;r<R;r++)for(let c=0;c<C;c++)m.push(cellMean(P,r,c));
+ st.bth=blackTh(m);st.black=m.map(v=>v<st.bth?'1':'0').join('')}
 $('#autoB').onclick=()=>{if(autoGrid(false))setCal(true,'cells')};
-$('#tplB').onclick=()=>{const k=seriesKey(cur);tpl[k]={rows:st.rows,cols:st.cols,box:st.box};run('saveTemplate',k,tpl[k]).catch(()=>{});toast('נשמר כברירת מחדל לסדרה')};
+$('#tplB').onclick=()=>{const k=seriesKey(cur);tpl[k]={rows:st.rows,cols:st.cols,box:st.box,...(st.xs?{xs:st.xs,ys:st.ys}:{})};run('saveTemplate',k,tpl[k]).catch(()=>{});toast('נשמר כברירת מחדל לסדרה')};
 
 $('#delB').onclick=async()=>{if(await del(cur.id,$('#delB'))){$('#delB').innerHTML=icon('trash')+'<span>מחיקה</span>';document.body.classList.remove('solving','inkmode');cur=null;render()}};
 $('#oneBtn').onclick=()=>$('#one').click();
@@ -897,7 +1059,7 @@ async function start(){await load();netLine();await refresh();flushQ();if(iconFi
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.52';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.53';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
