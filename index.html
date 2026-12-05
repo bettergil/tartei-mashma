@@ -212,7 +212,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.63</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.64</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1008,15 +1008,17 @@ function loadTess(){return window.Tesseract?Promise.resolve():new Promise((res,r
 async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK)return;const id=cur.id;
  if(cutsFor!==id){cutsFor=id;cutsT=null;cutsKey='';cluesC=[];noClues=false;solVis()}
  if(!cutsT){const c=await idb.get('ans','o6:'+id).catch(()=>null);if(cur?.id!==id)return;
-  if(c){cutsT=c.T.map(x=>Object.assign([...x.n],{num:x.num||0,sec:x.sec||0,ci:x.ci??-1},x.alt?{alt:Object.assign([...x.alt],{ci:x.ci??-1})}:{}));cluesC=c.C||[];noClues=!cutsT.length&&!cluesC.length;cutsKey='';drawGrid();solVis();return}}
- if(cutsT||ocrBusy[id]||!online()||st.box[2]*st.box[3]>.8)return;ocrBusy[id]=true;
+  if(c){cutsT=c.T.map(x=>Object.assign([...x.n],{num:x.num||0,sec:x.sec||0,ci:x.ci??-1},x.alt?{alt:Object.assign([...x.alt],{ci:x.ci??-1})}:{}));cluesC=c.C||[];noClues=cutsT.length<3&&cluesC.length<3;cutsKey='';drawGrid();solVis();return}}
+ // the grid fills (almost) the whole picture: there is no room for a clue list – a תשחץ
+ if(!cutsT&&st.box[2]*st.box[3]>.6){noClues=true;solVis();drawGrid();return}
+ if(cutsT||ocrBusy[id]||!online())return;ocrBusy[id]=true;
  try{const im=$('#im'),k=Math.min(3,Math.max(1,2600/im.naturalWidth)),W=Math.round(im.naturalWidth*k),H=Math.round(im.naturalHeight*k),cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const g=cv.getContext('2d');g.drawImage(im,0,0,W,H);const[x,y,w,h]=st.box;g.fillStyle='#fff';g.fillRect((x-.01)*W,(y-.01)*H,(w+.02)*W,(h+.02)*H);// the grid's own numbers are not clues
   await loadTess();const wk=await Tesseract.createWorker('heb',1);let d;try{d=(await wk.recognize(cv,{},{blocks:true})).data}finally{wk.terminate()}
   const words=[];(d.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>(l.words||[]).forEach(wd=>words.push({...wd.bbox,s:(wd.symbols||[]).map(q=>({t:q.text,x0:q.bbox.x0,x1:q.bbox.x1}))})))));
   const T=ocrTuples(words,null),C=(T.clues||[]).map(c=>({num:c.num,sec:c.sec,r:c.r.map(q=>[q.x0/W,q.y0/H,q.x1/W,q.y1/H])}));// clue places as fractions of the picture
   await idb.set('ans','o6:'+id,{T:T.map(t=>({n:[...t],num:t.num||0,sec:t.sec||0,ci:t.ci??-1,alt:t.alt?[...t.alt]:null})),C});
-  if(cur?.id===id){cutsT=T;cluesC=C;cutsKey='';noClues=!T.length&&!C.length;drawGrid();solVis()}}
+  if(cur?.id===id){cutsT=T;cluesC=C;cutsKey='';noClues=T.length<3&&C.length<3;drawGrid();solVis()}}
  catch(e){console.warn('ocr',e)}finally{delete ocrBusy[id]}}
 function curCuts(){if(!cutsT||cutsFor!==cur?.id)return{};const key=st.rows+'|'+st.cols+'|'+st.black;if(key===cutsKey)return cuts;cutsKey=key;cuts={};
  const L=d=>wordsList(d).map(w=>({w,L:w.cells.length})),res=alignTuples(cutsT,L('h'),L('v'));
@@ -1163,7 +1165,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.63';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.64';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
