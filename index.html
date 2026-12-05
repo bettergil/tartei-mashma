@@ -215,7 +215,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.70</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.71</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -532,7 +532,11 @@ function cutNext(i,d){const w=wordOf(i,d),k=w.indexOf(i);return w.length>1&&k>=0
 {let n=0,t=0;$('#sM').addEventListener('click',async()=>{const now=Date.now();n=now-t<500?n+1:1;t=now;if(n<3||!cur||st.mode==='ink')return;n=0;
  const T=cutsT||[],L=d=>wordsList(d).map(w=>({w,L:w.cells.length})),r=T.length?alignTuples(T,L('h'),L('v')):{pairs:[]},got=new Map(r.pairs.map(([t,w])=>[t,w]));
  const line=t=>{const p=[...got].find(([x])=>x===t||x===t.alt);return (t.num||'?')+'. ('+[...t].reverse().join(',')+')'+(p?' → '+p[1].w.n+(p[1].w.d==='h'?' מאוזן':' מאונך'):' ✗')};
- const k=await pick(T.length?'מה נקרא מההגדרות:\n'+T.filter(t=>t.length>1).map(line).join('\n'):'עוד לא נקראו ההגדרות מהתמונה.',[{t:'לקרוא מחדש מהתמונה'}]);
+ // every clue found, in printed order: its number as read (+ = a digit was lost), its column, and the word it was given
+ curCuts();const ns=d=>wordsList(d).map(w=>w.n),cm=mapClues(cluesC,ns('h'),ns('v')),inv={};
+ Object.entries(clueOf).forEach(([k2,v])=>{if(k2!=='_m')inv[v]=k2});Object.entries(cm).forEach(([k2,v])=>{if(!(v in inv))inv[v]=k2});
+ const cl=cluesC.map((c,i)=>{const k2=inv[i];return c.num+(c.wide?'+':'')+' ['+((c.col||0)+1)+'] → '+(k2?k2.slice(1)+(k2[0]==='h'?' מאוזן':' מאונך'):'✗')}).join('\n');
+ const k=await pick(T.length||cluesC.length?'הגדרות שנמצאו ('+cluesC.length+'):\n'+cl+'\n\nחלוקות:\n'+T.filter(t=>t.length>1).map(line).join('\n'):'עוד לא נקראו ההגדרות מהתמונה.',[{t:'לקרוא מחדש מהתמונה'}]);
  if(k===0){const id=cur.id;idb.del('ans','o8:'+id);cutsT=null;cutsKey='';cuts={};cutsFor=id;drawGrid();toast('קורא את ההגדרות…');await loadCuts();toast(cutsT?'נקרא מחדש':'לא הצלחתי לקרוא')}})}
 function toggleCut(i){if(isB(i)||st.mode==='ink')return;let d=dir;if(!cutNext(i,d)){d=d==='h'?'v':'h';if(!cutNext(i,d)){toast('אין משבצת אחרי זו במילה');return}}
  const key=st.rows+'|'+st.cols;if(st.mcutKey!==key){st.mcut={};st.mcutKey=key}const k=i+':'+d;
@@ -1185,7 +1189,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.70';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.71';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
