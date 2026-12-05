@@ -215,7 +215,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.95</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.96</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -536,7 +536,11 @@ function cutNext(i,d){const w=wordOf(i,d),k=w.indexOf(i);return w.length>1&&k>=0
  curCuts();const cm=clueMap(),inv={};
  Object.entries(cm).forEach(([k2,v])=>{inv[v]=k2});Object.entries(clueOf).forEach(([k2,v])=>{if(k2!=='_m'&&!(v in inv)&&!cm[k2])inv[v]=k2});
  const cl=cluesC.map((c,i)=>{const k2=inv[i];return c.num+(c.wide?'+':'')+(!c.num&&c.raw?' «'+c.raw+'»':'')+' ['+((c.col||0)+1)+'] → '+(k2?k2.slice(1)+(k2[0]==='h'?' מאוזן':' מאונך'):'✗')}).join('\n');
- const k=await pick(T.length||cluesC.length?'הגדרות שנמצאו ('+cluesC.length+'):\n'+cl+'\n\nחלוקות:\n'+T.filter(t=>t.length>1).map(line).join('\n'):'עוד לא נקראו ההגדרות מהתמונה.',[{t:'לקרוא מחדש מהתמונה'}]);
+ const k=await pick(T.length||cluesC.length?'הגדרות שנמצאו ('+cluesC.length+'):\n'+cl+'\n\nחלוקות:\n'+T.filter(t=>t.length>1).map(line).join('\n'):'עוד לא נקראו ההגדרות מהתמונה.',[{t:'לקרוא מחדש מהתמונה'},{t:'שליחת נתוני הקריאה (לבדיקה)'}]);
+ if(k===1){const d=await idb.get('ans','ow:'+cur.id).catch(()=>null);if(!d){toast('אין נתונים – לחצו קודם "לקרוא מחדש"');return}
+  const f=new File([JSON.stringify(d)],'ocr-'+cur.id.slice(0,8)+'.json',{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return}
  if(k===0){const id=cur.id;idb.del('ans','o27:'+id);cutsT=null;cutsKey='';cuts={};cutsFor=id;drawGrid();toast('קורא את ההגדרות…');await loadCuts();toast(cutsT?'נקרא מחדש':'לא הצלחתי לקרוא')}})}
 function toggleCut(i){if(isB(i)||st.mode==='ink')return;let d=dir;if(!cutNext(i,d)){d=d==='h'?'v':'h';if(!cutNext(i,d)){toast('אין משבצת אחרי זו במילה');return}}
  const key=st.rows+'|'+st.cols;if(st.mcutKey!==key){st.mcut={};st.mcutKey=key}const k=i+':'+d;
@@ -1098,6 +1102,7 @@ async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK)return;const id=cur.i
   await loadTess();const wk=await Tesseract.createWorker('heb',1);let d;try{d=(await wk.recognize(cv,{},{blocks:true})).data}finally{wk.terminate()}
   const words=[];(d.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>(l.words||[]).forEach(wd=>words.push({...wd.bbox,s:(wd.symbols||[]).map(q=>({t:q.text,x0:q.bbox.x0,x1:q.bbox.x1}))})))));
   const T=ocrTuples(words,null),fr=q=>[q[0]/W,q[1]/H,q[2]/W,q[3]/H],C=(T.clues||[]).map(c=>({num:c.num,raw:c.raw,wide:c.wide,sec:c.sec,col:c.col,r:c.r.map(q=>fr([q.x0,q.y0,q.x1,q.y1])),w:(c.w||[]).map(fr)}));// clue places as fractions of the picture
+  const R1=v=>Math.round(v);idb.set('ans','ow:'+id,{W,H,words:words.map(w=>({x0:R1(w.x0),y0:R1(w.y0),x1:R1(w.x1),y1:R1(w.y1),s:w.s.map(q=>({t:q.t,x0:R1(q.x0),x1:R1(q.x1)}))}))}).catch(()=>{});// kept for a check (sent from the inspector)
   await idb.set('ans','o27:'+id,{T:T.map(t=>({n:[...t],num:t.num||0,sec:t.sec||0,col:t.col||0,ci:t.ci??-1,alt:t.alt?[...t.alt]:null})),C});
   if(cur?.id===id){cutsT=T;cluesC=C;cutsKey='';noClues=T.length<3&&C.length<3;drawGrid();solVis()}}
  catch(e){console.warn('ocr',e)}finally{delete ocrBusy[id]}}
@@ -1259,7 +1264,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.95';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.96';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
