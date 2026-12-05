@@ -75,7 +75,7 @@ body.solving #solver{display:flex}body.solving #home{display:none}
 .c{display:grid;place-items:center;font-weight:600;color:var(--acc);text-shadow:0 0 3px #fff,0 0 2px #fff;cursor:pointer}
 @media(prefers-color-scheme:dark){.c{color:#1f45d1}}
 .c.w{background:rgba(47,91,234,.14)}.c.s{background:rgba(255,216,74,.65);box-shadow:inset 0 0 0 2px #e0a800}
-.calc #ov{touch-action:none}.calf #ov{pointer-events:none}.calf #wrap{touch-action:none;cursor:crosshair}
+.calc #ov{touch-action:pan-x pan-y pinch-zoom}.calf #ov{pointer-events:none}.calf #wrap{touch-action:pan-x pan-y pinch-zoom;cursor:crosshair}
 .tabs{display:inline-flex;background:var(--card);border-radius:999px;padding:3px;border:1px solid var(--line)}.tabs button{border:0;background:none;min-height:38px;padding:0 16px;border-radius:999px;font-weight:600;color:var(--mute)}.tabs button.on{background:var(--acc);color:#fff}
 .cal .c{box-shadow:inset 0 0 0 1px rgba(220,38,38,.45);background:rgba(255,255,255,.25)}
 .cal .c.b{background:rgba(15,17,22,.82);box-shadow:inset 0 0 0 1px #000}
@@ -190,7 +190,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.53</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.54</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -241,8 +241,8 @@ a{color:var(--acc)}
   <button type="button" class="btn" id="tplB" title="ברירת מחדל לסדרה">ברירת מחדל</button>
   <button type="button" class="btn" id="calCancel">ביטול</button>
   <button type="button" class="btn pri" id="calSave">שמירת הכיול</button>
-  <div class="hint" id="hintF">גררו אצבע על התמונה מפינה אחת של השלד לפינה הנגדית – המסגרת תצויר לפי האצבע. אפשר לדייק בעזרת הנקודות האדומות. השורות, העמודות והמשבצות השחורות מזוהות לבד תוך כדי מתיחה.</div>
-  <div class="hint" id="hintC" hidden>הקישו על משבצת כדי להפוך אותה משחורה ללבנה ולהפך, או גררו את האצבע על כמה משבצות. <span class="legend"><i style="background:#16181d"></i>שחורה</span> <span class="legend"><i style="border:1px solid #dc2626"></i>לבנה</span></div>
+  <div class="hint" id="hintF">החזיקו את האצבע רגע על פינה של השלד, ואז גררו לפינה הנגדית – המסגרת תצויר לפי האצבע. גרירה רגילה מזיזה את התצוגה. אפשר לדייק בעזרת הנקודות האדומות; השורות, העמודות והמשבצות השחורות מזוהות לבד.</div>
+  <div class="hint" id="hintC" hidden>הקשה על משבצת הופכת אותה משחורה ללבנה ולהפך. כדי לסמן כמה משבצות: החזיקו את האצבע רגע ואז גררו. גרירה רגילה מזיזה את התצוגה. <span class="legend"><i style="background:#16181d"></i>שחורה</span> <span class="legend"><i style="border:1px solid #dc2626"></i>לבנה</span></div>
  </div>
  <div id="stage">
   <div id="wrap"><img id="im" alt="התשבץ"><div id="ov"></div><canvas id="ink"></canvas><button type="button" id="qB" aria-label="הצגת התשובה למילה"><svg class="i"><use href="#i-eye"/></svg></button>
@@ -530,7 +530,7 @@ function setCal(v,m){if(v&&!cal&&st)calSnap=JSON.stringify(st);cal=v;if(m)calMod
 $$('.tabs button').forEach(x=>x.onclick=()=>setCal(true,x.dataset.m));
 /* one-finger drag helper: touch events (reliable on iPad) + mouse; a second finger cancels so pinch-zoom works */
 function onDrag(el,start,move,end){let on=false;
- el.addEventListener('touchstart',e=>{if(e.touches.length!==1){if(on){on=false;end(true)}return}const t=e.touches[0];if(!start(t.clientX,t.clientY,e.target))return;on=true;e.preventDefault();e.stopPropagation()},{passive:false});
+ el.addEventListener('touchstart',e=>{if(e.touches.length!==1){if(on){on=false;end(true)}return}const t=e.touches[0];if(!start(t.clientX,t.clientY,e.target,true))return;on=true;e.preventDefault();e.stopPropagation()},{passive:false});
  el.addEventListener('touchmove',e=>{if(!on)return;if(e.touches.length!==1){on=false;end(true);return}e.preventDefault();move(e.touches[0].clientX,e.touches[0].clientY)},{passive:false});
  el.addEventListener('touchend',e=>{if(on&&!e.touches.length){on=false;end(false)}});el.addEventListener('touchcancel',()=>{if(on){on=false;end(true)}});
  el.addEventListener('mousedown',e=>{if(!start(e.clientX,e.clientY,e.target))return;e.preventDefault();e.stopPropagation();
@@ -581,9 +581,19 @@ function boxDone(o){fitFrame(true);
    if(fit){setLines(g,W,H);blacks(P);$('#nR').textContent=st.rows;$('#nC').textContent=st.cols}}}}if(o.letters.some(Boolean)||(st.away||[]).length)remap(o);else settle();save();layout()}
 /* frame mode: draw the grid's frame with one finger */
 let rect=null;
-onDrag($('#wrap'),(x,y,t)=>{if(!cal||calMode!=='frame'||t.closest('.h'))return false;rect={p:imFrac(x,y),box:[...st.box],g:geom(),moved:false};return true},
- (x,y)=>{const[a,b]=rect.p,[c,d]=imFrac(x,y);if(Math.abs(c-a)<.02||Math.abs(d-b)<.02)return;rect.moved=true;st.box=[Math.min(a,c),Math.min(b,d),Math.abs(c-a),Math.abs(d-b)];fitLive()},
- cancel=>{const r=rect;rect=null;if(cancel||!r.moved){st.box=r.box;if(r.g.xs){st.xs=r.g.xs;st.ys=r.g.ys}drawGrid()}else boxDone(r.g)});
+const rectStart=(x,y)=>{rect={p:imFrac(x,y),box:[...st.box],g:geom(),moved:false}};
+const rectMove=(x,y)=>{if(!rect)return;const[a,b]=rect.p,[c,d]=imFrac(x,y);if(Math.abs(c-a)<.02||Math.abs(d-b)<.02)return;rect.moved=true;st.box=[Math.min(a,c),Math.min(b,d),Math.abs(c-a),Math.abs(d-b)];fitLive()};
+const rectEnd=cancel=>{const r=rect;rect=null;if(!r)return;if(cancel||!r.moved){st.box=r.box;if(r.g.xs){st.xs=r.g.xs;st.ys=r.g.ys}drawGrid()}else boxDone(r.g)};
+// by finger the frame is drawn after holding still for a moment, so that a plain drag can move the view
+{const wr=$('#wrap');let T=null;
+ wr.addEventListener('touchstart',e=>{if(!cal||calMode!=='frame'||e.target.closest('.h'))return;if(e.touches.length!==1){if(T){clearTimeout(T.t);if(T.hold)rectEnd(true);T=null}return}
+  const t=e.touches[0];T={x:t.clientX,y:t.clientY,moved:false,hold:false,t:setTimeout(()=>{if(!T||T.moved)return;T.hold=true;rectStart(T.x,T.y);try{navigator.vibrate&&navigator.vibrate(12)}catch{}},300)}},{passive:true});
+ wr.addEventListener('touchmove',e=>{if(!T)return;const t=e.touches[0];if(T.hold){e.preventDefault();rectMove(t.clientX,t.clientY);return}
+  if(Math.hypot(t.clientX-T.x,t.clientY-T.y)>8){T.moved=true;clearTimeout(T.t)}},{passive:false});
+ wr.addEventListener('touchend',()=>{if(!T)return;clearTimeout(T.t);const k=T;T=null;if(k.hold)rectEnd(false)});
+ wr.addEventListener('touchcancel',()=>{if(T){clearTimeout(T.t);if(T.hold)rectEnd(true);T=null}})}
+onDrag($('#wrap'),(x,y,t,touch)=>{if(touch||!cal||calMode!=='frame'||t.closest('.h'))return false;rectStart(x,y);return true},
+ rectMove,rectEnd);
 // the clue list is read with the grid blanked out, so a new frame means reading it again
 $('#calSave').onclick=()=>{let moved=true;try{moved=JSON.stringify(JSON.parse(calSnap).box)!==JSON.stringify(st.box)}catch{}
  calSnap=null;setCal(false);save();flush();toast('הכיול נשמר');if(moved&&cur&&st.mode!=='ink'){const id=cur.id;idb.del('ans','o5:'+id);cutsT=null;cutsKey='';cuts={};cutsFor=id;drawGrid();loadCuts()}};
@@ -594,7 +604,21 @@ let paint=null;
 function paintAt(x,y){const el=document.elementFromPoint(x,y),c=el&&el.closest&&el.closest('#ov .c');if(!c)return;const i=+c.dataset.i;
  const a=st.black.padEnd(st.rows*st.cols,'0').split('');if(paint.v===null)paint.v=a[i]==='1'?'0':'1';if(a[i]===paint.v)return;
  a[i]=paint.v;st.black=a.join('');c.classList.toggle('b',paint.v==='1')}
-onDrag($('#ov'),(x,y)=>{if(!cal||calMode!=='cells')return false;paint={v:null};paintAt(x,y);return true},(x,y)=>paintAt(x,y),()=>{paint=null;settle();save();drawGrid()});
+/* marking squares by finger: a tap flips one square; a plain drag moves the view as usual; to mark several in one
+   stroke, hold the finger still for a moment and then drag */
+{const ov=$('#ov'),endPaint=()=>{paint=null;settle();save();drawGrid()};let T=null;
+ ov.addEventListener('touchstart',e=>{if(!cal||calMode!=='cells')return;if(e.touches.length!==1){if(T){clearTimeout(T.t);if(T.hold)endPaint();T=null}return}
+  const t=e.touches[0];T={x:t.clientX,y:t.clientY,at:Date.now(),moved:false,hold:false,t:setTimeout(()=>{if(!T||T.moved)return;T.hold=true;paint={v:null};paintAt(T.x,T.y);try{navigator.vibrate&&navigator.vibrate(12)}catch{}},300)}},{passive:true});
+ ov.addEventListener('touchmove',e=>{if(!T)return;const t=e.touches[0];
+  if(T.hold){e.preventDefault();paintAt(t.clientX,t.clientY);return}
+  if(Math.hypot(t.clientX-T.x,t.clientY-T.y)>8){T.moved=true;clearTimeout(T.t)}},{passive:false});
+ ov.addEventListener('touchend',e=>{if(!T)return;clearTimeout(T.t);const k=T;T=null;
+  if(k.hold){e.preventDefault();endPaint()}else if(!k.moved&&Date.now()-k.at<600){e.preventDefault();paint={v:null};paintAt(k.x,k.y);endPaint()}},{passive:false});
+ ov.addEventListener('touchcancel',()=>{if(T){clearTimeout(T.t);if(T.hold)endPaint();T=null}});
+ // mouse: press and drag paints at once
+ ov.addEventListener('mousedown',e=>{if(!cal||calMode!=='cells')return;e.preventDefault();paint={v:null};paintAt(e.clientX,e.clientY);
+  const mm=ev=>paintAt(ev.clientX,ev.clientY),mu=()=>{document.removeEventListener('mousemove',mm);document.removeEventListener('mouseup',mu);endPaint()};
+  document.addEventListener('mousemove',mm);document.addEventListener('mouseup',mu)})}
 $('#calB').onclick=()=>setCal(!cal);
 /* add/remove a row at the top or a column at the right, keeping cell size and everything already marked */
 function resize(dr,dc){const R=st.rows,C=st.cols,R2=R+dr,C2=C+dc;if(R2<3||C2<3||R2>40||C2>40)return;
@@ -1059,7 +1083,7 @@ async function start(){await load();netLine();await refresh();flushQ();if(iconFi
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.53';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.54';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
