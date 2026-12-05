@@ -158,6 +158,15 @@ a{color:var(--acc)}
 #calp{padding:6px 10px;gap:6px}#calp .btn{min-height:34px;padding:0 12px;font-size:14px}.tabs button{min-height:32px;padding:0 12px;font-size:14px}
 .num{padding:2px 4px 2px 10px;font-size:13px}.num button{width:30px;height:30px}#calp .hint{font-size:12px;line-height:1.4;text-align:center}
 @media(max-height:820px){#calp .hint{display:none}}
+/* phone: every bar is one row that scrolls sideways, the toolbar shows icons only */
+@media(max-width:600px){
+ .dock{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;-webkit-overflow-scrolling:touch}.dock::-webkit-scrollbar{display:none}
+ .dock button{min-width:42px;min-height:40px;padding:2px 6px;flex:none}.dock button span{display:none}.dock button.arm span{display:inline}
+ #calp{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:5px 8px;scrollbar-width:none}#calp::-webkit-scrollbar{display:none}
+ #calp>*{flex:none}#calSave{order:-2}#calCancel{order:-1}#calp .hint{display:none}#calp .btn{min-height:32px;padding:0 10px;font-size:13px}.tabs button{min-height:30px;padding:0 10px;font-size:13px}
+ .num{font-size:12px}.num button{width:28px;height:28px;font-size:18px}.num output{min-width:22px;font-size:15px}
+ .sbar{padding:4px 8px}.sbar h1{font-size:16px}
+}
 .pile.last h2{color:var(--acc)}.pile.last .card{outline:2px solid var(--acc);outline-offset:-2px}
 </style>
 </head>
@@ -191,7 +200,7 @@ a{color:var(--acc)}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.55</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.56</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -681,8 +690,10 @@ function gridLines(P, roi) {
   // evidence: thin dark line here (darker than both sides at distance D), or solid dark (black cell)
   // 1 = a thin line; 2 = no say (solid black, or a flat grey area where a light line cannot show); 0 = no line
   const ev = (v, a, b) => v <= Math.min(a, b) - C ? 1 : v < DARK ? 2 : (v < 236 && Math.abs(v - a) < 9 && Math.abs(v - b) < 9 ? 2 : 0);
-  const ridgeV = (x, y) => x < D || x >= W - D ? 0 : ev(at(x, y), at(x - D, y), at(x + D, y));
-  const ridgeH = (x, y) => y < D || y >= H - D ? 0 : ev(at(x, y), at(x, y - D), at(x, y + D));
+  // a thick frame (5–8px) is a line too: also compare with points further out
+  const D2 = 8, ev2 = (v, a, b, a2, b2) => { const e = ev(v, a, b); return e === 1 ? 1 : (a2 >= 0 && v <= Math.min(a2, b2) - C && v < 150 ? 1 : e); };
+  const ridgeV = (x, y) => x < D || x >= W - D ? 0 : ev2(at(x, y), at(x - D, y), at(x + D, y), x >= D2 && x < W - D2 ? at(x - D2, y) : -1, x >= D2 && x < W - D2 ? at(x + D2, y) : -1);
+  const ridgeH = (x, y) => y < D || y >= H - D ? 0 : ev2(at(x, y), at(x, y - D), at(x, y + D), y >= D2 && y < H - D2 ? at(x, y - D2) : -1, y >= D2 && y < H - D2 ? at(x, y + D2) : -1);
   // longest run of evidence along each column/row (small gaps allowed, ±1px tilt)
   const longest = (vert) => {
     const n = vert ? rx1 - rx0 : ry1 - ry0, m = vert ? ry1 - ry0 : rx1 - rx0, out = [];
@@ -1086,7 +1097,8 @@ async function start(){await load();netLine();await refresh();flushQ();if(iconFi
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.55';$('#sVer').textContent='גרסה '+APP_VER;
+$$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('aria-label',b.textContent.trim())});
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.56';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
