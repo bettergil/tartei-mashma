@@ -215,7 +215,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.84</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.85</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1079,8 +1079,9 @@ function curCuts(){if(!cutsT||cutsFor!==cur?.id)return{};const key=st.rows+'|'+s
    small window above the grid. It shows at once for every word chosen; ✕ hides it until another word is chosen */
 let clueOff=false,clueKey='';
 function findClue(){if(!cur||sel<0||cal||st.mode==='ink'||!cluesC.length)return null;curCuts();
- const w=wordsList(dir).find(w=>w.cells.includes(sel));if(!w)return null;let ci=clueOf[dir+w.n];
- if(ci===undefined){if(!clueOf._m){const ns=d=>wordsList(d).map(w=>w.n);clueOf._m=mapClues(cluesC,ns('h'),ns('v'))}ci=clueOf._m[dir+w.n]??-1}
+ const w=wordsList(dir).find(w=>w.cells.includes(sel));if(!w)return null;
+ if(!clueOf._m){const ns=d=>wordsList(d).map(w=>w.n);clueOf._m=mapClues(cluesC,ns('h'),ns('v'))}
+ let ci=clueOf._m[dir+w.n];if(ci===undefined)ci=clueOf[dir+w.n];if(ci===undefined)ci=-1;
  return ci>=0?{c:cluesC[ci],w}:null}
 function showClue(){const p=$('#clueP'),f=findClue();if(!f){p.hidden=true;return}const k=dir+f.w.n;if(k!==clueKey){clueKey=k;clueOff=false}if(clueOff){p.hidden=true;return}p.hidden=false;
  const im=$('#im'),IW=im.naturalWidth,IH=im.naturalHeight,px=q=>[q[0]*IW,q[1]*IH,q[2]*IW,q[3]*IH],dpr=devicePixelRatio||1;
@@ -1221,7 +1222,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.84';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.85';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
