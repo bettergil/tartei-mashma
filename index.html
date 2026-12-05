@@ -215,7 +215,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.08</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.09</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1190,9 +1190,10 @@ function placeClue(){const p=$('#clueP'),vo=window.visualViewport?visualViewport
  p.style.margin='0';p.style.right='auto';p.style.left=Math.max(4,Math.min(vw-w-4,c.x*vw))+'px';p.style.top=(vo+Math.max(4,Math.min(vh-h-4,c.y*vh)))+'px'}
 // while solving, the page itself never scrolls: when the keyboard opens the bars stay at the top and the solver
 // shrinks to the part of the screen above the keyboard
-function fitSolver(){const S=$('#solver');if(!document.body.classList.contains('solving')){S.style.height='';S.style.transform='';return}
- if(scrollY||scrollX)scrollTo(0,0);const vv=window.visualViewport;if(!vv)return;const kb=vv.height<innerHeight*.85;S.style.height=kb?(vv.height-S.offsetTop)+'px':'';S.style.transform=vv.offsetTop?`translateY(${vv.offsetTop}px)`:''}
-{const f=()=>{fitSolver()};if(window.visualViewport){visualViewport.addEventListener('resize',f);visualViewport.addEventListener('scroll',f)}addEventListener('scroll',f,{passive:true});addEventListener('resize',f)}
+function fitSolver(){const S=$('#solver'),vv=window.visualViewport;if(!document.body.classList.contains('solving')||!vv){S.style.height='';return}
+ // only with the keyboard open: the solver ends where the keyboard starts (the page itself is left alone)
+ const kb=vv.height<innerHeight*.75;S.style.height=kb?Math.max(200,vv.height-S.getBoundingClientRect().top+0)+'px':''}
+{const f=()=>{fitSolver()};if(window.visualViewport)visualViewport.addEventListener('resize',f);addEventListener('resize',f)}
 {const pin=()=>placeClue();if(window.visualViewport){visualViewport.addEventListener('scroll',pin);visualViewport.addEventListener('resize',pin)}addEventListener('scroll',pin,{passive:true});addEventListener('resize',pin)}
 {const p=$('#clueP');let d=null;
  p.addEventListener('pointerdown',e=>{if(e.target.closest('#clueX'))return;const r=p.getBoundingClientRect();d={x:e.clientX,y:e.clientY,l:r.left,t:r.top,on:false,id:e.pointerId};try{p.setPointerCapture(e.pointerId)}catch{}});
@@ -1326,7 +1327,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.08';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.09';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
