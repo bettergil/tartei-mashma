@@ -156,7 +156,7 @@ body.cal #calp{display:flex}
 .sw{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
 a{color:var(--acc)}
 @media(max-width:600px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ttl{font-size:22px}.dock button{min-width:44px;min-height:48px;padding:3px 4px;font-size:10px}.dock .sep{display:none}}
-#solver{position:relative}#clueP{position:fixed;top:calc(env(safe-area-inset-top) + 4px);left:0;right:0;z-index:40;margin:0 auto;width:fit-content;background:#fff;border-radius:14px;box-shadow:0 6px 24px #0003,0 0 0 1px #0001;padding:8px 34px 8px 10px;max-width:calc(100% - 20px);display:flex;align-items:center}
+#solver{position:relative}#clueP{position:fixed;top:calc(env(safe-area-inset-top) + 4px);left:0;right:0;z-index:19;margin:0 auto;width:fit-content;background:#fff;border-radius:14px;box-shadow:0 6px 24px #0003,0 0 0 1px #0001;padding:8px 34px 8px 10px;max-width:calc(100% - 20px);display:flex;align-items:center}
 #clueP[hidden]{display:none}#clueC{display:block;max-width:100%}#clueX{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;border-radius:50%;background:var(--bg);color:var(--mute);font-size:13px}
 #clueS{position:absolute;bottom:4px;right:4px;width:28px;height:28px;border:0;border-radius:50%;background:#fef3c7;color:#b45309;display:grid;place-items:center}#clueS svg{width:17px;height:17px}
 #clueP{min-height:44px}
@@ -215,7 +215,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.02</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.03</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -224,11 +224,11 @@ body:not(.cal) .scw:has(#calp){display:none}
  <div class="filters">
   <div class="seg" role="group" aria-label="מיון"><button type="button" data-g="author" class="on">כותב</button><button type="button" data-g="date">תאריך</button><button type="button" data-g="pub">עיתון</button></div>
   <button type="button" id="fchip" hidden aria-label="ביטול הסינון"></button>
-  <div class="syncw"><button class="btn pri" id="syncB" type="button"><svg class="i"><use href="#i-sync"/></svg><span>סנכרן</span></button><div class="sub" id="last"></div></div>
+  <div class="syncw"><button class="btn pri" id="syncB" type="button"><svg class="i"><use href="#i-sync"/></svg><span>הורד</span></button><div class="sub" id="last"></div></div>
   <label class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="q" placeholder="חיפוש" aria-label="חיפוש"></label>
  </div>
 </header>
-<div id="syncMsg" hidden><svg class="i"><use href="#i-sync"/></svg><div><b id="smT">מסנכרן תשבצים…</b><span id="smS">זה יכול לקחת דקה-שתיים. אפשר להמשיך לפתור בינתיים.</span></div></div>
+<div id="syncMsg" hidden><svg class="i"><use href="#i-sync"/></svg><div><b id="smT">מוריד תשבצים…</b><span id="smS">זה יכול לקחת דקה-שתיים. אפשר להמשיך לפתור בינתיים.</span></div></div>
 <main id="lib"><p class="empty">טוען…</p></main>
 </div>
 
@@ -321,7 +321,7 @@ body:not(.cal) .scw:has(#calp){display:none}
   <section class="scard info">
    <h3>צעד אחר צעד</h3>
    <ol>
-    <li><b>סנכרן</b> – הכפתור הכחול ליד החיפוש מוריד את מה שנוסף מאז הפעם הקודמת.</li>
+    <li><b>הורד</b> – הכפתור הכחול ליד החיפוש מוריד את מה שנוסף מאז הפעם הקודמת.</li>
     <li>לוחצים על תשבץ כדי לפתוח אותו. "כותב", "תאריך" ו"עיתון" מסדרים את הרשימה; לחיצה ארוכה עליהם פותחת רשימה לבחירה – למשל להציג רק כותב אחד. מבטלים בלחיצה על התווית הכחולה שמופיעה לידם.</li>
     <li><b>הקלדה</b> – לוחצים על משבצת ומקלידים. לחיצה נוספת על אותה משבצת מחליפה בין מאוזן למאונך.</li>
     <li><b>עט</b> – כותבים בכתב יד, באצבע או בעט, גם בתשבצים בלי שלד.</li>
@@ -426,7 +426,7 @@ function render(){
  $('#fchip').hidden=!filt;if(filt)$('#fchip').innerHTML=`${{author:'כותב',pub:'עיתון',date:'תאריך'}[filt.k]}: <b>${esc(filt.k==='date'?fmt(filt.v):filt.v||'—')}</b> <span aria-hidden="true">✕</span>`;
  list.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(a.title||'').localeCompare(b.title||''));
  $('#cnt').textContent=puzzles.length?`${puzzles.length} תשבצים · ${puzzles.filter(p=>prog[p.id]?.done).length} נפתרו`:'תשבצי היגיון מהקבוצה';
- if(!list.length){$('#lib').innerHTML=`<p class="empty">${puzzles.length?'אין תשבצים שמתאימים לחיפוש או לסינון.':(syncing?'התשבצים בדרך…':'אין עדיין תשבצים. לחצו "סנכרן".')}</p>`;return}
+ if(!list.length){$('#lib').innerHTML=`<p class="empty">${puzzles.length?'אין תשבצים שמתאימים לחיפוש או לסינון.':(syncing?'התשבצים בדרך…':'אין עדיין תשבצים. לחצו "הורד".')}</p>`;return}
  const key=p=>group==='author'?(p.author||'כותב לא ידוע'):group==='pub'?(p.pub||'אחר'):p.date||'';
  const piles=new Map();list.forEach(p=>{const k=key(p);piles.has(k)||piles.set(k,[]);piles.get(k).push(p)});
  let keys=[...piles.keys()];if(group!=='date')keys.sort((a,b)=>piles.get(b).length-piles.get(a).length||a.localeCompare(b,'he'));
@@ -467,14 +467,14 @@ async function load(){const s=await run('getState');puzzles=s.puzzles||[];prog=s
 // first = the library is empty (first sign-in): a bigger message, and keep going while the server asks for another round
 
 async function doSync(first){if(syncing)return;if(!online()){toast('אין חיבור לאינטרנט');return}syncing=true;const b=$('#syncB');b.classList.add('spin');b.querySelector('span').textContent='מוריד…';
- $('#smT').textContent=first?'מורידים את התשבצים בפעם הראשונה…':'מסנכרן תשבצים…';
+ $('#smT').textContent=first?'מורידים את התשבצים בפעם הראשונה…':'מוריד תשבצים…';
  $('#smS').textContent=first?'זה לוקח כמה דקות. אל תסגרו את האפליקציה – התשבצים יופיעו כאן כשההורדה תסתיים.':'זה יכול לקחת דקה-שתיים. אפשר להמשיך לפתור בינתיים.';$('#syncMsg').hidden=false;render();
  let added=0,failed=0;
  try{for(let round=0;round<(first?4:1);round++){const r=await run('sync');await load();added+=r.added||0;failed+=r.failed||0;if(r.errors&&r.errors.length)console.warn(r.errors);
    if(!(r.errors||[]).some(e=>/הזמן נגמר/.test(e)))break;$('#smT').textContent='ממשיכים להוריד… ('+added+' עד עכשיו)'}
   toast(added?`נוספו ${added} תשבצים${failed?` (${failed} בלי תמונה)`:''}`:'אין תשבצים חדשים')}
  catch(e){toast('ההורדה נכשלה: '+(e&&e.message||e))}
- finally{syncing=false;$('#syncMsg').hidden=true;render();b.classList.remove('spin');b.querySelector('span').textContent='סנכרן'}}
+ finally{syncing=false;$('#syncMsg').hidden=true;render();b.classList.remove('spin');b.querySelector('span').textContent='הורד'}}
 // iOS sometimes drops the click when the finger moves a hair (the row can scroll sideways), so a short tap
 // is taken from the pointer itself; the click that may follow is ignored
 {const b=$('#syncB');let p=null,last=0;const go=()=>{last=Date.now();if(syncing){toast('הסנכרון כבר רץ – רגע…');return}doSync(!puzzles.length)};
@@ -1301,7 +1301,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.02';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.03';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
