@@ -215,7 +215,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.87</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.88</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -386,7 +386,7 @@ const LOCAL={
  async getThumbs(ids){const o={};for(const id of ids)o[id]=(await idb.get('img','t:'+id))||'';return o},
  async saveProgress(id,body){prog[id]=body;await idb.set('kv','prog',prog);enqueue('p:'+id,'progress',{id,state:body});return true},
  async saveTemplate(k,t){await idb.set('kv','tpl',tpl);enqueue('t:'+k,'tpl',{key:k,t});return true},
- async deletePuzzle(id){await idb.set('kv','lib',puzzles.filter(p=>p.id!==id));await idb.set('kv','prog',prog);['img','ink','ans'].forEach(s=>idb.del(s,id));idb.del('ans','o21:'+id);idb.del('img','t:'+id);enqueue('d:'+id,'del',{id});return true},
+ async deletePuzzle(id){await idb.set('kv','lib',puzzles.filter(p=>p.id!==id));await idb.set('kv','prog',prog);['img','ink','ans'].forEach(s=>idb.del(s,id));idb.del('ans','o22:'+id);idb.del('img','t:'+id);enqueue('d:'+id,'del',{id});return true},
  async uploadImage(id,name,dataUrl){const nid=await api('upload',{id,name,dataUrl});await storeImg(nid,dataUrl);await refresh(true);return nid},
  async getInk(id){let v=await idb.get('ink',id);if(v==null&&online()){try{v=await api('getInk',{id});if(v)await idb.set('ink',id,v)}catch{}}return v||''},
  async saveInk(id,json){await idb.set('ink',id,json);enqueue('i:'+id,'saveInk',{id,json});return true},
@@ -537,7 +537,7 @@ function cutNext(i,d){const w=wordOf(i,d),k=w.indexOf(i);return w.length>1&&k>=0
  Object.entries(cm).forEach(([k2,v])=>{inv[v]=k2});Object.entries(clueOf).forEach(([k2,v])=>{if(k2!=='_m'&&!(v in inv)&&!cm[k2])inv[v]=k2});
  const cl=cluesC.map((c,i)=>{const k2=inv[i];return c.num+(c.wide?'+':'')+(!c.num&&c.raw?' «'+c.raw+'»':'')+' ['+((c.col||0)+1)+'] → '+(k2?k2.slice(1)+(k2[0]==='h'?' מאוזן':' מאונך'):'✗')}).join('\n');
  const k=await pick(T.length||cluesC.length?'הגדרות שנמצאו ('+cluesC.length+'):\n'+cl+'\n\nחלוקות:\n'+T.filter(t=>t.length>1).map(line).join('\n'):'עוד לא נקראו ההגדרות מהתמונה.',[{t:'לקרוא מחדש מהתמונה'}]);
- if(k===0){const id=cur.id;idb.del('ans','o21:'+id);cutsT=null;cutsKey='';cuts={};cutsFor=id;drawGrid();toast('קורא את ההגדרות…');await loadCuts();toast(cutsT?'נקרא מחדש':'לא הצלחתי לקרוא')}})}
+ if(k===0){const id=cur.id;idb.del('ans','o22:'+id);cutsT=null;cutsKey='';cuts={};cutsFor=id;drawGrid();toast('קורא את ההגדרות…');await loadCuts();toast(cutsT?'נקרא מחדש':'לא הצלחתי לקרוא')}})}
 function toggleCut(i){if(isB(i)||st.mode==='ink')return;let d=dir;if(!cutNext(i,d)){d=d==='h'?'v':'h';if(!cutNext(i,d)){toast('אין משבצת אחרי זו במילה');return}}
  const key=st.rows+'|'+st.cols;if(st.mcutKey!==key){st.mcut={};st.mcutKey=key}const k=i+':'+d;
  const had=(allCuts()[i]||'').includes(d);if(st.mcut[k])delete st.mcut[k];else st.mcut[k]=1;sel=i;dir=d;save();drawGrid();
@@ -641,7 +641,7 @@ onDrag($('#wrap'),(x,y,t,touch)=>{if(touch||!cal||calMode!=='frame'||t.closest('
  rectMove,rectEnd);
 // the clue list is read with the grid blanked out, so a new frame means reading it again
 $('#calSave').onclick=()=>{let moved=true;try{moved=JSON.stringify(JSON.parse(calSnap).box)!==JSON.stringify(st.box)}catch{}
- calSnap=null;setCal(false);save();flush();toast('הכיול נשמר');if(moved&&cur&&st.mode!=='ink'){const id=cur.id;idb.del('ans','o21:'+id);cutsT=null;cutsKey='';cuts={};cutsFor=id;drawGrid();loadCuts()}};
+ calSnap=null;setCal(false);save();flush();toast('הכיול נשמר');if(moved&&cur&&st.mode!=='ink'){const id=cur.id;idb.del('ans','o22:'+id);cutsT=null;cutsKey='';cuts={};cutsFor=id;drawGrid();loadCuts()}};
 // cancel: everything goes back to how it was when calibration was opened
 $('#calCancel').onclick=()=>{if(calSnap){const keep=st.mode;st=JSON.parse(calSnap);st.mode=keep}calSnap=null;setCal(false);save();flush();drawGrid();toast('הכיול בוטל')};
 /* paint black/white: tap toggles, dragging keeps painting the same colour */
@@ -998,7 +998,9 @@ function ocrTuples(words,skip){
     if(cc&&cc.closed&&!brk&&/^[(\[]/.test(tx)&&/\p{L}/u.test(tx)){if(!/[)\]]$/.test(tx)||tx.length<3)cc.note=true}
     const lone=!isNum&&!brk&&cc&&cc.closed&&!cc.note&&/\p{L}/u.test(tx)&&!/^[(\[]/.test(tx)&&!/^[()]?\p{L}[()]?$/u.test(tx);
     if(cc&&cc.note&&/[)\]]$/.test(tx)&&!/^[(\[]/.test(tx))cc.note=false;
-    if(isNum||lone||odd){if(cc){const l=cc.r[cc.r.length-1];if(l){l.x0=Math.max(l.x0,w.x1+1);if(l.x1-l.x0<lh*.6)cc.r.pop()}}cc={num:isNum&&+core.replace(/\./g,'')<=40?+core.replace(/\./g,''):(isNum||odd)&&/^\.?(\d)\1\.?$/.test(core)?+core.replace(/\./g,'')[0]:0,raw:core.slice(0,8),wide:isNum&&core.replace(/\D/g,'').length===1&&(w.x1-w.x0)>1.6*(w.y1-w.y0),sec:down,col:colI,w:[],r:[{x0:lb.x0,x1:w.x1,y0:lb.y0,y1:lb.y1}]};clues.push(cc)}
+    // a clue number that was not read as one ("18." as ":8") is the first word of the line: it goes with the new clue
+    let carry=[];if(lone&&cc&&k>0&&L.w.slice(0,k).every(q=>!/[\p{L}()\[\]]/u.test(txt(q))&&txt(q).length<=5)){const n0=L.w.slice(0,k).filter(q=>/[\p{L}\p{N}()?!]/u.test(txt(q))&&(q.x1-q.x0)>(q.y1-q.y0)*.45).length;carry=n0?cc.w.splice(-n0):[]}
+    if(isNum||lone||odd){if(cc){const l=cc.r[cc.r.length-1];if(l){l.x0=Math.max(l.x0,(carry.length?lb.x1:w.x1)+1);if(l.x1-l.x0<lh*.6)cc.r.pop()}}cc={num:isNum&&+core.replace(/\./g,'')<=40?+core.replace(/\./g,''):(isNum||odd)&&/^\.?(\d)\1\.?$/.test(core)?+core.replace(/\./g,'')[0]:0,raw:core.slice(0,8),wide:isNum&&core.replace(/\D/g,'').length===1&&(w.x1-w.x0)>1.6*(w.y1-w.y0),sec:down,col:colI,w:carry,r:[{x0:lb.x0,x1:carry.length?lb.x1:w.x1,y0:lb.y0,y1:lb.y1}]};clues.push(cc)}
     if(cc&&/\d/.test(tx)&&!/\p{L}/u.test(tx)){const t2=tx.replace(/[;؛.,]+$/,''),a=/^[()]/.test(t2),b=/[()]$/.test(t2);// "(5)", or "(2," … "4)"
      if(a&&b&&t2.length>2)cc.closed=true;else if(a)cc.open=true;else if(b&&cc.open){cc.closed=true;cc.open=false}}
     if(cc&&/[\p{L}\p{N}()?!]/u.test(tx)&&(w.x1-w.x0)>(w.y1-w.y0)*.45)cc.w.push([w.x0,lb.y0,w.x1,lb.y1]);// not dots or dashes from a rule beside the text (tall and thin)
@@ -1073,7 +1075,7 @@ let cluesC=[],clueOf={},cutsT=null,cutsFor=null,cutsKey='',cuts={};const ocrBusy
 function loadTess(){return window.Tesseract?Promise.resolve():new Promise((res,rej)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';e.onload=res;e.onerror=rej;document.head.appendChild(e)})}
 async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK)return;const id=cur.id;
  if(cutsFor!==id){cutsFor=id;cutsT=null;cutsKey='';cluesC=[];noClues=false;solVis()}
- if(!cutsT){const c=await idb.get('ans','o21:'+id).catch(()=>null);if(cur?.id!==id)return;
+ if(!cutsT){const c=await idb.get('ans','o22:'+id).catch(()=>null);if(cur?.id!==id)return;
   if(c){cutsT=c.T.map(x=>Object.assign([...x.n],{num:x.num||0,sec:x.sec||0,col:x.col||0,ci:x.ci??-1},x.alt?{alt:Object.assign([...x.alt],{ci:x.ci??-1})}:{}));cluesC=c.C||[];noClues=cutsT.length<3&&cluesC.length<3;cutsKey='';drawGrid();solVis();return}}
  // the grid fills (almost) the whole picture: there is no room for a clue list – a תשחץ
  if(!cutsT&&st.box[2]*st.box[3]>.6){noClues=true;solVis();drawGrid();return}
@@ -1083,7 +1085,7 @@ async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK)return;const id=cur.i
   await loadTess();const wk=await Tesseract.createWorker('heb',1);let d;try{d=(await wk.recognize(cv,{},{blocks:true})).data}finally{wk.terminate()}
   const words=[];(d.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>(l.words||[]).forEach(wd=>words.push({...wd.bbox,s:(wd.symbols||[]).map(q=>({t:q.text,x0:q.bbox.x0,x1:q.bbox.x1}))})))));
   const T=ocrTuples(words,null),fr=q=>[q[0]/W,q[1]/H,q[2]/W,q[3]/H],C=(T.clues||[]).map(c=>({num:c.num,raw:c.raw,wide:c.wide,sec:c.sec,col:c.col,r:c.r.map(q=>fr([q.x0,q.y0,q.x1,q.y1])),w:(c.w||[]).map(fr)}));// clue places as fractions of the picture
-  await idb.set('ans','o21:'+id,{T:T.map(t=>({n:[...t],num:t.num||0,sec:t.sec||0,col:t.col||0,ci:t.ci??-1,alt:t.alt?[...t.alt]:null})),C});
+  await idb.set('ans','o22:'+id,{T:T.map(t=>({n:[...t],num:t.num||0,sec:t.sec||0,col:t.col||0,ci:t.ci??-1,alt:t.alt?[...t.alt]:null})),C});
   if(cur?.id===id){cutsT=T;cluesC=C;cutsKey='';noClues=T.length<3&&C.length<3;drawGrid();solVis()}}
  catch(e){console.warn('ocr',e)}finally{delete ocrBusy[id]}}
 function curCuts(){if(!cutsT||cutsFor!==cur?.id)return{};const key=st.rows+'|'+st.cols+'|'+st.black;if(key===cutsKey)return cuts;cutsKey=key;cuts={};
@@ -1100,7 +1102,9 @@ function findClue(){if(!cur||sel<0||cal||st.mode==='ink'||!cluesC.length)return 
 function showClue(){const p=$('#clueP'),f=findClue();if(!f){p.hidden=true;return}const k=dir+f.w.n;if(k!==clueKey){clueKey=k;clueOff=false}if(clueOff){p.hidden=true;return}p.hidden=false;
  const im=$('#im'),IW=im.naturalWidth,IH=im.naturalHeight,px=q=>[q[0]*IW,q[1]*IH,q[2]*IW,q[3]*IH],dpr=devicePixelRatio||1;
  const avail=Math.min(p.parentNode.clientWidth-24,680)-44,cv=$('#clueC'),g=cv.getContext('2d');
- const Wd=(f.c.w&&f.c.w.length?f.c.w:f.c.r).map(px);// words (or whole lines, for an older reading)
+ const W0=(f.c.w&&f.c.w.length?f.c.w:f.c.r).map(px),hh=W0.map(q=>q[3]-q[1]).sort((a,b)=>a-b)[W0.length>>1]||1;// words (or whole lines, for an older reading)
+ // one height for all (a line with a tall bracket or a stray mark would come out smaller)
+ const Wd=W0.map(q=>{const m=(q[1]+q[3])/2;return[q[0],Math.max(0,m-hh/2),q[2],Math.min(IH,m+hh/2)]});
  const ht=Math.min(30,Math.max(20,avail/14)),gap=ht*.28;
  // place the words right to left, starting a new row when the window is full
  const rows=[[]];let x=0;Wd.forEach(q=>{const w=(q[2]-q[0])*ht/(q[3]-q[1]);if(x&&x+w>avail){rows.push([]);x=0}rows[rows.length-1].push({q,w,x});x+=w+gap});
@@ -1236,7 +1240,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.87';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.88';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
