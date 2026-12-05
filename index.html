@@ -156,6 +156,9 @@ body.cal #calp{display:flex}
 .sw{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
 a{color:var(--acc)}
 @media(max-width:600px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ttl{font-size:22px}.dock button{min-width:44px;min-height:48px;padding:3px 4px;font-size:10px}.dock .sep{display:none}}
+#solver{position:relative}#clueP{position:absolute;z-index:6;left:50%;transform:translateX(-50%);background:#fff;border-radius:14px;box-shadow:0 6px 24px #0003,0 0 0 1px #0001;padding:8px 34px 8px 10px;max-width:calc(100% - 20px);display:flex;align-items:center}
+#clueP[hidden]{display:none}#clueC{display:block;max-width:100%}#clueX{position:absolute;top:4px;right:4px;width:26px;height:26px;border:0;border-radius:50%;background:var(--bg);color:var(--mute);font-size:13px}
+#clueP .clueO{display:none}#clueP.off{padding:6px 14px;cursor:pointer;background:var(--acc2);color:var(--acc);font:600 14px Rubik,system-ui,sans-serif}#clueP.off canvas,#clueP.off #clueX{display:none}#clueP.off .clueO{display:inline}
 /* compact bars: more room for the puzzle */
 .sbar{padding:6px 12px}.sbar h1{font-size:17px}.sbar .m{font-size:12px}
 .dock{padding:2px 6px}.dock button{min-height:44px;padding:3px 8px;font-size:10.5px}.dock button svg{width:20px;height:20px}
@@ -209,7 +212,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.61</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.62</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -263,6 +266,7 @@ body:not(.cal) .scw:has(#calp){display:none}
   <div class="hint" id="hintF">החזיקו את האצבע רגע על פינה של השלד, ואז גררו לפינה הנגדית – המסגרת תצויר לפי האצבע. גרירה רגילה מזיזה את התצוגה. אפשר לדייק בעזרת הנקודות האדומות; השורות, העמודות והמשבצות השחורות מזוהות לבד.</div>
   <div class="hint" id="hintC" hidden>הקשה על משבצת הופכת אותה משחורה ללבנה ולהפך. כדי לסמן כמה משבצות: החזיקו את האצבע רגע ואז גררו. גרירה רגילה מזיזה את התצוגה. <span class="legend"><i style="background:#16181d"></i>שחורה</span> <span class="legend"><i style="border:1px solid #dc2626"></i>לבנה</span></div>
  </div>
+ <div id="clueP" hidden><canvas id="clueC" aria-label="ההגדרה"></canvas><button type="button" id="clueX" aria-label="סגירת ההגדרה">✕</button><span class="clueO">הגדרה</span></div>
  <div id="stage">
   <div id="wrap"><img id="im" alt="התשבץ"><div id="ov"></div><canvas id="ink"></canvas><button type="button" id="qB" aria-label="הצגת התשובה למילה"><svg class="i"><use href="#i-eye"/></svg></button>
    <div class="h" data-k="tl"></div><div class="h" data-k="tr"></div><div class="h" data-k="bl"></div><div class="h" data-k="br"></div>
@@ -320,6 +324,7 @@ body:not(.cal) .scw:has(#calp){display:none}
     <li><b>עט</b> – כותבים בכתב יד, באצבע או בעט, גם בתשבצים בלי שלד.</li>
     <li><b>כיול</b> – כדי להקליד צריך שהשלד יתאים לתשבץ; בלי כיול נכון אי אפשר לעבוד במצב הקלדה (אפשר תמיד לכתוב בעט). אם הריבועים לא יושבים על התשבץ: בלשונית "מסגרת" מותחים את המסגרת בנקודות האדומות עד קצוות התשבץ, והשלד מזוהה לבד. בלשונית "משבצות" מקישים על משבצת כדי לסמן אותה כשחורה או לבנה.</li>
     <li><b>פתרון</b> – מציג את התשובה להגדרה המסומנת או את כל התשבץ (מאתר 14across, כשיש שם פתרון). האותיות מהפתרון יופיעו בירוק.</li>
+    <li><b>הגדרה</b> – כשבוחרים מילה בשלד, ההגדרה שלה מופיעה למעלה בחלון קטן, בדיוק כמו בעיתון. ✕ מקפל אותו לכפתור "הגדרה" שפותח אותו שוב.</li>
     <li>קו אדום קטן בין משבצות אומר שהתשובה היא כמה מילים, כמו (3,4). חסר קו או שהוא במקום הלא נכון? לחיצה ארוכה על משבצת מוסיפה קו אחריה (בכיוון ההקלדה), ולחיצה ארוכה נוספת מורידה אותו.</li>
     <li><b>נפתר</b> מסמן תשבץ שסיימתם; <b>מחיקה</b> מוציאה אותו מהרשימה.</li>
    </ol>
@@ -378,7 +383,7 @@ const LOCAL={
  async getThumbs(ids){const o={};for(const id of ids)o[id]=(await idb.get('img','t:'+id))||'';return o},
  async saveProgress(id,body){prog[id]=body;await idb.set('kv','prog',prog);enqueue('p:'+id,'progress',{id,state:body});return true},
  async saveTemplate(k,t){await idb.set('kv','tpl',tpl);enqueue('t:'+k,'tpl',{key:k,t});return true},
- async deletePuzzle(id){await idb.set('kv','lib',puzzles.filter(p=>p.id!==id));await idb.set('kv','prog',prog);['img','ink','ans'].forEach(s=>idb.del(s,id));idb.del('ans','o5:'+id);idb.del('img','t:'+id);enqueue('d:'+id,'del',{id});return true},
+ async deletePuzzle(id){await idb.set('kv','lib',puzzles.filter(p=>p.id!==id));await idb.set('kv','prog',prog);['img','ink','ans'].forEach(s=>idb.del(s,id));idb.del('ans','o6:'+id);idb.del('img','t:'+id);enqueue('d:'+id,'del',{id});return true},
  async uploadImage(id,name,dataUrl){const nid=await api('upload',{id,name,dataUrl});await storeImg(nid,dataUrl);await refresh(true);return nid},
  async getInk(id){let v=await idb.get('ink',id);if(v==null&&online()){try{v=await api('getInk',{id});if(v)await idb.set('ink',id,v)}catch{}}return v||''},
  async saveInk(id,json){await idb.set('ink',id,json);enqueue('i:'+id,'saveInk',{id,json});return true},
@@ -507,7 +512,7 @@ const isB=i=>st.black[i]==='1';
 function drawGrid(){if(!st)return;const ov=$('#ov'),[x,y,w,h]=st.box,R=st.rows,C=st.cols;
  Object.assign(ov.style,{left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%',gridTemplateColumns:(E=>E.slice(1).map((v,i)=>'minmax(0,'+(Math.max(.001,v-E[i])/(E.at(-1)-E[0])*100).toFixed(3)+'fr)').join(' '))(gx()),gridTemplateRows:(E=>E.slice(1).map((v,i)=>'minmax(0,'+(Math.max(.001,v-E[i])/(E.at(-1)-E[0])*100).toFixed(3)+'fr)').join(' '))(gy())});
  fontSize();const word=wordOf(sel,dir),cutMap=cal?{}:allCuts();let html='';for(let i=0;i<R*C;i++){const cl=['c'];if(isB(i))cl.push('b');if(i===sel)cl.push('s');else if(word.includes(i))cl.push('w');{const k=cutMap[i];if(k){if(k.includes('h'))cl.push('ch');if(k.includes('v'))cl.push('cv')}}let L=st.letters[i]||'';if(showSol&&sol&&sol[i]){L=sol[i];cl.push('sol')}else if(L&&st.rev&&st.rev[i])cl.push('r');html+=`<div class="${cl.join(' ')}" data-i="${i}">${esc(L)}</div>`}
- ov.innerHTML=html;$('#wrap').classList.toggle('cal',cal);
+ ov.innerHTML=html;$('#wrap').classList.toggle('cal',cal);showClue();
  const pos={tl:[x,y],tr:[x+w,y],bl:[x,y+h],br:[x+w,y+h]};$$('.h').forEach(e=>{const[a,b]=pos[e.dataset.k];e.style.left=a*100+'%';e.style.top=b*100+'%'});
  $('#dirB').innerHTML=dir==='h'?icon('h')+'<span>מאוזן</span>':icon('v')+'<span>מאונך</span>';placeKey();placeQ(word)}
 function wordOf(i,d){if(i<0||isB(i))return[];const C=st.cols,r=Math.floor(i/C),c=i%C,out=[i];
@@ -525,7 +530,7 @@ function cutNext(i,d){const w=wordOf(i,d),k=w.indexOf(i);return w.length>1&&k>=0
  const T=cutsT||[],L=d=>wordsList(d).map(w=>({w,L:w.cells.length})),r=T.length?alignTuples(T,L('h'),L('v')):{pairs:[]},got=new Map(r.pairs.map(([t,w])=>[t,w]));
  const line=t=>{const p=[...got].find(([x])=>x===t||x===t.alt);return (t.num||'?')+'. ('+[...t].reverse().join(',')+')'+(p?' → '+p[1].w.n+(p[1].w.d==='h'?' מאוזן':' מאונך'):' ✗')};
  const k=await pick(T.length?'מה נקרא מההגדרות:\n'+T.filter(t=>t.length>1).map(line).join('\n'):'עוד לא נקראו ההגדרות מהתמונה.',[{t:'לקרוא מחדש מהתמונה'}]);
- if(k===0){const id=cur.id;idb.del('ans','o5:'+id);cutsT=null;cutsKey='';cuts={};cutsFor=id;drawGrid();toast('קורא את ההגדרות…');await loadCuts();toast(cutsT?'נקרא מחדש':'לא הצלחתי לקרוא')}})}
+ if(k===0){const id=cur.id;idb.del('ans','o6:'+id);cutsT=null;cutsKey='';cuts={};cutsFor=id;drawGrid();toast('קורא את ההגדרות…');await loadCuts();toast(cutsT?'נקרא מחדש':'לא הצלחתי לקרוא')}})}
 function toggleCut(i){if(isB(i)||st.mode==='ink')return;let d=dir;if(!cutNext(i,d)){d=d==='h'?'v':'h';if(!cutNext(i,d)){toast('אין משבצת אחרי זו במילה');return}}
  const key=st.rows+'|'+st.cols;if(st.mcutKey!==key){st.mcut={};st.mcutKey=key}const k=i+':'+d;
  const had=(allCuts()[i]||'').includes(d);if(st.mcut[k])delete st.mcut[k];else st.mcut[k]=1;sel=i;dir=d;save();drawGrid();
@@ -629,7 +634,7 @@ onDrag($('#wrap'),(x,y,t,touch)=>{if(touch||!cal||calMode!=='frame'||t.closest('
  rectMove,rectEnd);
 // the clue list is read with the grid blanked out, so a new frame means reading it again
 $('#calSave').onclick=()=>{let moved=true;try{moved=JSON.stringify(JSON.parse(calSnap).box)!==JSON.stringify(st.box)}catch{}
- calSnap=null;setCal(false);save();flush();toast('הכיול נשמר');if(moved&&cur&&st.mode!=='ink'){const id=cur.id;idb.del('ans','o5:'+id);cutsT=null;cutsKey='';cuts={};cutsFor=id;drawGrid();loadCuts()}};
+ calSnap=null;setCal(false);save();flush();toast('הכיול נשמר');if(moved&&cur&&st.mode!=='ink'){const id=cur.id;idb.del('ans','o6:'+id);cutsT=null;cutsKey='';cuts={};cutsFor=id;drawGrid();loadCuts()}};
 // cancel: everything goes back to how it was when calibration was opened
 $('#calCancel').onclick=()=>{if(calSnap){const keep=st.mode;st=JSON.parse(calSnap);st.mode=keep}calSnap=null;setCal(false);save();flush();drawGrid();toast('הכיול בוטל')};
 /* paint black/white: tap toggles, dragging keeps painting the same colour */
@@ -941,15 +946,22 @@ function ocrTuples(words,skip){
  const cols=[...Array(gaps.length+1)].map(()=>[]);
  ws.forEach(w=>{const cx=(w.x0+w.x1)/2;let k=0;while(k<gaps.length&&cx>gaps[k])k++;cols[k].push(w)});
  const out=[],ord=a=>[...a].sort((x,y)=>y.x0-x.x0).map(n=>+n.d);let lastNum=0,down=0;
+ // each clue's place in the picture, line by line (for showing the clue itself above the grid)
+ const clues=[];let cc=null;
  cols.reverse().forEach(col=>{// right column first; lines top to bottom; right to left in a line
   col.sort((a,b)=>(a.y0+a.y1)-(b.y0+b.y1));const lines=[];
   col.forEach(w=>{const cy=(w.y0+w.y1)/2,L=lines[lines.length-1];if(L&&Math.abs(cy-L.cy)<lh*.5)L.w.push(w);else lines.push({cy,w:[w]})});
   lines.forEach(L=>{const sy=[];L.w.sort((a,b)=>b.x1-a.x1);
-   {const h=[...(L.w[0]?.s||[])].sort((a,b)=>b.x1-a.x1).map(q=>q.t).join('');if(/^[:\s]*מאונ/.test(h)&&L.w.length<=3)down=1}// the "מאונך:" heading opens a line of its own
+   const lb={x0:Math.min(...L.w.map(w=>w.x0)),x1:Math.max(...L.w.map(w=>w.x1)),y0:Math.min(...L.w.map(w=>w.y0)),y1:Math.max(...L.w.map(w=>w.y1))};
+   {const h=[...(L.w[0]?.s||[])].sort((a,b)=>b.x1-a.x1).map(q=>q.t).join('');if(/^[:\s]*מא(ונ|וז)/.test(h)&&L.w.length<=3){if(/מאונ/.test(h))down=1;cc=null;return}}// a "מאוזן:" / "מאונך:" heading line
+   if(cc)cc.r.push({...lb});
    L.w.forEach((w,k)=>{const tx=w.s.map(s=>s.t).join('');if(!tx.trim())return;
+    // a clue number starts a line or follows the end of the clue before it ("…(5) 6. …")
+    const prev=k?[...L.w[k-1].s].sort((a,b)=>b.x1-a.x1).map(q=>q.t).join(''):'',isNum=/^\.?\d{1,2}\.?$/.test(tx.trim())&&(!k||/[()؛;.]/.test(prev.slice(-1))||/^[()]/.test(prev));
+    if(isNum){if(cc){const l=cc.r[cc.r.length-1];if(l){l.x0=Math.max(l.x0,w.x1+1);if(l.x1-l.x0<lh*.6)cc.r.pop()}}cc={num:+tx.replace(/\./g,''),sec:down,r:[{x0:lb.x0,x1:w.x1,y0:lb.y0,y1:lb.y1}]};clues.push(cc)}
     // a word made only of digits and commas (not a clue number like "5.") may continue a tuple: (2, 3, 2, 4)
-    sy.push({t:' ',cont:/^[\d,.،()]+$/.test(tx)&&!/^\d+[.\]]$|^\.\d+$/.test(tx),num:/^\.?\d{1,2}\.?$/.test(tx.trim())?+tx.replace(/\./g,''):0});[...w.s].sort((a,b)=>b.x1-a.x1).forEach(s=>sy.push(s))});
-   for(let i=0;i<sy.length;i++){if(sy[i].num)lastNum=sy[i].num;if(!/[()]/.test(sy[i].t))continue;
+    sy.push({t:' ',cont:/^[\d,.،()]+$/.test(tx)&&!/^\d+[.\]]$|^\.\d+$/.test(tx),num:isNum?+tx.replace(/\./g,''):0,cl:cc});[...w.s].sort((a,b)=>b.x1-a.x1).forEach(s=>sy.push(s))});
+   let cl=null;for(let i=0;i<sy.length;i++){if(sy[i].t===' ')cl=sy[i].cl;if(sy[i].num)lastNum=sy[i].num;if(!/[()]/.test(sy[i].t))continue;
     const nums=[];let cur=null,j=i+1,keep=-1,keepAt=-1,seg=0;
     for(;j<sy.length;j++){const t=sy[j].t;
      if(/^\d$/.test(t)){if(cur&&cur.x0-sy[j].x1<lh*.25){cur.d=t+cur.d;cur.x0=sy[j].x0}else{cur={d:t,x0:sy[j].x0,seg};nums.push(cur)}}
@@ -959,8 +971,8 @@ function ocrTuples(words,skip){
     // words after the first one count only when the tuple closes; "(5,2) 5. מי…" — that 5 is the next clue's number
     if(j<0)continue;
     if(keep>=0&&(j<sy.length||sy[keepAt].num)){nums.length=keep;j=keepAt}// and read that number as the next clue's
-    const ok=a=>a.length&&a.every(n=>+n.d>0&&+n.d<30),alt=keep>=0?nums.slice(0,keep):null;if(ok(nums))out.push(Object.assign(ord(nums),{num:lastNum,sec:down},alt&&ok(alt)?{alt:ord(alt)}:{}));i=j-1}})});
- return out}
+    const ok=a=>a.length&&a.every(n=>+n.d>0&&+n.d<30),alt=keep>=0?nums.slice(0,keep):null;if(ok(nums))out.push(Object.assign(ord(nums),{num:lastNum,sec:down,ci:cl?clues.indexOf(cl):-1},alt&&ok(alt)?{alt:Object.assign(ord(alt),{ci:cl?clues.indexOf(cl):-1})}:{}));i=j-1}})});
+ out.clues=clues.filter(c=>c.r.length);return out}
 // T: tuples in reading order; A,D: word lengths of across/down by number → best alignment.
 // When the clue numbers were read too, each tuple goes to the word with its own number (the list restarts at
 // the second direction); otherwise the order and lengths are lined up.
@@ -989,22 +1001,40 @@ function alignTuples(T,A,D){
   const pairs=[];for(let i=m,j=k;i>0&&j>0;){if(B[i][j]===3){{const t=T[i-1],sm=a=>a.reduce((x,y)=>x+y,0);pairs.push([sm(t)===W[j-1].L?t:t.alt,W[j-1]])};i--;j--}else if(B[i][j]===1)i--;else j--}
   return{score:S[m][k],pairs}};
  const a=run([...A,...D]),b=run([...D,...A]);return a.score>=b.score?a:b}
-let cutsT=null,cutsFor=null,cutsKey='',cuts={};const ocrBusy={};
+let cluesC=[],clueOf={},cutsT=null,cutsFor=null,cutsKey='',cuts={};const ocrBusy={};
 function loadTess(){return window.Tesseract?Promise.resolve():new Promise((res,rej)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';e.onload=res;e.onerror=rej;document.head.appendChild(e)})}
 async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK)return;const id=cur.id;
  if(cutsFor!==id){cutsFor=id;cutsT=null;cutsKey=''}
- if(!cutsT){const c=await idb.get('ans','o5:'+id).catch(()=>null);if(cur?.id!==id)return;if(c){cutsT=c.map(x=>Object.assign([...x.n],{num:x.num||0,sec:x.sec||0},x.alt?{alt:x.alt}:{}));cutsKey='';drawGrid();return}}
+ if(!cutsT){const c=await idb.get('ans','o6:'+id).catch(()=>null);if(cur?.id!==id)return;
+  if(c){cutsT=c.T.map(x=>Object.assign([...x.n],{num:x.num||0,sec:x.sec||0,ci:x.ci??-1},x.alt?{alt:Object.assign([...x.alt],{ci:x.ci??-1})}:{}));cluesC=c.C||[];cutsKey='';drawGrid();return}}
  if(cutsT||ocrBusy[id]||!online()||st.box[2]*st.box[3]>.8)return;ocrBusy[id]=true;
  try{const im=$('#im'),k=Math.min(3,Math.max(1,2600/im.naturalWidth)),W=Math.round(im.naturalWidth*k),H=Math.round(im.naturalHeight*k),cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const g=cv.getContext('2d');g.drawImage(im,0,0,W,H);const[x,y,w,h]=st.box;g.fillStyle='#fff';g.fillRect((x-.01)*W,(y-.01)*H,(w+.02)*W,(h+.02)*H);// the grid's own numbers are not clues
   await loadTess();const wk=await Tesseract.createWorker('heb',1);let d;try{d=(await wk.recognize(cv,{},{blocks:true})).data}finally{wk.terminate()}
   const words=[];(d.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>(l.words||[]).forEach(wd=>words.push({...wd.bbox,s:(wd.symbols||[]).map(q=>({t:q.text,x0:q.bbox.x0,x1:q.bbox.x1}))})))));
-  const T=ocrTuples(words,null);if(T.length>=3)await idb.set('ans','o5:'+id,T.map(t=>({n:[...t],num:t.num||0,sec:t.sec||0,alt:t.alt||null})));// too few: try again next time
-  if(cur?.id===id){cutsT=T;cutsKey='';drawGrid()}}
+  const T=ocrTuples(words,null),C=(T.clues||[]).map(c=>({num:c.num,sec:c.sec,r:c.r.map(q=>[q.x0/W,q.y0/H,q.x1/W,q.y1/H])}));// clue places as fractions of the picture
+  if(T.length>=3)await idb.set('ans','o6:'+id,{T:T.map(t=>({n:[...t],num:t.num||0,sec:t.sec||0,ci:t.ci??-1,alt:t.alt?[...t.alt]:null})),C});// too few: try again next time
+  if(cur?.id===id){cutsT=T;cluesC=C;cutsKey='';drawGrid()}}
  catch(e){console.warn('ocr',e)}finally{delete ocrBusy[id]}}
 function curCuts(){if(!cutsT||cutsFor!==cur?.id)return{};const key=st.rows+'|'+st.cols+'|'+st.black;if(key===cutsKey)return cuts;cutsKey=key;cuts={};
  const L=d=>wordsList(d).map(w=>({w,L:w.cells.length})),res=alignTuples(cutsT,L('h'),L('v'));
- res.pairs.forEach(([t,{w}])=>{let n=0;t.slice(0,-1).forEach(k=>{n+=k;const c=w.cells[n-1];if(c!==undefined)cuts[c]=(cuts[c]||'')+w.d})});return cuts}
+ clueOf={};res.pairs.forEach(([t,{w}])=>{if(t.ci>=0)clueOf[w.d+w.n]=t.ci;let n=0;t.slice(0,-1).forEach(k=>{n+=k;const c=w.cells[n-1];if(c!==undefined)cuts[c]=(cuts[c]||'')+w.d})});return cuts}
+/* the selected word's clue, cut out of the picture exactly as printed (number and letter count included), in a
+   small window above the grid; ✕ folds it into a small "הגדרה" button that opens it again */
+let clueOff=(()=>{try{return localStorage.getItem('tm-clueoff')==='1'}catch{return false}})();
+function findClue(){if(!cur||sel<0||cal||st.mode==='ink'||!cluesC.length)return null;curCuts();
+ const w=wordsList(dir).find(w=>w.cells.includes(sel));if(!w)return null;let ci=clueOf[dir+w.n];
+ if(ci===undefined){const want=dir==='v'?1:0,head=cluesC.some(c=>c.sec);ci=cluesC.findIndex((c,i)=>c.num===w.n&&(head?c.sec===want:true));
+  if(!head&&ci>=0&&dir==='v'){const j=cluesC.findIndex((c,i)=>i>ci&&c.num===w.n);if(j>=0)ci=j}}
+ return ci>=0?{c:cluesC[ci],w}:null}
+function showClue(){const p=$('#clueP'),f=findClue();if(!f){p.hidden=true;return}p.hidden=false;p.style.top=($('#stage').offsetTop+6)+'px';p.classList.toggle('off',clueOff);if(clueOff)return;
+ const im=$('#im'),IW=im.naturalWidth,IH=im.naturalHeight,R=f.c.r.map(([a,b,c,d])=>[a*IW,b*IH,c*IW,d*IH]);
+ const maxW=Math.max(...R.map(q=>q[2]-q[0])),avail=Math.min(p.parentNode.clientWidth-80,640),sc=Math.min(avail/maxW,2.2),pad=2,dpr=devicePixelRatio||1;
+ const hs=R.map(q=>(q[3]-q[1])*sc+pad*2),cw=Math.ceil(maxW*sc),ch=Math.ceil(hs.reduce((a,b)=>a+b,0));
+ const cv=$('#clueC');cv.width=cw*dpr;cv.height=ch*dpr;cv.style.width=cw+'px';cv.style.height=ch+'px';const g=cv.getContext('2d');g.scale(dpr,dpr);g.fillStyle='#fff';g.fillRect(0,0,cw,ch);
+ let y=0;R.forEach((q,i)=>{const w=(q[2]-q[0])*sc,h=(q[3]-q[1])*sc;g.drawImage(im,q[0],q[1]-pad/sc,q[2]-q[0],q[3]-q[1]+2*pad/sc,cw-w,y,w,h+2*pad);y+=hs[i]})}// right-aligned, line under line
+$('#clueX').onclick=e=>{e.stopPropagation();clueOff=true;try{localStorage.setItem('tm-clueoff','1')}catch{}showClue()};
+$('#clueP').onclick=()=>{if(!clueOff)return;clueOff=false;try{localStorage.setItem('tm-clueoff','0')}catch{}showClue()};
 $('#qB').onclick=async()=>{if(await ask('אתה בטוח שאתה רוצה לראות את הפתרון להגדרה המסומנת?'))revealWord()};
 async function revealWord(){const cells=wordCells(sel,dir);
  let r;try{r=await answers()}catch{toast('הפנייה לאתר הפתרונות נכשלה');return}
@@ -1131,7 +1161,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.61';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.62';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
