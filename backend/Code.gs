@@ -306,9 +306,9 @@ function weeklyNear_(html, want) {
   if (list.length < 3) return '';
   var gaps = []; for (var i = 1; i < list.length; i++) gaps.push(day(list[i]) - day(list[i - 1]));
   gaps.sort(function (a, b) { return a - b; }); if (gaps[gaps.length >> 1] < 6) return '';
-  // the issue on or before the post (up to 6 days), or the next day at most
+  // the first issue on the site after the puzzle's date (up to 6 days later)
   var w = day(want), best = '', bd = 99;
-  list.forEach(function (x) { var d = w - day(x); if (d >= -1 && d <= 6 && Math.abs(d) < bd) { bd = Math.abs(d); best = x; } });
+  list.forEach(function (x) { var d = day(x) - w; if (d >= 0 && d <= 6 && d < bd) { bd = d; best = x; } });
   return best;
 }
 function ddmmyyyy_(iso) { var a = iso.split('-'); return a[2] + '/' + a[1] + '/' + a[0]; }
@@ -361,8 +361,8 @@ function fetchAnswers_(p) {
     var dd = ddmmyyyy_(want), pg = gotoDate_(jar, page, dd), hd2 = pg ? headingDate_(pg.html) : '';
     if (pg && (!hd2 || hd2 === want)) { page = pg; hd = hd2 || want; }
     else {
-      // a weekly puzzle is often posted to the group a few days after the paper: if the site lists this puzzle once
-      // a week, the issue of that week is the same puzzle
+      // a weekly puzzle the site lists under a later day of the same week: if the site lists this puzzle once a
+      // week, its next issue (up to 6 days later) is the same puzzle
       var near = weeklyNear_(page.html, want);
       if (!near) return { ok: false, msg: 'באתר אין עדיין פתרונות לתאריך ' + dd, title: best.text };
       if (near !== hd) { pg = gotoDate_(jar, page, ddmmyyyy_(near)); if (!pg) return { ok: false, msg: 'באתר אין עדיין פתרונות לתאריך ' + dd, title: best.text }; page = pg; }
