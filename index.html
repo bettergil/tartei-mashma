@@ -142,7 +142,7 @@ body.cal #calp{display:flex}
 .c.r{color:#15803d}.c.sol{color:#15803d}
 #qB{position:absolute;z-index:5;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:1.5px solid #fff;background:#f59e0b;color:#fff;box-shadow:0 1px 5px #0004;display:none;padding:0;place-items:center}
 #qB svg{width:15px;height:15px;stroke-width:2.4}
-#qB.show{display:none}.inkmode #qB,.cal #qB{display:none!important}
+#qB.show{display:grid}.inkmode #qB,.cal #qB{display:none!important}
 #modal{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:30;padding:20px}
 #modal.show{display:flex}
 #modal .box{background:var(--card);border-radius:20px;padding:22px;max-width:380px;width:100%;box-shadow:0 20px 60px #0005;text-align:center}
@@ -159,7 +159,7 @@ a{color:var(--acc)}
 #solver{position:relative}#clueP{position:relative;flex:none;z-index:6;margin:6px auto;width:fit-content;background:#fff;border-radius:14px;box-shadow:0 6px 24px #0003,0 0 0 1px #0001;padding:8px 34px 8px 10px;max-width:calc(100% - 20px);display:flex;align-items:center}
 #clueP[hidden]{display:none}#clueC{display:block;max-width:100%}#clueX{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;border-radius:50%;background:var(--bg);color:var(--mute);font-size:13px}
 #clueS{position:absolute;bottom:4px;right:4px;width:28px;height:28px;border:0;border-radius:50%;background:#fef3c7;color:#b45309;display:grid;place-items:center}#clueS svg{width:17px;height:17px}
-#clueP{min-height:66px}
+#clueP{min-height:44px}
 #clueP .clueO{display:none}#clueP.off{padding:6px 14px;cursor:pointer;background:var(--acc2);color:var(--acc);font:600 14px Rubik,system-ui,sans-serif}#clueP.off canvas,#clueP.off #clueX{display:none}#clueP.off .clueO{display:inline}
 /* compact bars: more room for the puzzle */
 .sbar{padding:6px 12px}.sbar h1{font-size:17px}.sbar .m{font-size:12px}
@@ -215,7 +215,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.69</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 3.70</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -269,9 +269,9 @@ body:not(.cal) .scw:has(#calp){display:none}
   <div class="hint" id="hintF">החזיקו את האצבע רגע על פינה של השלד, ואז גררו לפינה הנגדית – המסגרת תצויר לפי האצבע. גרירה רגילה מזיזה את התצוגה. אפשר לדייק בעזרת הנקודות האדומות; השורות, העמודות והמשבצות השחורות מזוהות לבד.</div>
   <div class="hint" id="hintC" hidden>הקשה על משבצת הופכת אותה משחורה ללבנה ולהפך. כדי לסמן כמה משבצות: החזיקו את האצבע רגע ואז גררו. גרירה רגילה מזיזה את התצוגה. <span class="legend"><i style="background:#16181d"></i>שחורה</span> <span class="legend"><i style="border:1px solid #dc2626"></i>לבנה</span></div>
  </div>
- <div id="clueP" hidden><canvas id="clueC" aria-label="ההגדרה"></canvas><button type="button" id="clueX" aria-label="סגירת ההגדרה">✕</button><button type="button" id="clueS" aria-label="הפתרון להגדרה הזאת"><svg class="i"><use href="#i-bulb"/></svg></button></div>
+ <div id="clueP" hidden><canvas id="clueC" aria-label="ההגדרה"></canvas><button type="button" id="clueX" aria-label="סגירת ההגדרה">✕</button></div>
  <div id="stage">
-  <div id="wrap"><img id="im" alt="התשבץ"><div id="ov"></div><canvas id="ink"></canvas><button type="button" id="qB" aria-label="הצגת התשובה למילה"><svg class="i"><use href="#i-eye"/></svg></button>
+  <div id="wrap"><img id="im" alt="התשבץ"><div id="ov"></div><canvas id="ink"></canvas><button type="button" id="qB" aria-label="הפתרון למילה"><svg class="i"><use href="#i-bulb"/></svg></button>
    <div class="h" data-k="tl"></div><div class="h" data-k="tr"></div><div class="h" data-k="bl"></div><div class="h" data-k="br"></div>
   </div>
   <div id="noimg" hidden>
@@ -327,7 +327,7 @@ body:not(.cal) .scw:has(#calp){display:none}
     <li><b>עט</b> – כותבים בכתב יד, באצבע או בעט, גם בתשבצים בלי שלד.</li>
     <li><b>כיול</b> – כדי להקליד צריך שהשלד יתאים לתשבץ; בלי כיול נכון אי אפשר לעבוד במצב הקלדה (אפשר תמיד לכתוב בעט). אם הריבועים לא יושבים על התשבץ: בלשונית "מסגרת" מותחים את המסגרת בנקודות האדומות עד קצוות התשבץ, והשלד מזוהה לבד. בלשונית "משבצות" מקישים על משבצת כדי לסמן אותה כשחורה או לבנה.</li>
     <li><b>פתרון</b> – מציג את התשובה להגדרה המסומנת או את כל התשבץ (מאתר 14across, כשיש שם פתרון). האותיות מהפתרון יופיעו בירוק.</li>
-    <li><b>הגדרה</b> – כשבוחרים מילה בשלד, ההגדרה שלה מופיעה למעלה בחלון קטן, בדיוק כמו בעיתון. ✕ מעלים אותו; בחירת מילה אחרת מציגה את ההגדרה שלה. הנורה 💡 בחלון מציגה את הפתרון של המילה הזאת.</li>
+    <li><b>הגדרה</b> – כשבוחרים מילה בשלד, ההגדרה שלה מופיעה למעלה בחלון קטן, בדיוק כמו בעיתון. ✕ מעלים אותו; בחירת מילה אחרת מציגה את ההגדרה שלה. הנורה 💡 הקטנה ליד המילה מציגה את הפתרון שלה.</li>
     <li>קו אדום קטן בין משבצות אומר שהתשובה היא כמה מילים, כמו (3,4). חסר קו או שהוא במקום הלא נכון? לחיצה ארוכה על משבצת מוסיפה קו אחריה (בכיוון ההקלדה), ולחיצה ארוכה נוספת מורידה אותו.</li>
     <li><b>נפתר</b> מסמן תשבץ שסיימתם; <b>מחיקה</b> מוציאה אותו מהרשימה.</li>
    </ol>
@@ -1058,7 +1058,6 @@ function showClue(){const p=$('#clueP'),f=findClue();if(!f){p.hidden=true;return
  const cw=Math.ceil(Math.min(avail,Math.max(...rows.map(r=>{const l=r[r.length-1];return l.x+l.w})))),ch=Math.ceil(rows.length*(ht+6));
  cv.width=cw*dpr;cv.height=ch*dpr;cv.style.width=cw+'px';cv.style.height=ch+'px';g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#fff';g.fillRect(0,0,cw,ch);
  rows.forEach((r,i)=>r.forEach(({q,w,x})=>g.drawImage(im,q[0],q[1],q[2]-q[0],q[3]-q[1],cw-x-w,i*(ht+6)+3,w,(q[3]-q[1])*sc)))}
-$('#clueS').onclick=async e=>{e.stopPropagation();if(await ask('אתה בטוח שאתה רוצה לראות את הפתרון להגדרה הזאת?'))revealWord()};$('#clueS').addEventListener('mousedown',e=>e.preventDefault());
 $('#clueX').onclick=e=>{e.stopPropagation();clueOff=true;showClue()};$('#clueX').addEventListener('mousedown',e=>e.preventDefault());
 $('#qB').onclick=async()=>{if(await ask('אתה בטוח שאתה רוצה לראות את הפתרון להגדרה המסומנת?'))revealWord()};
 async function revealWord(){const cells=wordCells(sel,dir);
@@ -1186,7 +1185,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.69';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='3.70';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
