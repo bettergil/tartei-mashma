@@ -215,7 +215,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.19</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.20</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -307,11 +307,7 @@ body:not(.cal) .scw:has(#calp){display:none}
   </section>
   <section class="scard">
    <h3>עזרה בפתרון</h3>
-   <small>מה יופיע בלחיצה על הנורה שליד המילה:</small>
-   <label class="hopt"><input type="checkbox" data-h="check"><span>בדיקה – האם מה שכתבתי נכון</span></label>
-   <label class="hopt"><input type="checkbox" data-h="letter"><span>הוסף אות – אות אחת שעוד חסרה</span></label>
-   <label class="hopt"><input type="checkbox" data-h="word"><span>הפתרון של כל ההגדרה</span></label>
-   <label class="hopt"><input type="checkbox" data-h="all"><span>הפתרון של כל התשבץ (בכפתור "פתרון")</span></label>
+   <label class="hopt"><input type="checkbox" id="helpAll"><span>להציג את תפריט העזרה (בדיקה, הוסף אות, פתרון)</span></label>
   </section>
   <section class="scard list">
    <button type="button" class="sitem upd" id="sReload" hidden><svg class="i"><use href="#i-sync"/></svg><span>יש גרסה חדשה – עדכון</span></button>
@@ -1226,7 +1222,7 @@ function fitSolver(){const S=$('#solver'),vv=window.visualViewport;if(!document.
  const end=e=>{if(!d)return;const was=d.on;d=null;if(was){save();e.preventDefault()}};p.addEventListener('pointerup',end);p.addEventListener('pointercancel',end);
  p.style.touchAction='none'}$('#clueX').addEventListener('mousedown',e=>e.preventDefault());
 // which kinds of help are offered (settings → "עזרה בפתרון"); all of them unless turned off
-document.querySelectorAll('.hopt input').forEach(c=>{c.checked=!!helpOn[c.dataset.h];c.onchange=()=>{helpOn[c.dataset.h]=c.checked?1:0;try{localStorage.setItem('tm-help',JSON.stringify(helpOn))}catch{}if(cur&&typeof solVis==='function')solVis();if(cur)drawGrid()}});
+{const c=$('#helpAll');c.checked=!!(helpOn.check||helpOn.letter||helpOn.word||helpOn.all);c.onchange=()=>{const v=c.checked?1:0;helpOn={check:v,letter:v,word:v,all:v};try{localStorage.setItem('tm-help',JSON.stringify(helpOn))}catch{}if(cur&&typeof solVis==='function')solVis();if(cur)drawGrid()}}// (one switch for the whole help menu)
 const fold=ch=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[ch]||ch);
 // the site's answer for the selected word, letter by letter (null when it has none)
 async function wordAnswer(){const cells=wordCells(sel,dir);let r;try{r=await answers()}catch{toast('הפנייה לאתר הפתרונות נכשלה');return null}
@@ -1369,7 +1365,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.19';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.20';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
