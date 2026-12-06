@@ -140,8 +140,8 @@ body.cal #calp{display:flex}
 .c{position:relative;min-width:0;min-height:0}#ov{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.c.ch::before,.c.cv::after{content:'';position:absolute;background:#e11d48;border-radius:3px;box-shadow:0 0 0 1px #fff}
 .c.ch::before{left:-2.5px;top:18%;bottom:18%;width:4px}.c.cv::after{bottom:-2.5px;left:18%;right:18%;height:4px}
 .c.r{color:#15803d}.c.sol{color:#15803d}
-#qB{position:absolute;z-index:5;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:1.5px solid #fff;background:#f59e0b;color:#fff;box-shadow:0 1px 5px #0004;display:none;padding:0;place-items:center}
-#qB svg{width:15px;height:15px;stroke-width:2.4}
+#qB{position:absolute;z-index:5;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid #fff;background:radial-gradient(circle at 35% 30%,#fde68a,#f59e0b 60%,#d97706);color:#7c2d12;box-shadow:0 2px 8px #0004,0 0 0 4px #f59e0b33;display:none;padding:0;place-items:center;cursor:pointer;transition:transform .12s}#qB:active{transform:scale(.9)}
+#qB svg{width:19px;height:19px;stroke-width:2.4}
 #qB.show{display:grid}.inkmode #qB,.cal #qB{display:none!important}
 #modal{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:30;padding:20px}
 #modal.show{display:flex}
@@ -215,7 +215,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.23</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.24</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -307,7 +307,7 @@ body:not(.cal) .scw:has(#calp){display:none}
   </section>
   <section class="scard">
    <h3>עזרה בפתרון</h3>
-   <label class="hopt"><input type="checkbox" id="helpAll"><span>להציג את תפריט העזרה (בדיקה, הוסף אות, פתרון)</span></label>
+   <label class="hopt"><input type="checkbox" id="helpAll"><span>להציג את הנורה שליד המילה (גישה מהירה לבדיקה, הוספת אות ופתרון). כפתור "פתרון" שבסרגל נשאר תמיד.</span></label>
   </section>
   <section class="scard list">
    <button type="button" class="sitem upd" id="sReload" hidden><svg class="i"><use href="#i-sync"/></svg><span>יש גרסה חדשה – עדכון</span></button>
@@ -1132,7 +1132,7 @@ function alignTuples(T,A,D){
   return{score:S[m][k],pairs}};
  const a=run([...A,...D]),b=run([...D,...A]);return a.score>=b.score?a:b}
 // no clues in the picture at all (a תשחץ): no solutions either, so the eye and the solution button are hidden
-let noClues=false;function solVis(){$('#solB').hidden=noClues||!(helpOn.check||helpOn.letter||helpOn.word||helpOn.all);if(noClues)$('#qB').classList.remove('show')}
+let noClues=false;function solVis(){$('#solB').hidden=noClues;if(noClues)$('#qB').classList.remove('show')}
 let cluesC=[],clueOf={},cutsT=null,cutsFor=null,cutsKey='',cuts={};const ocrBusy={};
 function loadTess(){return window.Tesseract?Promise.resolve():new Promise((res,rej)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';e.onload=res;e.onerror=rej;document.head.appendChild(e)})}
 async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK)return;const id=cur.id;
@@ -1234,7 +1234,7 @@ async function checkWord(){const a=await wordAnswer();if(!a)return;const{cells,L
 async function hintLetter(){const a=await wordAnswer();if(!a)return;const{cells,L}=a,empty=cells.map((c,k)=>k).filter(k=>!st.letters[cells[k]]&&L[k]);
  if(!empty.length){toast('אין מקום ריק במילה – אפשר לבדוק אותה');return}
  const k=empty[Math.floor(Math.random()*empty.length)];st.rev=st.rev||{};st.letters[cells[k]]=L[k];st.rev[cells[k]]=1;save();drawGrid()}
-$('#qB').onclick=async()=>{const o=[];if(helpOn.check)o.push({t:'בדיקה – האם מה שכתבתי נכון?',f:checkWord});if(helpOn.letter)o.push({t:'הוסף אות',f:hintLetter});if(helpOn.word)o.push({t:'הפתרון של כל ההגדרה',f:revealWord});
+$('#qB').onclick=async()=>{const o=[];o.push({t:'בדיקה – האם מה שכתבתי נכון?',f:checkWord});o.push({t:'הוסף אות',f:hintLetter});o.push({t:'הפתרון של כל ההגדרה',f:revealWord});
  if(!o.length)return;const k=await pick('עזרה במילה הזו',o.map(x=>({t:x.t})));if(k>=0)o[k].f()};
 async function revealWord(){const cells=wordCells(sel,dir);
  let r;try{r=await answers()}catch{toast('הפנייה לאתר הפתרונות נכשלה');return}
@@ -1243,9 +1243,8 @@ async function revealWord(){const cells=wordCells(sel,dir);
  st.rev=st.rev||{};cells.forEach((c,k)=>{if(L[k]){st.letters[c]=L[k];st.rev[c]=1}});save();drawGrid()}
 $('#solB').onclick=async()=>{if(showSol){showSol=false;$('#solB').classList.remove('on');drawGrid();return}
  const w=st.mode!=='ink'&&!cal&&sel>=0&&wordOf(sel,dir).length>1;
- const o=[];if(helpOn.check)o.push({t:w?'בדיקת ההגדרה המסומנת':'בדיקת ההגדרה המסומנת (בחרו קודם מילה)',off:!w,f:checkWord});if(helpOn.letter)o.push({t:w?'הוסף אות':'הוסף אות (בחרו קודם מילה)',off:!w,f:hintLetter});
- if(helpOn.word)o.push({t:w?'הפתרון של ההגדרה המסומנת':'הפתרון של ההגדרה המסומנת (בחרו קודם מילה)',off:!w,f:revealWord});if(helpOn.all)o.push({t:'הפתרון של כל התשבץ',f:null});
- if(!o.length){toast('כל אפשרויות העזרה כבויות בהגדרות');return}
+ const o=[];o.push({t:w?'בדיקת ההגדרה המסומנת':'בדיקת ההגדרה המסומנת (בחרו קודם מילה)',off:!w,f:checkWord});o.push({t:w?'הוסף אות':'הוסף אות (בחרו קודם מילה)',off:!w,f:hintLetter});
+ o.push({t:w?'הפתרון של ההגדרה המסומנת':'הפתרון של ההגדרה המסומנת (בחרו קודם מילה)',off:!w,f:revealWord});o.push({t:'הפתרון של כל התשבץ',f:null});
  const k=await pick('עזרה בפתרון',o.map(x=>({t:x.t,off:x.off})));
  if(k<0)return;if(o[k].f){o[k].f();return}
  if(!await ask('אתה בטוח שאתה רוצה לראות את הפתרון של כל התשבץ?'))return;
@@ -1365,7 +1364,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.23';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.24';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
