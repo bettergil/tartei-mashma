@@ -215,7 +215,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.26</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.27</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1236,6 +1236,7 @@ async function hintLetter(){const a=await wordAnswer();if(!a)return;const{cells,
  if(!empty.length){toast('אין מקום ריק במילה – אפשר לבדוק אותה');return}
  const k=empty[Math.floor(Math.random()*empty.length)];st.rev=st.rev||{};st.letters[cells[k]]=L[k];st.rev[cells[k]]=1;save();drawGrid()}
 $('#qB').onclick=async()=>{const o=[];o.push({t:'בדיקה – האם מה שכתבתי נכון?',f:checkWord});o.push({t:'הוסף אות',f:hintLetter});o.push({t:'הפתרון של כל ההגדרה',f:revealWord});
+ o.push({t:'להסתיר את כפתור ה-? (אפשר להחזיר בהגדרות)',f:()=>{helpOn={check:0,letter:0,word:0,all:0};try{localStorage.setItem('tm-help2',JSON.stringify(helpOn))}catch{}const c=$('#helpAll');if(c)c.checked=false;drawGrid();toast('הכפתור הוסתר. אפשר להחזיר אותו בהגדרות ← עזרה בפתרון',1)}});
  if(!o.length)return;const k=await pick('עזרה במילה הזו',o.map(x=>({t:x.t})));if(k>=0)o[k].f()};
 async function revealWord(){const cells=wordCells(sel,dir);
  let r;try{r=await answers()}catch{toast('הפנייה לאתר הפתרונות נכשלה');return}
@@ -1365,7 +1366,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.26';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.27';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
