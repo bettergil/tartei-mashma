@@ -103,7 +103,7 @@ body.cal #calp{display:flex}
 #key{position:fixed;left:0;top:0;opacity:0;width:20px;height:20px;font-size:16px;border:0;padding:0;z-index:-1}
 #noimg{max-width:520px;margin:40px auto;padding:24px;background:var(--card);border-radius:18px;box-shadow:var(--sh);direction:rtl}
 #noimg h3{font:700 22px "Frank Ruhl Libre",serif;margin:0 0 8px}
-.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:999px;font-size:14px;z-index:20;max-width:90vw;box-shadow:0 8px 30px #0003}
+.toast.strong{background:#000;color:#fff;font-weight:700;font-size:16px}.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:999px;font-size:14px;z-index:20;max-width:90vw;box-shadow:0 8px 30px #0003}
 .toast:empty{display:none}
 .spin svg,#syncMsg svg{animation:sp 1s linear infinite}
 #syncB{touch-action:manipulation}#syncB.press{transform:scale(.95);filter:brightness(.9)}
@@ -215,7 +215,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.17</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.18</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -367,7 +367,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let toastT;const toast=m=>{$('#toast').textContent=m;clearTimeout(toastT);if(m)toastT=setTimeout(()=>$('#toast').textContent='',3500)};
+let toastT;const toast=(m,strong)=>{const t=$('#toast');t.textContent=m;t.classList.toggle('strong',!!strong);clearTimeout(toastT);if(m)toastT=setTimeout(()=>{t.textContent='';t.classList.remove('strong')},strong?6500:3500)};
 /* ---------- storage: everything lives on the device (works offline) and syncs to the Google script when online ---------- */
 const API_URL='https://script.google.com/macros/s/AKfycbwJOYnYlXjuOZt3NFBVJWNp7RCw2-LP0iu8XAY_CmcxS9vPl97A-mc2T-EQOMezGs3T/exec';
 const idb=(()=>{let p;const mem={};const db=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('tartei',1);r.onupgradeneeded=()=>{['kv','img','ink','ans','q'].forEach(n=>r.result.createObjectStore(n))};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
@@ -1234,7 +1234,7 @@ async function wordAnswer(){const cells=wordCells(sel,dir);let r;try{r=await ans
 async function checkWord(){const a=await wordAnswer();if(!a)return;const{cells,L}=a,typed=cells.map(c=>st.letters[c]||'');
  if(!typed.some(Boolean)){toast('עוד לא כתבת כלום במילה הזו');return}
  const wrong=cells.some((c,k)=>typed[k]&&L[k]&&fold(typed[k])!==fold(L[k])),full=typed.every(Boolean);
- toast(wrong?'✗ לא – יש טעות במילה':full?'✓ כן – המילה נכונה!':'✓ כן – מה שכתבת עד עכשיו נכון')}
+ toast(wrong?'✗ לא – יש טעות במילה':full?'✓ כן – המילה נכונה!':'✓ כן – מה שכתבת עד עכשיו נכון',1)}
 async function hintLetter(){const a=await wordAnswer();if(!a)return;const{cells,L}=a,empty=cells.map((c,k)=>k).filter(k=>!st.letters[cells[k]]&&L[k]);
  if(!empty.length){toast('אין מקום ריק במילה – אפשר לבדוק אותה');return}
  const k=empty[Math.floor(Math.random()*empty.length)];st.rev=st.rev||{};st.letters[cells[k]]=L[k];st.rev[cells[k]]=1;save();drawGrid()}
@@ -1369,7 +1369,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.17';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.18';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
