@@ -215,7 +215,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.36</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.37</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -462,8 +462,8 @@ $$('.seg button').forEach(b=>{let T=null,long=0;
 $('#q').oninput=render;
 {const g=ls.get('tm-group');if(g){group=g;$$('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.g===g))}}
 function arm(btn,label){btn.classList.add('arm');const old=btn.innerHTML;btn.innerHTML=label;setTimeout(()=>{if(btn.classList.contains('arm')){btn.classList.remove('arm');btn.innerHTML=old}},3000);return old}
-async function del(id,btn){if(!btn.classList.contains('arm')){arm(btn,btn.closest('.dock')?icon('trash')+'<span>בטוח?</span>':'למחוק?');return false}
- btn.classList.remove('arm');try{await run('deletePuzzle',id);puzzles=puzzles.filter(p=>p.id!==id);delete prog[id];imgCache.delete(id);toast('התשבץ נמחק');return true}catch(e){toast('המחיקה נכשלה');return false}}
+async function del(id,btn){if(!await confirmOk('למחוק את התשבץ מהרשימה?'))return false;
+ try{await run('deletePuzzle',id);puzzles=puzzles.filter(p=>p.id!==id);delete prog[id];imgCache.delete(id);toast('התשבץ נמחק');return true}catch(e){toast('המחיקה נכשלה');return false}}
 $('#lib').onclick=async e=>{const n=e.target.closest('[data-nolast]');if(n){const id=n.dataset.nolast;try{localStorage.setItem('tm-nolast',id+':'+(prog[id]?.opened||''))}catch{}render();return}const d=e.target.closest('[data-del]');if(d){e.stopPropagation();if(await del(d.dataset.del,d))render();return}const c=e.target.closest('.card');if(c)openP(c.dataset.id)};
 $('#lib').onkeydown=e=>{if(e.key==='Enter'){const c=e.target.closest('.card');if(c)openP(c.dataset.id)}};
 function showLast(t){if(!t){$('#last').textContent='';return}const m=Math.round((Date.now()-new Date(t))/6e4);
@@ -578,7 +578,7 @@ key.addEventListener('beforeinput',e=>{e.preventDefault();if(e.inputType==='inse
 key.addEventListener('input',()=>{const v=key.value;key.value='';[...v].forEach(typeCh)});
 key.addEventListener('keydown',e=>{const m={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];
  if(m){e.preventDefault();move(...m)}else if(e.key==='Backspace'&&!e.isComposing&&!key.value){e.preventDefault();bksp()}else if(e.key===' '){e.preventDefault();dir=dir==='h'?'v':'h';drawGrid()}});
-$('#clrB').onclick=()=>{const b=$('#clrB');if(b.classList.contains('arm')){b.classList.remove('arm');showSol=false;$('#solB').classList.remove('on');b.innerHTML=icon('erase')+'<span>ניקוי</span>';if(st.mode==='ink'){pushUndo();ink.s=[];drawInk();saveInk()}else{st.letters=[];st.rev={}}st.done=false;$('#doneB').classList.remove('on');save();drawGrid()}else arm(b,icon('erase')+'<span>בטוח?</span>')};
+$('#clrB').onclick=async()=>{if(!await confirmOk('לנקות את כל מה שכתבת בתשבץ הזה?'))return;showSol=false;$('#solB').classList.remove('on');if(st.mode==='ink'){pushUndo();ink.s=[];drawInk();saveInk()}else{st.letters=[];st.rev={}}st.done=false;$('#doneB').classList.remove('on');save();drawGrid()};
 $('#doneB').onclick=()=>{st.done=!st.done;$('#doneB').classList.toggle('on',st.done);save();if(st.done)toast('כל הכבוד!')};
 
 /* calibration */
@@ -896,7 +896,7 @@ function blacks(P){P=P||pixels();if(!P)return;const R=st.rows,C=st.cols,m=[];for
 $('#autoB').onclick=()=>{if(autoGrid(false))setCal(true,'cells')};
 $('#tplB').onclick=()=>{const k=seriesKey(cur);tpl[k]={rows:st.rows,cols:st.cols,box:st.box,...(st.xs?{xs:st.xs,ys:st.ys}:{})};run('saveTemplate',k,tpl[k]).catch(()=>{});toast('נשמר כברירת מחדל לסדרה')};
 
-$('#delB').onclick=async()=>{if(await del(cur.id,$('#delB'))){$('#delB').innerHTML=icon('trash')+'<span>מחיקה</span>';document.body.classList.remove('solving','inkmode');fitSolver();cur=null;render()}};
+$('#delB').onclick=async()=>{if(await del(cur.id,$('#delB'))){document.body.classList.remove('solving','inkmode');fitSolver();cur=null;render()}};
 $('#oneBtn').onclick=()=>$('#one').click();
 $('#one').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('מעלה…');const rd=new FileReader();
  rd.onload=async()=>{try{await run('uploadImage',cur.id,f.name,rd.result);imgCache.delete(cur.id);delete thumbs[cur.id];cur.hasImage=true;openP(cur.id);toast('התמונה נשמרה')}catch{toast('ההעלאה נכשלה')}};rd.readAsDataURL(f)};
@@ -908,14 +908,15 @@ let showSol=false,sol=null;const ansCache={};
 // pick(text,[{t,off}]) → index of the chosen button, or -1 for ביטול
 // a long list scrolls inside the window and "ביטול" stays below it; a tap that is really the end of a scroll,
 // or the finger lifting from the long press that opened the window, does not choose anything
-function pick(text,opts){return new Promise(res=>{$('#mText').textContent=text;const row=$('#mRow');row.innerHTML='';row.classList.toggle('col',opts.length>1);
+function pick(text,opts,cancel){return new Promise(res=>{$('#mText').textContent=text;const row=$('#mRow');row.innerHTML='';row.classList.toggle('col',opts.length>1);
  const opened=Date.now();let scrolled=0;const done=v=>{$('#modal').classList.remove('show');row.innerHTML='';res(v)};
  const list=document.createElement('div');list.className=opts.length>4?'mlist':'mplain';list.addEventListener('scroll',()=>{scrolled=Date.now()},{passive:true});
  opts.forEach((o,k)=>{const b=document.createElement('button');b.type='button';b.className='btn pri';b.textContent=o.t;if(o.off){b.disabled=true;b.title=o.off}
   b.onclick=()=>{if(Date.now()-opened<450||Date.now()-scrolled<250)return;done(k)};list.appendChild(b)});
  row.appendChild(list);
- const n=document.createElement('button');n.type='button';n.className='btn';n.textContent='ביטול';n.onclick=()=>done(-1);row.appendChild(n);$('#modal').classList.add('show');list.scrollTop=0})}
+ const n=document.createElement('button');n.type='button';n.className='btn';n.textContent=cancel||'ביטול';n.onclick=()=>done(-1);row.appendChild(n);$('#modal').classList.add('show');list.scrollTop=0})}
 const ask=text=>pick(text,[{t:'כן, להציג'}]).then(k=>k===0);
+const confirmOk=text=>pick(text,[{t:'אשר'}],'בטל').then(k=>k===0);
 // clue numbers as printed: right-to-left, top-to-bottom; a cell gets a number when an across or down word starts there
 function numbering(){const R=st.rows,C=st.cols,num={};let n=0;
  for(let r=0;r<R;r++)for(let c=C-1;c>=0;c--){const i=r*C+c;if(isB(i))continue;
@@ -1381,7 +1382,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.36';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.37';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
