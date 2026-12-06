@@ -215,7 +215,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.35</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.36</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1244,7 +1244,7 @@ async function wordAnswer(){const cells=wordCells(sel,dir);let r;try{r=await ans
 async function checkWord(){const a=await wordAnswer();if(!a)return;const{cells,L}=a,typed=cells.map(c=>st.letters[c]||'');
  if(!typed.some(Boolean)){toast('עוד לא כתבת כלום במילה הזו');return}
  const wrong=cells.some((c,k)=>typed[k]&&L[k]&&fold(typed[k])!==fold(L[k])),full=typed.every(Boolean);
- toast(wrong?'✗ לא – יש טעות במילה':full?'✓ כן – המילה נכונה!':'✓ כן – מה שכתבת עד עכשיו נכון',1)}
+ toast(wrong?'✗ לא – יש טעות במילה':full?'✓ כן – הפתרון נכון!':'✓ כן – מה שכתבת עד עכשיו נכון',1)}
 async function hintLetter(){const a=await wordAnswer();if(!a)return;const{cells,L}=a,empty=cells.map((c,k)=>k).filter(k=>!st.letters[cells[k]]&&L[k]);
  if(!empty.length){toast('אין מקום ריק במילה – אפשר לבדוק אותה');return}
  // the cell the cursor is on first (when still empty), otherwise any empty cell of the word
@@ -1381,7 +1381,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.35';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.36';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
