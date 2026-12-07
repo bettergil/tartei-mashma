@@ -1,5 +1,5 @@
 // Offline support: the app files are kept on the device; the page itself is refreshed from the network when possible.
-const CACHE = 'tartei-v4.05';
+const CACHE = 'tartei-v4.38';
 const SHELL = ['./', 'index.html', 'version.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -12,7 +12,9 @@ self.addEventListener('fetch', e => {
     const saved = () => caches.match(r, { ignoreSearch: true }).then(m => m || caches.match('index.html'));
     const net = fetch(u.origin === location.origin ? new Request(r.url, { cache: 'no-store', credentials: 'same-origin' }) : r)
       .then(res => { if (res.ok) { const c = res.clone(); caches.open(CACHE).then(x => x.put(r.mode === 'navigate' ? 'index.html' : r, c)); } return res; });
-    e.respondWith(Promise.race([net, new Promise((_, no) => setTimeout(no, 5000))]).catch(() => saved().then(m => m || net)));
+    // (after "update" – the page address carries u= – the network copy is awaited however slow, so the new version arrives)
+    const upd = r.mode === 'navigate' && /[?&]u=\d/.test(u.search);
+    e.respondWith(upd ? net.catch(() => saved()) : Promise.race([net, new Promise((_, no) => setTimeout(no, 5000))]).catch(() => saved().then(m => m || net)));
     return;
   }
   // fonts etc.: saved copy first
