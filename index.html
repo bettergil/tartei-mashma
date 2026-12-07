@@ -215,7 +215,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.40</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.41</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1240,9 +1240,8 @@ function fitSolver(){const S=$('#solver'),vv=window.visualViewport;if(!document.
 {const c=$('#helpAll');c.checked=!!(helpOn.check||helpOn.letter||helpOn.word||helpOn.all);c.onchange=()=>{const v=c.checked?1:0;helpOn={check:v,letter:v,word:v,all:v};try{localStorage.setItem('tm-help2',JSON.stringify(helpOn))}catch{}if(cur&&typeof solVis==='function')solVis();if(cur)drawGrid()}}// (one switch for the whole help menu)
 const fold=ch=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[ch]||ch);
 // the site's answer for the selected word, letter by letter (null when it has none)
-// keep the "fetching" note on screen long enough to be seen, even when the answers are already saved
-const hold=t0=>new Promise(r=>setTimeout(r,Math.max(0,900-(Date.now()-t0))));
-async function wordAnswer(){const cells=wordCells(sel,dir);let r;toast('⏳ מביא את הפתרון מהאתר…',1);const t0=Date.now();try{r=await answers();await hold(t0)}catch{toast('הפנייה לאתר הפתרונות נכשלה');return null}
+// the "fetching" note shows only when the answers take a moment to arrive (not when they are already saved)
+async function wordAnswer(){const cells=wordCells(sel,dir);let r;const t0=setTimeout(()=>toast('⏳ מביא את הפתרון מהאתר…',1),300);try{r=await answers();clearTimeout(t0)}catch{clearTimeout(t0);toast('הפנייה לאתר הפתרונות נכשלה');return null}
  if(!r.ok){toast(r.msg||'אין תשובה באתר');return null}const L=buildSol(r).byWord[dir+cells[0]];if(!L){toast('אין תשובה למילה הזו באתר');return null}return{cells,L}}
 async function checkWord(){const a=await wordAnswer();if(!a)return;const{cells,L}=a,typed=cells.map(c=>st.letters[c]||'');
  if(!typed.some(Boolean)){toast('עוד לא כתבת כלום במילה הזו');return}
@@ -1256,7 +1255,7 @@ $('#qB').onclick=async()=>{const o=[];o.push({t:'בדיקה – האם מה שכ
  o.push({t:'להסתיר את כפתור ה-? (אפשר להחזיר בהגדרות)',f:()=>{helpOn={check:0,letter:0,word:0,all:0};try{localStorage.setItem('tm-help2',JSON.stringify(helpOn))}catch{}const c=$('#helpAll');if(c)c.checked=false;drawGrid();toast('הכפתור הוסתר. אפשר להחזיר אותו בהגדרות ← עזרה בפתרון',1)}});
  if(!o.length)return;const k=await pick('עזרה במילה הזו',o.map(x=>({t:x.t})));if(k>=0)o[k].f()};
 async function revealWord(){const cells=wordCells(sel,dir);
- let r;toast('⏳ מביא את הפתרון מהאתר…',1);const t0=Date.now();try{r=await answers();await hold(t0)}catch{toast('הפנייה לאתר הפתרונות נכשלה');return}
+ let r;const t0=setTimeout(()=>toast('⏳ מביא את הפתרון מהאתר…',1),300);try{r=await answers();clearTimeout(t0)}catch{clearTimeout(t0);toast('הפנייה לאתר הפתרונות נכשלה');return}
  if(!r.ok){toast(r.msg||'אין תשובה באתר');return}
  const L=buildSol(r).byWord[dir+cells[0]];if(!L){toast('אין תשובה למילה הזו באתר');return}
  st.rev=st.rev||{};cells.forEach((c,k)=>{if(L[k]){st.letters[c]=L[k];st.rev[c]=1}});save();drawGrid();toast('✓ הפתרון של ההגדרה הוצג',1)}
@@ -1268,7 +1267,7 @@ $('#solB').onclick=async()=>{if(showSol){showSol=false;$('#solB').classList.remo
  const k=await pick('עזרה בפתרון',o.map(x=>({t:x.t,off:x.off})));
  if(k<0)return;if(o[k].f){o[k].f();return}
  if(!await ask('אתה בטוח שאתה רוצה לראות את הפתרון של כל התשבץ?'))return;
- let r;toast('⏳ מביא את הפתרון מהאתר…',1);const t0=Date.now();try{r=await answers();await hold(t0)}catch{toast('הפנייה לאתר הפתרונות נכשלה');return}
+ let r;const t0=setTimeout(()=>toast('⏳ מביא את הפתרון מהאתר…',1),300);try{r=await answers();clearTimeout(t0)}catch{clearTimeout(t0);toast('הפנייה לאתר הפתרונות נכשלה');return}
  if(!r.ok){toast(r.msg||'אין פתרונות באתר לתשבץ הזה');return}
  const b=buildSol(r);sol=b.sol;showSol=true;$('#solB').classList.add('on');drawGrid();
  toast(b.bad>2?`מוצגות ${b.found} תשובות; ${b.bad} לא התאימו לשלד – כדאי לבדוק את הכיול`:`✓ מוצגות ${b.found} תשובות מהאתר – לחיצה נוספת מסתירה`,1)};
@@ -1384,7 +1383,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.40';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.41';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
