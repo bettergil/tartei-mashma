@@ -216,7 +216,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.55</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.56</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1405,7 +1405,7 @@ $('#setB').onclick=async()=>{flushNotes();$('#sUser').textContent=me?.user||'';$
   const ok=document.createElement('button');ok.type='button';ok.className='btn pri';ok.textContent='שלח';ok.onclick=()=>{if(!ta.value.trim()){ta.focus();return}done(ta.value.trim())};
   const no=document.createElement('button');no.type='button';no.className='btn';no.textContent='ביטול';no.onclick=()=>done(null);
   bar.append(ok,no);row.appendChild(bar);$('#modal').classList.add('show');setTimeout(()=>ta.focus(),50)})}
- $('#sNote').onclick=async()=>{const t=await noteBox();if(!t)return;ls.set('tm-noteq',[...Q(),{t,at:Date.now()}]);toast('תודה על ההערה! 🙏',1);flushNotes()}}addEventListener('online',()=>flushNotes());setTimeout(()=>{if((ls.get('tm-noteq')||[]).length)flushNotes()},5000);
+ $('#sNote').onclick=async()=>{const t=await noteBox();if(!t)return;ls.set('tm-noteq',[...Q(),{t:'מאת: '+(me?.user||'—')+'\n'+t,at:Date.now()}]);toast('תודה על ההערה! 🙏',1);flushNotes()}}addEventListener('online',()=>flushNotes());setTimeout(()=>{if((ls.get('tm-noteq')||[]).length)flushNotes()},5000);
 $('#sClose').onclick=()=>closeDlg();$('#sInfo').onclick=()=>dlg('dInfo');$('#iBack').onclick=()=>dlg('dSet');$('#iClose').onclick=$('#iDone').onclick=()=>closeDlg();
 $('#sCopyJ').onclick=async()=>{try{await navigator.clipboard.writeText(me.join||'');toast('הקוד הועתק')}catch{toast(me.join||'')}};
 $('#sShare').onclick=()=>$('#shareB').click();
@@ -1428,7 +1428,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.55';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.56';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
