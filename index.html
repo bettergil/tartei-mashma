@@ -148,7 +148,7 @@ body.cal #calp{display:flex}
 #modal .box{background:var(--card);border-radius:20px;padding:22px;max-width:380px;width:100%;box-shadow:0 20px 60px #0005;text-align:center}
 #modal p{margin:0 0 18px;font-size:17px;line-height:1.5}
 #mText{white-space:pre-line;max-height:60vh;overflow:auto}
-#modal .row{display:flex;gap:10px;justify-content:center}#modal .row.col{flex-direction:column;align-items:stretch}#modal .btn:disabled{opacity:.4}
+#modal .row{display:flex;gap:10px;justify-content:center}#modal .row.col{flex-direction:column;align-items:stretch}#modal .btn:disabled{opacity:.4}#modal .mchk{text-align:right;justify-content:flex-start}#modal .mchk.on{border-color:var(--acc);background:var(--acc2);color:var(--acc);font-weight:600}#modal .mbar{display:flex;gap:8px;margin-top:4px}#modal .mbar .btn{flex:1}
 #ink{position:absolute;left:0;top:0;width:100%;height:100%;z-index:4;border-radius:6px;pointer-events:none}
 .inkmode #ink{pointer-events:auto;touch-action:none}.inkmode #ov{pointer-events:none}.inkmode .h{display:none}
 .inkonly{display:none!important}.inkmode .inkonly{display:flex!important}.inkmode .typeonly{display:none!important}
@@ -215,7 +215,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.41</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.42</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -223,7 +223,7 @@ body:not(.cal) .scw:has(#calp){display:none}
  </div>
  <div class="filters">
   <div class="segw"><div class="seg" role="group" aria-label="מיון"><button type="button" data-g="author" class="on">כותב</button><button type="button" data-g="date">תאריך</button><button type="button" data-g="pub">עיתון</button></div>
-  <div class="seghint">לחיצה – מיון · לחיצה ארוכה – סינון</div></div>
+  <div class="seghint">לחיצה – מיון · לחיצה ארוכה – סינון (אפשר לסמן כמה)</div></div>
   <button type="button" id="fchip" hidden aria-label="ביטול הסינון"></button>
   <div class="syncw"><button class="btn pri" id="syncB" type="button"><svg class="i"><use href="#i-sync"/></svg><span>הורד</span></button><div class="sub" id="last"></div></div>
   <label class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="q" placeholder="חיפוש" aria-label="חיפוש"></label>
@@ -426,9 +426,9 @@ function progress(p){const g=prog[p.id];if(!g)return{pct:0,txt:'לא התחלת�
  const n=g.rows*g.cols,white=n-(g.black||'').split('').filter(c=>c==='1').length,f=(g.letters||[]).filter(Boolean).length;
  const pct=white?Math.min(100,Math.round(f/white*100)):0;return{pct,txt:f?pct+'%':'לא התחלתי'}}
 function render(){
- const q=$('#q').value.trim(),fv=p=>filt&&(filt.k==='date'?p.date||'':p[filt.k]||'');
- let list=puzzles.filter(p=>(!filt||fv(p)===filt.v)&&(!q||[p.author,p.pub,p.title].join(' ').includes(q)));
- $('#fchip').hidden=!filt;if(filt)$('#fchip').innerHTML=`${{author:'כותב',pub:'עיתון',date:'תאריך'}[filt.k]}: <b>${esc(filt.k==='date'?fmt(filt.v):filt.v||'—')}</b> <span aria-hidden="true">✕</span>`;
+ const q=$('#q').value.trim();
+ let list=puzzles.filter(p=>passF(p)&&(!q||[p.author,p.pub,p.title].join(' ').includes(q)));
+ $('#fchip').hidden=!filtOn();if(filtOn())$('#fchip').innerHTML=chipText()+' <span aria-hidden="true">✕</span>';
  list.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(a.title||'').localeCompare(b.title||''));
  $('#cnt').textContent=puzzles.length?`${puzzles.length} תשבצים · ${puzzles.filter(p=>prog[p.id]?.done).length} נפתרו`:'תשבצי היגיון מהקבוצה';
  if(!list.length){$('#lib').innerHTML=`<p class="empty">${puzzles.length?'אין תשבצים שמתאימים לחיפוש או לסינון.':(syncing?'התשבצים בדרך…':'אין עדיין תשבצים. לחצו "הורד".')}</p>`;return}
@@ -446,15 +446,38 @@ let thumbBusy=false;async function loadThumbs(list){if(thumbBusy)return;const ne
  thumbBusy=false}
 const days=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 function dayName(d){if(!d)return'ללא תאריך';const t=new Date(d+'T12:00');return isNaN(t)?d:`יום ${days[t.getDay()]}, ${fmt(d)}`}
-/* כותב / תאריך / עיתון: a tap groups the list as before; a longer press opens the list of writers (papers, dates)
-   to show only one of them. The filter shows as a chip next to the buttons; tapping the chip removes it. */
-var filt=ls.get('tm-filt')||null;
-async function pickFilter(k){const n=new Map();puzzles.forEach(p=>{const v=k==='date'?p.date||'':p[k]||'';n.set(v,(n.get(v)||0)+1)});
- let vals=[...n.keys()];vals.sort(k==='date'?(a,b)=>b.localeCompare(a):(a,b)=>n.get(b)-n.get(a)||a.localeCompare(b,'he'));
- if(!vals.length){toast('אין עדיין תשבצים');return}
- const i=await pick({author:'להציג רק את התשבצים של:',pub:'להציג רק את העיתון:',date:'להציג רק את התאריך:'}[k],vals.map(v=>({t:(k==='date'?dayName(v):v||'—')+' ('+n.get(v)+')'})));
- if(i<0)return;filt={k,v:vals[i]};ls.set('tm-filt',filt);render()}
-$('#fchip').onclick=()=>{filt=null;ls.set('tm-filt',null);render()};
+/* כותב / תאריך / עיתון: a tap groups the list as before; a longer press opens a filter: writers and papers with
+   several choices (any of the marked ones), the date as "the last N days". Filters of different kinds add up.
+   They show as one chip next to the buttons; tapping the chip removes them all. */
+var filt=(()=>{const f=ls.get('tm-filt2');if(f&&typeof f==='object')return{author:f.author||[],pub:f.pub||[],days:f.days||0};
+ const o=ls.get('tm-filt'),n={author:[],pub:[],days:0};if(o&&(o.k==='author'||o.k==='pub'))n[o.k]=[o.v];return n})();
+const filtOn=()=>filt.author.length||filt.pub.length||filt.days;
+const isoDay=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function passF(p){if(filt.author.length&&!filt.author.includes(p.author||''))return false;if(filt.pub.length&&!filt.pub.includes(p.pub||''))return false;
+ if(filt.days){if(!p.date)return false;if(p.date<isoDay(Date.now()-(filt.days-1)*864e5))return false}return true}
+const saveF=()=>{ls.set('tm-filt2',filt);render()};
+// a list to mark several lines in; resolves to the marked indexes, or null for ביטול
+function multiPick(text,opts){return new Promise(res=>{$('#mText').textContent=text;const row=$('#mRow');row.innerHTML='';row.classList.add('col');
+ const opened=Date.now();let scrolled=0;const done=v=>{$('#modal').classList.remove('show');row.innerHTML='';res(v)};const on=opts.map(o=>!!o.on);
+ const list=document.createElement('div');list.className=opts.length>4?'mlist':'mplain';list.addEventListener('scroll',()=>{scrolled=Date.now()},{passive:true});
+ const bs=opts.map((o,k)=>{const b=document.createElement('button');b.type='button';b.className='btn mchk';const paint=()=>{b.classList.toggle('on',on[k]);b.textContent=(on[k]?'☑ ':'☐ ')+o.t};paint();
+  b.onclick=()=>{if(Date.now()-opened<450||Date.now()-scrolled<250)return;on[k]=!on[k];paint()};list.appendChild(b);return paint});
+ row.appendChild(list);const bar=document.createElement('div');bar.className='mbar';
+ const ok=document.createElement('button');ok.type='button';ok.className='btn pri';ok.textContent='הצג';ok.onclick=()=>done(on.map((v,k)=>v?k:-1).filter(k=>k>=0));
+ const clr=document.createElement('button');clr.type='button';clr.className='btn';clr.textContent='נקה';clr.onclick=()=>{on.fill(false);bs.forEach(f=>f())};
+ const no=document.createElement('button');no.type='button';no.className='btn';no.textContent='ביטול';no.onclick=()=>done(null);
+ bar.append(ok,clr,no);row.appendChild(bar);$('#modal').classList.add('show');list.scrollTop=0})}
+const dayOpts=[[1,'היום'],[3,'3 ימים אחרונים'],[7,'שבוע אחרון'],[14,'שבועיים אחרונים'],[30,'חודש אחרון'],[0,'כל התאריכים']];
+async function pickFilter(k){if(!puzzles.length){toast('אין עדיין תשבצים');return}
+ if(k==='date'){const i=await pick('להציג תשבצים מ:',dayOpts.map(([d,t])=>({t:(filt.days===d?'✓ ':'')+t})));if(i<0)return;filt.days=dayOpts[i][0];saveF();return}
+ const n=new Map();puzzles.forEach(p=>{const v=p[k]||'';n.set(v,(n.get(v)||0)+1)});
+ const vals=[...n.keys()].sort((a,b)=>n.get(b)-n.get(a)||a.localeCompare(b,'he'));
+ const r=await multiPick(k==='author'?'להציג רק את הכותבים שסימנת:':'להציג רק את העיתונים שסימנת:',vals.map(v=>({t:(v||'—')+' ('+n.get(v)+')',on:filt[k].includes(v)})));
+ if(!r)return;filt[k]=r.map(i=>vals[i]);saveF()}
+function chipText(){const a=[],sh=(l)=>l.length>2?l.slice(0,2).map(v=>v||'—').join(', ')+' +'+(l.length-2):l.map(v=>v||'—').join(', ');
+ if(filt.author.length)a.push('כותב: <b>'+esc(sh(filt.author))+'</b>');if(filt.pub.length)a.push('עיתון: <b>'+esc(sh(filt.pub))+'</b>');
+ if(filt.days)a.push('<b>'+esc(dayOpts.find(d=>d[0]===filt.days)?.[1]||filt.days+' ימים')+'</b>');return a.join(' · ')}
+$('#fchip').onclick=()=>{filt={author:[],pub:[],days:0};saveF()};
 $$('.seg button').forEach(b=>{let T=null,long=0;
  const down=()=>{clearTimeout(T);T=setTimeout(()=>{T=null;long=Date.now();try{navigator.vibrate&&navigator.vibrate(12)}catch{}pickFilter(b.dataset.g)},500)},up=()=>{clearTimeout(T);T=null};
  b.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(e=>b.addEventListener(e,up));b.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1383,7 +1406,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.41';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.42';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
