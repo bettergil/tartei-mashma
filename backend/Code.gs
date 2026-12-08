@@ -436,30 +436,6 @@ function answersReport() {
   sh.autoResizeColumns(1, rows[0].length);
   Logger.log('הדוח: ' + ss.getUrl());
 }
-/** Run from the editor: for every puzzle the answers site lists, the oldest and newest dates it offers answers for.
-    Makes a Google Sheet (its link is in the log). */
-function answersDepth() {
-  var t0 = Date.now(), jar = {}, start = jarFetch_(jar, SITE + 'answers.php');
-  var fs = forms_(start.html, start.url).filter(function (f) { return f.selects.some(function (s) { return s.options.length > 5; }); });
-  if (!fs.length) { Logger.log('לא נמצאה רשימת התשבצים באתר'); return; }
-  var f = fs[0], sel = f.selects.filter(function (s) { return s.options.length > 5; })[0];
-  var rows = [['התשבץ באתר', 'התאריך הישן ביותר', 'התאריך החדש ביותר', 'מספר תאריכים', 'הערה']];
-  sel.options.forEach(function (o) {
-    if (!o.value) return;
-    if (Date.now() - t0 > 320e3) { rows.push([o.text, '', '', '', 'לא נבדק – נגמר הזמן']); return; }
-    try {
-      var ex = {}; ex[sel.name] = o.value; var pg = submit_(jar, f, ex), t = text_(pg.html), re = /(\d{1,2})\/(\d{1,2})\/(\d{4})/g, m, ds = {};
-      while ((m = re.exec(t))) ds[m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2)] = 1;
-      var l = Object.keys(ds).sort();
-      rows.push([o.text, l[0] || '', l[l.length - 1] || '', l.length, l.length ? '' : 'לא נמצאו תאריכים בעמוד']);
-    } catch (e) { rows.push([o.text, '', '', '', String(e)]); }
-  });
-  var ss = SpreadsheetApp.create('תרתי משמע – כמה אחורה יש פתרונות ' + Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'dd/MM/yyyy HH:mm'));
-  var sh = ss.getSheets()[0]; sh.setRightToLeft(true);
-  sh.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
-  sh.getRange(1, 1, 1, rows[0].length).setFontWeight('bold'); sh.setFrozenRows(1); sh.autoResizeColumns(1, rows[0].length);
-  Logger.log('הדוח: ' + ss.getUrl());
-}
 /** Run from the editor to check the answers for the newest puzzle (see the log). */
 function testAnswers() {
   var d = load_(), ids = Object.keys(d.puzzles).sort(function (a, b) { return (d.puzzles[b].date || '').localeCompare(d.puzzles[a].date || ''); });
