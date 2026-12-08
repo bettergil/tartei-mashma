@@ -37,8 +37,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .filters{max-width:1200px;margin:0 auto;padding:0 18px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
 .seg button{border:0;background:none;min-height:38px;padding:0 14px;border-radius:999px;color:var(--mute);font-weight:500}
-.seg button.on{background:var(--ink);color:var(--card)}.seg button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-#fchip{border:1px solid var(--acc);background:var(--acc2);color:var(--acc);border-radius:999px;min-height:38px;padding:0 14px;font:500 14px Rubik,system-ui,sans-serif;white-space:nowrap}#fchip[hidden]{display:none}
+.seg button.on{background:var(--ink);color:var(--card)}.seg button.f{color:var(--acc);font-weight:600}.seg button.f::before{content:'';display:inline-block;width:11px;height:11px;margin-inline-end:5px;vertical-align:-1px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4h18l-7 9v6l-4 2v-8z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4h18l-7 9v6l-4 2v-8z'/%3E%3C/svg%3E") center/contain no-repeat}.seg button.on.f{color:#9ec1ff}.seg button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#fchip{display:flex;align-items:center;gap:10px;text-align:right;line-height:1.35;padding-block:6px!important;max-width:100%;border:1px solid var(--acc);background:var(--acc2);color:var(--acc);border-radius:999px;min-height:38px;padding:0 14px;font:500 14px Rubik,system-ui,sans-serif;white-space:normal}#fchip .fl{display:flex;flex-direction:column}#fchip[hidden]{display:none}
 #modal .box{max-height:calc(100dvh - 40px);display:flex;flex-direction:column}#mRow.col{display:flex;flex-direction:column;min-height:0}
 .mplain{display:contents}#mRow.col .mplain{display:flex;flex-direction:column;gap:10px}
 .mlist{display:flex;flex-direction:column;gap:8px;overflow:auto;max-height:52dvh;overscroll-behavior:contain;padding:2px;margin-bottom:10px;-webkit-overflow-scrolling:touch}.mlist .btn{flex:none;min-height:42px}
@@ -216,7 +216,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.44</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.45</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -434,7 +434,7 @@ function progress(p){const g=prog[p.id];if(!g)return{pct:0,txt:'לא התחלת�
 function render(){
  const q=$('#q').value.trim();
  let list=puzzles.filter(p=>passF(p)&&(!q||[p.author,p.pub,p.title].join(' ').includes(q)));
- $('#fchip').hidden=!filtOn();if(filtOn())$('#fchip').innerHTML=chipText()+' <span aria-hidden="true">✕</span>';
+ $('#fchip').hidden=!filtOn();$$('.seg button').forEach(b=>b.classList.toggle('f',b.dataset.g==='date'?!!filt.days:!!filt[b.dataset.g].length));if(filtOn())$('#fchip').innerHTML=chipText()+' <span aria-hidden="true">✕</span>';
  list.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(a.title||'').localeCompare(b.title||''));
  $('#cnt').textContent=puzzles.length?`${puzzles.length} תשבצים · ${puzzles.filter(p=>prog[p.id]?.done).length} נפתרו`:'תשבצי היגיון מהקבוצה';
  if(!list.length){$('#lib').innerHTML=`<p class="empty">${puzzles.length?'אין תשבצים שמתאימים לחיפוש או לסינון.':(syncing?'התשבצים בדרך…':'אין עדיין תשבצים. לחצו "הורד".')}</p>`;return}
@@ -480,9 +480,9 @@ async function pickFilter(k){if(!puzzles.length){toast('אין עדיין תשב
  const vals=[...n.keys()].sort((a,b)=>n.get(b)-n.get(a)||a.localeCompare(b,'he'));
  const r=await multiPick(k==='author'?'להציג רק את הכותבים שסימנת:':'להציג רק את העיתונים שסימנת:',vals.map(v=>({t:(v||'—')+' ('+n.get(v)+')',on:filt[k].includes(v)})));
  if(!r)return;filt[k]=r.map(i=>vals[i]);saveF()}
-function chipText(){const a=[],sh=(l)=>l.length>2?l.slice(0,2).map(v=>v||'—').join(', ')+' +'+(l.length-2):l.map(v=>v||'—').join(', ');
+function chipText(){const a=[],sh=l=>l.map(v=>v||'—').join(', ');
  if(filt.author.length)a.push('כותב: <b>'+esc(sh(filt.author))+'</b>');if(filt.pub.length)a.push('עיתון: <b>'+esc(sh(filt.pub))+'</b>');
- if(filt.days)a.push('<b>'+esc(dayOpts.find(d=>d[0]===filt.days)?.[1]||filt.days+' ימים')+'</b>');return a.join(' · ')}
+ if(filt.days)a.push('<b>'+esc(dayOpts.find(d=>d[0]===filt.days)?.[1]||filt.days+' ימים')+'</b>');return '<span class="fl">'+a.map(x=>'<span>'+x+'</span>').join('')+'</span>'}
 $('#fchip').onclick=()=>{filt={author:[],pub:[],days:0};saveF()};
 $$('.seg button').forEach(b=>{let T=null,long=0;
  const down=()=>{clearTimeout(T);T=setTimeout(()=>{T=null;long=Date.now();try{navigator.vibrate&&navigator.vibrate(12)}catch{}pickFilter(b.dataset.g)},500)},up=()=>{clearTimeout(T);T=null};
@@ -1423,7 +1423,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.44';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.45';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
