@@ -216,7 +216,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.52</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.53</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -427,9 +427,12 @@ const icon=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 function progress(p){const g=prog[p.id];if(!g)return{pct:0,txt:'לא התחלתי'};if(g.done)return{pct:100,txt:'נפתר',done:1};if(g.mode==='ink')return{pct:g.inked?50:0,txt:g.inked?'כתב יד':'לא התחלתי'};
  const n=g.rows*g.cols,white=n-(g.black||'').split('').filter(c=>c==='1').length,f=(g.letters||[]).filter(Boolean).length;
  const pct=white?Math.min(100,Math.round(f/white*100)):0;return{pct,txt:f?pct+'%':'לא התחלתי'}}
-// the paper a puzzle series appears in: the list groups and filters by paper (גלריה → הארץ), the card keeps the series name
+// the paper a puzzle series appears in: lists of papers keep each paper's series right after it (הארץ, גלריה, תשחץ הארץ…)
 const pubOf=[[/גלריה/,'הארץ'],[/תשחץ/,'הארץ'],[/הפוך\s*על\s*הפוך/,'ידיעות אחרונות'],[/תרתי\s*משמע/,'ידיעות אחרונות']];
 const paperOf=v=>{const m=v&&pubOf.find(([r])=>r.test(v));return m?m[1]:v};
+// papers together: by the paper's total count, the paper itself first, then its series
+const paperSort=(vals,cnt)=>{const tot=new Map();vals.forEach(v=>{const P=paperOf(v)||'';tot.set(P,(tot.get(P)||0)+cnt(v))});
+ return vals.sort((a,b)=>{const A=paperOf(a)||'',B=paperOf(b)||'';return tot.get(B)-tot.get(A)||A.localeCompare(B,'he')||(a!==A)-(b!==B)||cnt(b)-cnt(a)||a.localeCompare(b,'he')})};
 function render(){
  const q=$('#q').value.trim();
  let list=puzzles.filter(p=>passF(p)&&(!q||[p.author,p.pub,paperOf(p.pub),p.title].join(' ').includes(q)));
@@ -437,12 +440,12 @@ function render(){
  list.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(a.title||'').localeCompare(b.title||''));
  $('#cnt').textContent=puzzles.length?`${puzzles.length} תשבצים · ${puzzles.filter(p=>prog[p.id]?.done).length} נפתרו`:'תשבצי היגיון מהקבוצה';
  if(!list.length){$('#lib').innerHTML=`<p class="empty">${puzzles.length?'אין תשבצים שמתאימים לחיפוש או לסינון.':(syncing?'התשבצים בדרך…':'אין עדיין תשבצים. לחצו "הורד".')}</p>`;return}
- const key=p=>group==='author'?(p.author||'כותב לא ידוע'):group==='pub'?(paperOf(p.pub)||'אחר'):p.date||'';
+ const key=p=>group==='author'?(p.author||'כותב לא ידוע'):group==='pub'?(p.pub||'אחר'):p.date||'';
  const piles=new Map();list.forEach(p=>{const k=key(p);piles.has(k)||piles.set(k,[]);piles.get(k).push(p)});
- let keys=[...piles.keys()];if(group!=='date')keys.sort((a,b)=>piles.get(b).length-piles.get(a).length||a.localeCompare(b,'he'));
+ let keys=[...piles.keys()];if(group==='pub')paperSort(keys,k=>piles.get(k).length);else if(group!=='date')keys.sort((a,b)=>piles.get(b).length-piles.get(a).length||a.localeCompare(b,'he'));
  // the puzzle opened last (on any device) and not finished yet comes first, under "להמשיך"
  const lastId=Object.keys(prog).filter(id=>prog[id]?.opened&&!prog[id]?.done&&puzzles.some(p=>p.id===id)).sort((a,b)=>prog[b].opened-prog[a].opened)[0];
- const cardH=p=>{const g=progress(p);const t=thumbs[p.id];return `<div class="card${g.done?' done':''}" role="button" tabindex="0" data-id="${esc(p.id)}"><div class="thumb" data-t="${esc(p.id)}" ${t?`style="background-image:url('${t}')"`:''}>${t?'':p.hasImage?'':'אין תמונה'}</div><button type="button" class="del" data-del="${esc(p.id)}" aria-label="מחיקה">${icon('trash')}</button><div class="cb"><b>${esc(p.title)}</b><div class="m">${esc(group==='author'?(p.pub||''):group==='pub'&&paperOf(p.pub)!==p.pub?[p.pub,p.author].filter(Boolean).join(' · '):p.author||'')} · ${esc(p.dateLabel||fmt(p.date))}</div><div class="prog"><span class="bar"><i style="width:${g.pct}%"></i></span><span>${g.txt}</span></div></div></div>`};
+ const cardH=p=>{const g=progress(p);const t=thumbs[p.id];return `<div class="card${g.done?' done':''}" role="button" tabindex="0" data-id="${esc(p.id)}"><div class="thumb" data-t="${esc(p.id)}" ${t?`style="background-image:url('${t}')"`:''}>${t?'':p.hasImage?'':'אין תמונה'}</div><button type="button" class="del" data-del="${esc(p.id)}" aria-label="מחיקה">${icon('trash')}</button><div class="cb"><b>${esc(p.title)}</b><div class="m">${esc(group==='author'?(p.pub||''):p.author||'')} · ${esc(p.dateLabel||fmt(p.date))}</div><div class="prog"><span class="bar"><i style="width:${g.pct}%"></i></span><span>${g.txt}</span></div></div></div>`};
  let hide='';try{hide=localStorage.getItem('tm-nolast')||''}catch{}
  const lastP=lastId&&!q&&hide!==lastId+':'+prog[lastId].opened&&puzzles.find(p=>p.id===lastId);
  $('#lib').innerHTML=(lastP?`<section class="pile last"><h2>להמשיך מאיפה שהפסקתם<button type="button" class="nolast" data-nolast="${esc(lastP.id)}">לא מעוניין</button></h2><div class="cards">${cardH(lastP)}</div></section>`:'')+keys.map(k=>{const ps=piles.get(k);return `<section class="pile"><h2>${esc(group==='date'?dayName(k):k)}<span class="chip">${ps.length}</span></h2><div class="cards">${ps.map(cardH).join('')}</div></section>`}).join(''); loadThumbs(list)}
@@ -458,7 +461,7 @@ var filt=(()=>{const f=ls.get('tm-filt2');if(f&&typeof f==='object')return{autho
  const o=ls.get('tm-filt'),n={author:[],pub:[],days:0};if(o&&(o.k==='author'||o.k==='pub'))n[o.k]=[o.v];return n})();
 const filtOn=()=>filt.author.length||filt.pub.length||filt.days;
 const isoDay=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-function passF(p){if(filt.author.length&&!filt.author.includes(p.author||''))return false;if(filt.pub.length&&!filt.pub.includes(paperOf(p.pub)||''))return false;
+function passF(p){if(filt.author.length&&!filt.author.includes(p.author||''))return false;if(filt.pub.length&&!filt.pub.includes(p.pub||''))return false;
  if(filt.days){if(!p.date)return false;if(p.date<isoDay(Date.now()-(filt.days-1)*864e5))return false}return true}
 const saveF=()=>{ls.set('tm-filt2',filt);render()};
 // a list to mark several lines in; resolves to the marked indexes, or null for ביטול
@@ -475,8 +478,8 @@ function multiPick(text,opts){return new Promise(res=>{$('#mText').textContent=t
 const dayOpts=[[1,'היום'],[3,'3 ימים אחרונים'],[7,'שבוע אחרון'],[14,'שבועיים אחרונים'],[30,'חודש אחרון'],[0,'כל התאריכים']];
 async function pickFilter(k){if(!puzzles.length){toast('אין עדיין תשבצים');return}
  if(k==='date'){const i=await pick('להציג תשבצים מ:',dayOpts.map(([d,t])=>({t:(filt.days===d?'✓ ':'')+t})));if(i<0)return;filt.days=dayOpts[i][0];saveF();return}
- const n=new Map();puzzles.forEach(p=>{const v=(k==='pub'?paperOf(p.pub):p[k])||'';n.set(v,(n.get(v)||0)+1)});
- const vals=[...n.keys()].sort((a,b)=>n.get(b)-n.get(a)||a.localeCompare(b,'he'));
+ const n=new Map();puzzles.forEach(p=>{const v=p[k]||'';n.set(v,(n.get(v)||0)+1)});
+ const vals=k==='pub'?paperSort([...n.keys()],v=>n.get(v)):[...n.keys()].sort((a,b)=>n.get(b)-n.get(a)||a.localeCompare(b,'he'));
  const r=await multiPick(k==='author'?'להציג רק את הכותבים שסימנת:':'להציג רק את העיתונים/המקורות שסימנת:',vals.map(v=>({t:(v||'—')+' ('+n.get(v)+')',on:filt[k].includes(v)})));
  if(!r)return;filt[k]=r.map(i=>vals[i]);saveF()}
 function chipText(){const a=[],sh=l=>l.map(v=>v||'—').join(', ');
@@ -1423,7 +1426,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.52';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.53';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
