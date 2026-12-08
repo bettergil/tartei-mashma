@@ -216,7 +216,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.46</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.47</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1394,14 +1394,14 @@ $('#setB').onclick=async()=>{loadNotes();$('#sUser').textContent=me?.user||'';$(
    and without a connection it waits on the device until the next time */
 {const ta=$('#notes'),st0=$('#nStat');let N=ls.get('tm-notes')||{t:'',dirty:0,url:''},T=null,busy=false;
  const show=m=>{st0.textContent=m};const link=u=>{if(u)N.url=u};
- const err=e=>/unknown action/.test(e&&e.message||'')?'נשמר במכשיר. כדי לשמור בדרייב צריך לעדכן את קוד השרת':'נשמר במכשיר; יישמר בדרייב כשיהיה חיבור';
- async function push(){if(busy){clearTimeout(T);T=setTimeout(push,800);return}busy=true;const t=N.t;show('שומר בדרייב…');
-  try{const r=await api('saveNotes',{t});link(r.url);if(N.t===t)N.dirty=0;ls.set('tm-notes',N);show(N.dirty?'':'נשמר בדרייב ✓')}catch(e){show(err(e))}busy=false}
+ const err=e=>/unknown action/.test(e&&e.message||'')?'נשמר במכשיר (צריך לעדכן את קוד השרת)':'נשמר במכשיר; יישלח כשיהיה חיבור';
+ async function push(){if(busy){clearTimeout(T);T=setTimeout(push,800);return}busy=true;const t=N.t;show('שומר…');
+  try{const r=await api('saveNotes',{t});link(r.url);if(N.t===t)N.dirty=0;ls.set('tm-notes',N);show(N.dirty?'':'נשמר ✓')}catch(e){show(err(e))}busy=false}
  ta.addEventListener('input',()=>{N.t=ta.value;N.dirty=1;ls.set('tm-notes',N);show('…');clearTimeout(T);T=setTimeout(push,1500)});
  ta.addEventListener('focus',()=>{ta.dataset.v=ta.value});
  ta.addEventListener('blur',()=>{if(N.dirty){clearTimeout(T);push()}if(ta.value.trim()&&ta.value!==ta.dataset.v)toast('תודה על ההערה! 🙏',1)});
- window.loadNotes=async()=>{ta.value=N.t;link(N.url);if(N.dirty){push();return}show('טוען מהדרייב…');
-  try{const r=await api('getNotes');if(!N.dirty){N.t=r.t||'';ta.value=N.t;link(r.url);ls.set('tm-notes',N)}show('')}catch(e){show(/unknown action/.test(e.message||'')?'כדי לשמור בדרייב צריך לעדכן את קוד השרת':'אין חיבור – מוצג העותק שבמכשיר')}}}
+ window.loadNotes=async()=>{ta.value=N.t;link(N.url);if(N.dirty){push();return}show('טוען…');
+  try{const r=await api('getNotes');if(!N.dirty){N.t=r.t||'';ta.value=N.t;link(r.url);ls.set('tm-notes',N)}show('')}catch(e){show(/unknown action/.test(e.message||'')?'צריך לעדכן את קוד השרת':'אין חיבור – מוצג העותק שבמכשיר')}}}
 $('#sClose').onclick=()=>closeDlg();$('#sInfo').onclick=()=>dlg('dInfo');$('#iBack').onclick=()=>dlg('dSet');$('#iClose').onclick=$('#iDone').onclick=()=>closeDlg();
 $('#sCopyJ').onclick=async()=>{try{await navigator.clipboard.writeText(me.join||'');toast('הקוד הועתק')}catch{toast(me.join||'')}};
 $('#sShare').onclick=()=>$('#shareB').click();
@@ -1424,7 +1424,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.46';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.47';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
