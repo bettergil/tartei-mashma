@@ -514,7 +514,11 @@ var API_ = {
     var html = fetchText_(base + '/g/' + GROUP), ids = [], re = new RegExp('/g/' + GROUP + '/c/([A-Za-z0-9_-]{6,})', 'g'), m;
     while ((m = re.exec(html))) if (ids.indexOf(m[1]) < 0) ids.push(m[1]);
     if (!ids.length) throw new Error('לא נמצאו שרשורים בעמוד הקבוצה');
-    var cutoff = new Date(Date.now() - FIRST_RUN_DAYS * 864e5).toISOString().slice(0, 10), added = 0, failed = 0, errors = [], start = Date.now();
+    // q.weeks: how far back the user chose to download (0 = everything on the group page); without it, the first
+    // download goes FIRST_RUN_DAYS back and later ones take everything new
+    var wk = q.weeks == null ? null : Number(q.weeks) || 0;
+    if (wk !== null) first = wk > 0;
+    var cutoff = new Date(Date.now() - (wk ? wk * 7 : FIRST_RUN_DAYS) * 864e5).toISOString().slice(0, 10), added = 0, failed = 0, errors = [], start = Date.now();
     var d = load_(), newCache = {};
     ids.forEach(function (id) {
       if (u.seen.indexOf(id) >= 0 || u.deleted.indexOf(id) >= 0 || u.lib[id]) return;
