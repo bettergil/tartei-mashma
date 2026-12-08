@@ -172,7 +172,7 @@ i.car{position:absolute;width:0;height:0;border-inline:4.5px solid transparent;b
 .sw{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
 a{color:var(--acc)}
 @media(max-width:600px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ttl{font-size:22px}.dock button{min-width:44px;min-height:48px;padding:3px 4px;font-size:10px}.dock .sep{display:none}}
-#solver{position:relative}#clueP{position:fixed;top:calc(env(safe-area-inset-top) + 4px);left:0;right:0;z-index:19;margin:0 auto;width:fit-content;background:#fff;border-radius:14px;box-shadow:0 6px 24px #0003,0 0 0 1px #0001;padding:8px 34px 8px 10px;max-width:calc(100% - 20px);display:flex;align-items:center}
+#solver{position:relative}#clueP{position:fixed;top:calc(env(safe-area-inset-top) + 4px);left:0;right:0;z-index:19;margin:0 auto;width:fit-content;background:#fff;border-radius:14px;box-shadow:0 2px 5px #0000004d,0 8px 22px #00000029,0 0 0 1px #0000001a;padding:8px 34px 8px 10px;max-width:calc(100% - 20px);display:flex;align-items:center}
 #clueP[hidden]{display:none}#clueC{display:block;max-width:100%}#clueX{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;border-radius:50%;background:var(--bg);color:var(--mute);font-size:13px}
 #clueS{position:absolute;bottom:4px;right:4px;width:28px;height:28px;border:0;border-radius:50%;background:#fef3c7;color:#b45309;display:grid;place-items:center}#clueS svg{width:17px;height:17px}
 #clueP{min-height:44px}
@@ -231,7 +231,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.76</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.77</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1495,7 +1495,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.76';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.77';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
