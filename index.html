@@ -216,7 +216,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.50</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.51</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -427,9 +427,9 @@ const icon=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 function progress(p){const g=prog[p.id];if(!g)return{pct:0,txt:'לא התחלתי'};if(g.done)return{pct:100,txt:'נפתר',done:1};if(g.mode==='ink')return{pct:g.inked?50:0,txt:g.inked?'כתב יד':'לא התחלתי'};
  const n=g.rows*g.cols,white=n-(g.black||'').split('').filter(c=>c==='1').length,f=(g.letters||[]).filter(Boolean).length;
  const pct=white?Math.min(100,Math.round(f/white*100)):0;return{pct,txt:f?pct+'%':'לא התחלתי'}}
-// the paper a puzzle series appears in, shown in brackets after its name
+// the paper a puzzle series appears in, shown first, with the series name in brackets
 const pubOf=[[/גלריה/,'הארץ'],[/תשחץ/,'הארץ'],[/הפוך\s*על\s*הפוך/,'ידיעות אחרונות'],[/תרתי\s*משמע/,'ידיעות אחרונות']];
-const pubL=v=>{const m=v&&pubOf.find(([r,n])=>r.test(v)&&!v.includes(n));return m?v+' ('+m[1]+')':v};
+const pubL=v=>{const m=v&&pubOf.find(([r,n])=>r.test(v)&&!v.includes(n));return m?m[1]+' ('+v+')':v};
 function render(){
  const q=$('#q').value.trim();
  let list=puzzles.filter(p=>passF(p)&&(!q||[p.author,pubL(p.pub),p.title].join(' ').includes(q)));
@@ -1423,7 +1423,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.50';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.51';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
