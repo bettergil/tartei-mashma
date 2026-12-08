@@ -338,7 +338,8 @@ function getAnswers(id, force) {
   var d = load_(), p = d.puzzles[id];
   if (!p) return { ok: false, msg: 'התשבץ לא נמצא' };
   var c = p.answers;
-  if (!force && c && c.ok && c.ver === 2 && Date.now() - c.at < 3 * 3600e3) return c;   // v2: older saved answers may be from another date
+  // a published solution does not change: once found it is kept for good (v2: older saved answers may be from another date)
+  if (!force && c && c.ok && c.ver === 2) return c;
   var res;
   try { res = fetchAnswers_(p); } catch (e) { res = { ok: false, msg: 'שגיאה בפנייה לאתר: ' + e }; }
   res.at = Date.now(); res.ver = 2;
