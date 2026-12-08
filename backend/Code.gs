@@ -343,6 +343,8 @@ function getAnswers(id, force) {
   var res;
   try { res = fetchAnswers_(p); } catch (e) { res = { ok: false, msg: 'שגיאה בפנייה לאתר: ' + e }; }
   res.at = Date.now(); res.ver = 2;
+  // a fresh look that finds nothing keeps the answers already saved
+  if (!res.ok && c && c.ok && c.ver === 2) return c;
   withLock_(function () { var cur = load_(); if (cur.puzzles[id]) { cur.puzzles[id].answers = res; save_(cur); } });
   return res;
 }

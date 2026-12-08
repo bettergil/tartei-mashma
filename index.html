@@ -232,7 +232,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.83</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.84</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -423,8 +423,8 @@ const LOCAL={
  async uploadImage(id,name,dataUrl){const nid=await api('upload',{id,name,dataUrl});await storeImg(nid,dataUrl);await refresh(true);return nid},
  async getInk(id){let v=await idb.get('ink',id);if(v==null&&online()){try{v=await api('getInk',{id});if(v)await idb.set('ink',id,v)}catch{}}return v||''},
  async saveInk(id,json){await idb.set('ink',id,json);enqueue('i:'+id,'saveInk',{id,json});return true},
- async getAnswers(id,force){const c=await idb.get('ans',id);if(c&&c.ok&&(c.ver===2||!online()))return c;if(!online())return c||{ok:false,msg:'אין חיבור לאינטרנט'};
-  const r=await api('answers',{id,force});if(r&&r.ok)await idb.set('ans',id,r);return r}};
+ async getAnswers(id,force){const c=await idb.get('ans',id);if(c&&c.ok&&((!force&&c.ver===2)||!online()))return c;if(!online())return c||{ok:false,msg:'אין חיבור לאינטרנט'};
+  const r=await api('answers',{id,force});if(r&&r.ok)await idb.set('ans',id,r);else if(c&&c.ok)return c;return r}};
 const run=(fn,...a)=>LOCAL[fn](...a);
 // bring the library and this user's data from the server, then keep images on the device for offline use
 let refreshing=null;function refresh(force){if(!me||!online())return Promise.resolve();if(refreshing&&!force)return refreshing;
@@ -1002,7 +1002,7 @@ function numbering(){const R=st.rows,C=st.cols,num={};let n=0;
   const a=(c===C-1||isB(i+1))&&c>0&&!isB(i-1),d=(r===0||isB(i-C))&&r<R-1&&!isB(i+C);if(a||d)num[i]=++n}return num}
 function wordCells(i,d){const w=wordOf(i,d);return d==='h'?w.sort((a,b)=>b-a):w.sort((a,b)=>a-b)}   // in writing order
 const lettersOf=a=>[...String(a).replace(/[^א-תA-Za-z0-9]/g,'')];
-async function answers(){const id=cur.id;if(!ansCache[id]){toast('⏳ חכה רגע, בודק…',1);ansCache[id]=run('getAnswers',id,false).catch(e=>{delete ansCache[id];throw e})}const r=await ansCache[id];toast('');if(!r.ok)delete ansCache[id];return r}
+async function answers(force){const id=cur.id;if(force)delete ansCache[id];if(!ansCache[id]){toast('⏳ חכה רגע, בודק…',1);ansCache[id]=run('getAnswers',id,!!force).catch(e=>{delete ansCache[id];throw e})}const r=await ansCache[id];toast('');if(!r.ok)delete ansCache[id];return r}
 // which kinds of help are offered (settings → "עזרה בפתרון")
 var helpOn=(()=>{try{return Object.assign({check:1,letter:1,word:1,all:1},JSON.parse(localStorage.getItem('tm-help2')||'{}'))}catch{return{check:1,letter:1,word:1,all:1}}})();
 function placeQ(word){const q=$('#qB');if(noClues||!(helpOn.check||helpOn.letter||helpOn.word)||sel<0||cal||st.mode==='ink'||!word.length||word.length<2){q.classList.remove('show');return}
@@ -1340,7 +1340,12 @@ const fold=ch=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[ch]||ch);
 // the site's answer for the selected word, letter by letter (null when it has none)
 // the "fetching" note shows only when the answers take a moment to arrive (not when they are already saved)
 async function wordAnswer(){const cells=wordCells(sel,dir);let r;const t0=setTimeout(()=>toast('⏳ חכה רגע, בודק…',1),300);try{r=await answers();clearTimeout(t0)}catch{clearTimeout(t0);toast('הפנייה לאתר הפתרונות נכשלה');return null}
- if(!r.ok){toast(r.msg||'אין תשובה באתר');return null}const L=buildSol(r).byWord[dir+cells[0]];if(!L){toast('אין תשובה למילה הזו באתר');return null}return{cells,L}}
+ if(!r.ok){toast(r.msg||'אין תשובה באתר');return null}let L=buildSol(r).byWord[dir+cells[0]];
+ // the saved answers lack this word: ask the site again, once per word (the answers may have been completed since)
+ const wk=cur.id+':'+dir+cells[0];if(!L&&!reAsked.has(wk)){reAsked.add(wk);const t1=setTimeout(()=>toast('⏳ חכה רגע, בודק…',1),300);
+  try{const r2=await answers(true);clearTimeout(t1);if(r2.ok)L=buildSol(r2).byWord[dir+cells[0]]}catch{clearTimeout(t1)}}
+ if(!L){toast('אין תשובה למילה הזו באתר');return null}return{cells,L}}
+const reAsked=new Set();
 async function checkWord(){const a=await wordAnswer();if(!a)return;const{cells,L}=a,typed=cells.map(c=>st.letters[c]||'');
  if(!typed.some(Boolean)){toast('עוד לא כתבת כלום במילה הזו');return}
  const wrong=cells.some((c,k)=>typed[k]&&L[k]&&fold(typed[k])!==fold(L[k])),full=typed.every(Boolean);
@@ -1506,7 +1511,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.83';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.84';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
