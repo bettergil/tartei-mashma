@@ -232,7 +232,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.78</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.79</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -647,7 +647,9 @@ $('#dirB').onclick=()=>{dir=dir==='h'?'v':'h';drawGrid();if(sel>=0)$('#key').foc
 function step(i,back){const C=st.cols,R=st.rows;let r=Math.floor(i/C),c=i%C;
  const dc=dir==='h'?(back?1:-1):0,dr=dir==='v'?(back?-1:1):0;r+=dr;c+=dc;  // Hebrew: across runs right-to-left
  if(r<0||r>=R||c<0||c>=C||isB(r*C+c))return i;return r*C+c}
-function typeCh(ch){if(sel<0||cal)return;if(showSol){toast('הסתירו את הפתרון כדי להמשיך לכתוב');return}if(!/^[א-תa-zA-Z0-9?]$/.test(ch))return;if(st.rev)delete st.rev[sel];st.letters[sel]=ch;sel=step(sel,false);save();drawGrid()}
+// final letters are not used in the grid: ך ם ן ף ץ become כ מ נ פ צ
+const noFin=ch=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[ch]||ch);
+function typeCh(ch){if(sel<0||cal)return;ch=noFin(ch);if(showSol){toast('הסתירו את הפתרון כדי להמשיך לכתוב');return}if(!/^[א-תa-zA-Z0-9?]$/.test(ch))return;if(st.rev)delete st.rev[sel];st.letters[sel]=ch;sel=step(sel,false);save();drawGrid()}
 function bksp(){if(sel<0||cal||showSol)return;if(st.letters[sel])st.letters[sel]='';else{sel=step(sel,true);st.letters[sel]=''}if(st.rev)delete st.rev[sel];save();drawGrid()}
 function move(dr,dc){const C=st.cols;let r=Math.floor(sel/C)+dr,c=sel%C+dc;while(r>=0&&r<st.rows&&c>=0&&c<C){if(!isB(r*C+c)){sel=r*C+c;autoDir(sel);break}r+=dr;c+=dc}drawGrid()}
 const key=$('#key');
@@ -1337,7 +1339,7 @@ async function checkWord(){const a=await wordAnswer();if(!a)return;const{cells,L
 async function hintLetter(){const a=await wordAnswer();if(!a)return;const{cells,L}=a,empty=cells.map((c,k)=>k).filter(k=>!st.letters[cells[k]]&&L[k]);
  if(!empty.length){toast('אין מקום ריק במילה – אפשר לבדוק אותה');return}
  // the cell the cursor is on first (when still empty), otherwise any empty cell of the word
- const ks=cells.indexOf(sel),k=ks>=0&&empty.includes(ks)?ks:empty[Math.floor(Math.random()*empty.length)];st.rev=st.rev||{};st.letters[cells[k]]=L[k];st.rev[cells[k]]=1;save();drawGrid();toast('✓ האות נחשפה',1)}
+ const ks=cells.indexOf(sel),k=ks>=0&&empty.includes(ks)?ks:empty[Math.floor(Math.random()*empty.length)];st.rev=st.rev||{};st.letters[cells[k]]=noFin(L[k]);st.rev[cells[k]]=1;save();drawGrid();toast('✓ האות נחשפה',1)}
 /* a small menu that opens from its button, with a little arrow pointing at it. Items: {t, off(reason), f}.
    It keeps the keyboard open; a tap outside closes it. */
 function popMenu(btn,items){closePop();popAt=btn;const m=document.createElement('div');m.id='pop';m.setAttribute('role','menu');
@@ -1357,7 +1359,7 @@ async function revealWord(){const cells=wordCells(sel,dir);
  let r;const t0=setTimeout(()=>toast('⏳ חכה רגע, בודק…',1),300);try{r=await answers();clearTimeout(t0)}catch{clearTimeout(t0);toast('הפנייה לאתר הפתרונות נכשלה');return}
  if(!r.ok){toast(r.msg||'אין תשובה באתר');return}
  const L=buildSol(r).byWord[dir+cells[0]];if(!L){toast('אין תשובה למילה הזו באתר');return}
- st.rev=st.rev||{};cells.forEach((c,k)=>{if(L[k]){st.letters[c]=L[k];st.rev[c]=1}});save();drawGrid();toast('✓ הפתרון של ההגדרה הוצג',1)}
+ st.rev=st.rev||{};cells.forEach((c,k)=>{if(L[k]){st.letters[c]=noFin(L[k]);st.rev[c]=1}});save();drawGrid();toast('✓ הפתרון של ההגדרה הוצג',1)}
 $('#solB').onclick=async()=>{if(showSol){showSol=false;$('#solB').classList.remove('on');drawGrid();return}
  if($('#pop')){closePop();return}
  const w=st.mode!=='ink'&&!cal&&sel>=0&&wordOf(sel,dir).length>1;const why=w?'':st.mode==='ink'?'עובד רק במצב הקלדה':'בחרו קודם מילה';
@@ -1367,7 +1369,7 @@ async function solveAll(){
  let r;const t0=setTimeout(()=>toast('⏳ חכה רגע, בודק…',1),300);try{r=await answers();clearTimeout(t0)}catch{clearTimeout(t0);toast('הפנייה לאתר הפתרונות נכשלה');return}
  if(!r.ok){toast(r.msg||'אין פתרונות באתר לתשבץ הזה');return}
  // the answers are written into the grid for good (green, like a revealed word); there is no going back
- const b=buildSol(r);st.rev=st.rev||{};Object.entries(b.sol).forEach(([c,L])=>{if(L){st.letters[c]=L;st.rev[c]=1}});save();drawGrid();
+ const b=buildSol(r);st.rev=st.rev||{};Object.entries(b.sol).forEach(([c,L])=>{if(L){st.letters[c]=noFin(L);st.rev[c]=1}});save();drawGrid();
  toast(b.bad>2?`מוצגות ${b.found} תשובות; ${b.bad} לא התאימו לשלד – כדאי לבדוק את הכיול`:`✓ הפתרון של כל התשבץ הוצג`,1)}
 
 /* ---------- handwriting mode ---------- */
@@ -1495,7 +1497,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.78';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.79';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
