@@ -169,7 +169,8 @@ i.car{position:absolute;width:0;height:0;border-inline:4.5px solid transparent;b
 .inkmode #ink{pointer-events:auto;touch-action:none}.inkmode #ov{pointer-events:none}.inkmode .h{display:none}
 .inkonly{display:none!important}.inkmode .inkonly{display:flex!important}.inkmode .typeonly{display:none!important}
 .dock button.sel{background:var(--acc2);color:var(--acc)}.dock button.sel svg{color:var(--acc)}
-.sw{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.sw{box-sizing:border-box;width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);flex:none}#colB{position:relative}#colB i.car{top:11px;left:calc(50% + 13px)}
+#pop .swi{display:flex;align-items:center;gap:10px}#pop .swi i{width:18px;height:18px;border-radius:50%;border:2px solid #fff;flex:none}#pop .swi.cur{background:#ffffff1f}
 a{color:var(--acc)}
 @media(max-width:600px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ttl{font-size:22px}.dock button{min-width:44px;min-height:48px;padding:3px 4px;font-size:10px}.dock .sep{display:none}}
 #solver{position:relative}#clueP{position:fixed;top:calc(env(safe-area-inset-top) + 4px);left:0;right:0;z-index:19;margin:0 auto;width:fit-content;background:#fff;border-radius:14px;box-shadow:0 2px 5px #0000004d,0 8px 22px #00000029,0 0 0 1px #0000001a;padding:8px 34px 8px 10px;max-width:calc(100% - 20px);display:flex;align-items:center}
@@ -231,7 +232,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.77</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.78</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -260,14 +261,12 @@ body:not(.cal) .scw:has(#calp){display:none}
   <button type="button" id="typeB"><svg class="i"><use href="#i-key"/></svg><span>הקלדה</span></button>
   <button type="button" id="penB"><svg class="i"><use href="#i-pen"/></svg><span>עט</span></button>
   <span class="sep"></span>
-  <button type="button" id="colB" class="inkonly"><span class="sw" id="sw" style="background:#1a46d6"></span><span>צבע</span></button>
+  <button type="button" id="colB" class="inkonly"><span class="sw" id="sw" style="background:#1a46d6"></span><i class="car"></i><span>צבע</span></button>
   <button type="button" id="rubB" class="inkonly"><svg class="i"><use href="#i-rub"/></svg><span>מחק</span></button>
   <button type="button" id="undoB" class="inkonly"><svg class="i"><use href="#i-undo"/></svg><span>ביטול</span></button>
   <button type="button" id="dirB" class="typeonly"><svg class="i"><use href="#i-h"/></svg><span>מאוזן</span></button>
   <span class="sep"></span>
-  <button type="button" id="zo"><svg class="i"><use href="#i-zout"/></svg><span>הקטנה</span></button>
   <button type="button" id="zf"><svg class="i"><use href="#i-fit"/></svg><span>התאמה</span></button>
-  <button type="button" id="zi"><svg class="i"><use href="#i-zin"/></svg><span>הגדלה</span></button>
   <span class="sep"></span>
   <button type="button" id="solB"><svg class="i"><use href="#i-bulb"/></svg><i class="car"></i><span>עזרה</span></button>
   <button type="button" id="calB" class="typeonly"><svg class="i"><use href="#i-cal"/></svg><span>כיול</span></button>
@@ -584,7 +583,7 @@ new ResizeObserver(()=>{if(cur)layout()}).observe($('#stage'));
 function setZoom(z,cx,cy){const S=$('#stage'),W=$('#wrap'),r=W.getBoundingClientRect(),sr=S.getBoundingClientRect();
  cx??=sr.left+sr.width/2;cy??=sr.top+sr.height/2;const fx=(cx-r.left)/r.width,fy=(cy-r.top)/r.height;
  zoom=Math.min(5,Math.max(.6,z));layout();const r2=W.getBoundingClientRect();S.scrollLeft+=r2.left+fx*r2.width-cx;S.scrollTop+=r2.top+fy*r2.height-cy}
-$('#zi').onclick=()=>setZoom(zoom*1.3);$('#zo').onclick=()=>setZoom(zoom/1.3);$('#zf').onclick=()=>setZoom(1);
+$('#zf').onclick=()=>setZoom(1);
 /* pinch to zoom */
 let pinch=null;const S=$('#stage');
 const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
@@ -1342,7 +1341,7 @@ async function hintLetter(){const a=await wordAnswer();if(!a)return;const{cells,
 /* a small menu that opens from its button, with a little arrow pointing at it. Items: {t, off(reason), f}.
    It keeps the keyboard open; a tap outside closes it. */
 function popMenu(btn,items){closePop();popAt=btn;const m=document.createElement('div');m.id='pop';m.setAttribute('role','menu');
- items.forEach(it=>{const b=document.createElement('button');b.type='button';b.textContent=it.t;if(it.off)b.className='dis';if(it.x)b.classList.add('rm');
+ items.forEach(it=>{const b=document.createElement('button');b.type='button';b.textContent=it.t;if(it.sw){b.classList.add('swi');if(it.sw===color)b.classList.add('cur');const d=document.createElement('i');d.style.background=it.sw;b.prepend(d)}if(it.off)b.className='dis';if(it.x)b.classList.add('rm');
   b.onclick=()=>{if(it.off){toast(it.off);return}closePop();it.f()};m.appendChild(b)});
  m.addEventListener('pointerdown',e=>e.preventDefault());document.body.appendChild(m);
  const r=btn.getBoundingClientRect(),vv=window.visualViewport,vt=vv?vv.offsetTop:0,vh=vv?vv.height:innerHeight,W=m.offsetWidth,H=m.offsetHeight;
@@ -1374,7 +1373,7 @@ async function solveAll(){
 /* ---------- handwriting mode ---------- */
 // strokes are stored in image coordinates 0..10000 so they stay in place at any zoom
 let ink={s:[]},inkFor=null,inkUndo=[],tool='pen',penSeen=false,stroke=null,inkT=null,color='#1a46d6';
-const COLORS=['#1a46d6','#d61a1a','#111111','#138a36'];
+const COLORS=['#1a46d6','#d61a1a','#111111','#138a36','#e67e00','#7b2cbf'],CNAMES=['כחול','אדום','שחור','ירוק','כתום','סגול'];
 const cvs=$('#ink'),cx=cvs.getContext('2d');
 function setMode(m,quiet){st.mode=m;document.body.classList.toggle('inkmode',m==='ink');
  if(m!=='ink')tool='pen';modeBtns();
@@ -1407,7 +1406,8 @@ S.addEventListener('touchstart',e=>{if(e.touches.length>1&&stroke&&!stroke.rub){
 function modeBtns(){const ink=st&&st.mode==='ink';$('#typeB').classList.toggle('sel',!ink);$('#penB').classList.toggle('sel',ink&&tool==='pen');$('#rubB').classList.toggle('sel',ink&&tool==='rub')}
 function selTool(t){tool=t;modeBtns()}
 $('#penB').onclick=()=>{if(st.mode!=='ink')setMode('ink');selTool('pen')};$('#rubB').onclick=()=>selTool('rub');
-$('#colB').onclick=()=>{color=COLORS[(COLORS.indexOf(color)+1)%COLORS.length];$('#sw').style.background=color;selTool('pen')};
+$('#colB').onclick=()=>{if($('#pop')){closePop();return}
+ popMenu($('#colB'),COLORS.map((c,k)=>({t:CNAMES[k],sw:c,f:()=>{color=c;$('#sw').style.background=c;selTool('pen')}})))};
 $('#undoB').onclick=()=>{if(!inkUndo.length)return;ink.s=JSON.parse(inkUndo.pop());drawInk();saveInk()};
 function saveInk(){if(!cur)return;st.inked=ink.s.length>0;save();clearTimeout(inkT);inkT=setTimeout(flushInk,1500)}
 let inkBusy=false;async function flushInk(){clearTimeout(inkT);if(!inkFor||inkBusy)return;inkBusy=true;const id=inkFor,body=JSON.stringify(ink);
@@ -1495,7 +1495,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.77';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.78';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
