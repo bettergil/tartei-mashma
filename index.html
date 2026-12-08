@@ -150,11 +150,14 @@ body.cal #calp{display:flex}
 @media(min-width:700px){#qB{width:32px;height:32px;font-size:19px}}
 #qB svg{width:17px;height:17px;stroke-width:2.4}@media(min-width:700px){#qB svg{width:19px;height:19px}}
 #qB.show{display:grid}.inkmode #qB,.cal #qB{display:none!important}
+i.car{position:absolute;width:0;height:0;border-inline:4.5px solid transparent;border-top:5.5px solid currentColor;pointer-events:none}
+#solB{position:relative}#solB i.car{top:11px;left:calc(50% + 13px)}
+#qB{width:auto!important;padding:0 6px 0 5px!important;border-radius:16px!important;gap:3px;grid-auto-flow:column;align-items:center}#qB i.car{position:static;margin-top:2px}
 #pop{position:fixed;z-index:46;background:#1d1f24;border-radius:12px;padding:4px;display:flex;flex-direction:column;min-width:118px;box-shadow:0 8px 24px #0005}
 #pop::before{content:'';position:absolute;left:calc(var(--ax) - 7px);width:14px;height:14px;background:#1d1f24;transform:rotate(45deg);border-radius:2px}
 #pop.dn::before{top:-6px}#pop.up::before{bottom:-6px}
 #pop button{position:relative;border:0;background:none;color:#fff;font:500 16px/1 Rubik,system-ui,sans-serif;padding:11px 16px;text-align:right;border-radius:8px;cursor:pointer}
-#pop button:active{background:#ffffff1f}#pop button+button{border-top:1px solid #ffffff14}#pop button.dis{color:#ffffff59}
+#pop button:active{background:#ffffff1f}#pop button+button::before{content:'';position:absolute;top:-1px;left:8px;right:8px;height:2px;border-radius:1px;background:#ffffff40}#pop button.dis{color:#ffffff59}
 #modal{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:45;padding:20px}
 #modal.show{display:flex}
 #modal .box{background:var(--card);border-radius:20px;padding:22px;max-width:380px;width:100%;box-shadow:0 20px 60px #0005;text-align:center}
@@ -227,7 +230,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.69</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.70</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -265,7 +268,7 @@ body:not(.cal) .scw:has(#calp){display:none}
   <button type="button" id="zf"><svg class="i"><use href="#i-fit"/></svg><span>התאמה</span></button>
   <button type="button" id="zi"><svg class="i"><use href="#i-zin"/></svg><span>הגדלה</span></button>
   <span class="sep"></span>
-  <button type="button" id="solB"><svg class="i"><use href="#i-bulb"/></svg><span>עזרה</span></button>
+  <button type="button" id="solB"><svg class="i"><use href="#i-bulb"/></svg><i class="car"></i><span>עזרה</span></button>
   <button type="button" id="calB" class="typeonly"><svg class="i"><use href="#i-cal"/></svg><span>כיול</span></button>
   <button type="button" id="doneB"><svg class="i"><use href="#i-check"/></svg><span>נפתר</span></button>
   <button type="button" id="clrB"><svg class="i"><use href="#i-erase"/></svg><span>ניקוי</span></button>
@@ -284,7 +287,7 @@ body:not(.cal) .scw:has(#calp){display:none}
  </div>
  <div id="clueP" hidden><canvas id="clueC" aria-label="ההגדרה"></canvas><button type="button" id="clueX" aria-label="סגירת ההגדרה">✕</button></div>
  <div id="stage">
-  <div id="wrap"><img id="im" alt="התשבץ"><div id="ov"></div><canvas id="ink"></canvas><button type="button" id="qB" aria-label="עזרה במילה"><svg class="i"><use href="#i-bulb"/></svg></button>
+  <div id="wrap"><img id="im" alt="התשבץ"><div id="ov"></div><canvas id="ink"></canvas><button type="button" id="qB" aria-label="עזרה במילה"><svg class="i"><use href="#i-bulb"/></svg><i class="car"></i></button>
    <div class="h" data-k="tl"></div><div class="h" data-k="tr"></div><div class="h" data-k="bl"></div><div class="h" data-k="br"></div>
   </div>
   <div id="noimg" hidden>
@@ -1478,7 +1481,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.69';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.70';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
