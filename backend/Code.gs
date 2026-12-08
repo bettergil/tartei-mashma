@@ -564,6 +564,12 @@ var API_ = {
   },
   /** the user's private notepad: one text file in the owner's Drive (folder "users"), read only through this user's code */
   getNotes: function (q) { var f = notesFile_(q.code, false); return f ? { t: f.getBlob().getDataAsString('UTF-8'), url: f.getUrl() } : { t: '', url: '' }; },
+  addNote: function (q) {
+    var t = String(q.t || '').trim().slice(0, 20000); if (!t) return true;
+    var f = notesFile_(q.code, true), old = f.getBlob().getDataAsString('UTF-8');
+    var when = Utilities.formatDate(q.at ? new Date(q.at) : new Date(), 'Asia/Jerusalem', 'dd/MM/yyyy HH:mm');
+    f.setContent((old ? old.replace(/\s+$/, '') + '\n\n' : '') + '[' + when + ']\n' + t + '\n'); return true;
+  },
   saveNotes: function (q) { var f = notesFile_(q.code, true); f.setContent(String(q.t || '').slice(0, 200000)); return { url: f.getUrl() }; },
   getInk: function (q) { var f = inkFileU_(q.code, q.id, false); return f ? f.getBlob().getDataAsString('UTF-8') : ''; },
   saveInk: function (q) { inkFileU_(q.code, q.id, true).setContent(q.json); return true; },
