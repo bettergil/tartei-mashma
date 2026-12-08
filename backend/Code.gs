@@ -562,6 +562,9 @@ var API_ = {
       var f = inkFileU_(q.code, q.id, false); if (f) f.setTrashed(true); return true;
     });
   },
+  /** the user's private notepad: one text file in the owner's Drive (folder "users"), read only through this user's code */
+  getNotes: function (q) { var f = notesFile_(q.code, false); return f ? { t: f.getBlob().getDataAsString('UTF-8'), url: f.getUrl() } : { t: '', url: '' }; },
+  saveNotes: function (q) { var f = notesFile_(q.code, true); f.setContent(String(q.t || '').slice(0, 200000)); return { url: f.getUrl() }; },
   getInk: function (q) { var f = inkFileU_(q.code, q.id, false); return f ? f.getBlob().getDataAsString('UTF-8') : ''; },
   saveInk: function (q) { inkFileU_(q.code, q.id, true).setContent(q.json); return true; },
 
@@ -605,6 +608,11 @@ var API_ = {
     return n;
   }
 };
+function notesFile_(code, create) {
+  var f = usersFolder_(), name = 'notes-' + code + '.txt', it = f.getFilesByName(name);
+  if (it.hasNext()) return it.next();
+  return create ? f.createFile(name, '', 'text/plain') : null;
+}
 function inkFileU_(code, id, create) {
   var f = usersFolder_(), name = 'ink-' + code + '-' + id + '.json', it = f.getFilesByName(name);
   if (it.hasNext()) return it.next();
