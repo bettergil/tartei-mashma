@@ -217,7 +217,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.59</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.60</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -544,7 +544,7 @@ async function doSync(first){if(syncing)return;if(!online()){toast('אין חי�
 let cur=null,st=null,sel=-1,dir='h',zoom=1,cal=false,saveT=null,imgOK=false;
 const seriesKey=p=>(p.pub||p.title||'').replace(/\d+/g,'').trim()+'|'+(p.author||'');
 function blank(){const t=tpl[seriesKey(cur)];return{rows:t?.rows||13,cols:t?.cols||13,box:t?.box?[...t.box]:[.05,.05,.6,.6],...(t?.xs?{xs:[...t.xs],ys:[...t.ys]}:{}),black:'',letters:[],done:false,fresh:true}}
-function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;showSol=false;sol=null;$('#solB').classList.remove('on');st=JSON.parse(JSON.stringify(prog[id]||blank()));st.opened=Date.now();sel=-1;cal=false;zoom=1;
+function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;kbTipDone=false;showSol=false;sol=null;$('#solB').classList.remove('on');st=JSON.parse(JSON.stringify(prog[id]||blank()));st.opened=Date.now();sel=-1;cal=false;zoom=1;
  document.body.classList.add('solving');requestAnimationFrame(fitSolver);$('#sT').textContent=cur.title;$('#sM').textContent=[cur.author,pubL(cur.pub),cur.dateLabel||fmt(cur.date)].filter(Boolean).join(' · ');
  $('#dl').href=(cur.images||[]).map(safeUrl).find(Boolean)||safeUrl(cur.thread)||'#';
  $('#noimg').hidden=true;$('#wrap').hidden=true;$('#doneB').classList.toggle('on',!!st.done);imgOK=false;setCal(false);scrollTo(0,0);
@@ -1280,7 +1280,7 @@ function fitSolver(){const S=$('#solver'),vv=window.visualViewport;if(!document.
  // with the keyboard open the phone shifts the visible part of the page: the solver follows it, so the bars stay at
  // the top, and ends where the keyboard starts; only the puzzle inside scrolls
  const kb=vv.height<innerHeight*.75,o=Math.round(vv.offsetTop);S.style.transform=o?`translateY(${o}px)`:'';S.style.height=kb?Math.max(200,vv.height-S.offsetTop)+'px':'';placeClue();if(kb)kbTip()}
-// iPad in landscape with the full keyboard docked: it covers most of the puzzle, so once a session we suggest the
+// iPad in landscape with the full keyboard docked: it covers most of the puzzle, so each time a puzzle is opened we suggest the
 // floating keyboard (pinch it with two fingers). A floating keyboard does not shrink the page, so the tip stops there.
 const isIPad=/iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);let kbTipT=0,kbTipDone=false;
 function kbTip(){if(kbTipDone||!isIPad||innerWidth<=innerHeight||ls.get('tm-kbtip'))return;clearTimeout(kbTipT);kbTipT=setTimeout(async()=>{
@@ -1455,7 +1455,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.59';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.60';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
