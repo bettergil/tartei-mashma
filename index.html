@@ -154,9 +154,9 @@ body.cal #calp{display:flex}
 i.car{position:absolute;width:0;height:0;border-inline:4.5px solid transparent;border-top:5.5px solid currentColor;pointer-events:none}
 #solB{position:relative}#solB i.car{top:11px;left:calc(50% + 13px)}
 #qB{width:auto!important;padding:0 6px 0 5px!important;border-radius:16px!important;gap:3px;grid-auto-flow:column;align-items:center}#qB i.car{position:static;margin-top:2px}
-#pop{position:fixed;z-index:46;background:#1d1f24;border-radius:12px;padding:4px;display:flex;flex-direction:column;min-width:118px;box-shadow:0 8px 24px #0005}
+#pop{position:fixed;z-index:46;background:#1d1f24;border:1px solid #fff;border-radius:12px;padding:4px;display:flex;flex-direction:column;min-width:118px;box-shadow:0 8px 24px #0005}
 #pop::before{content:'';position:absolute;left:calc(var(--ax) - 7px);width:14px;height:14px;background:#1d1f24;transform:rotate(45deg);border-radius:2px}
-#pop.dn::before{top:-6px}#pop.up::before{bottom:-6px}
+#pop.dn::before{top:-8px;border-top:1px solid #fff;border-left:1px solid #fff}#pop.up::before{bottom:-8px;border-bottom:1px solid #fff;border-right:1px solid #fff}
 #pop button{position:relative;border:0;background:none;color:#fff;font:500 16px/1 Rubik,system-ui,sans-serif;padding:11px 16px;text-align:right;border-radius:8px;cursor:pointer}
 #pop button:active{background:#ffffff1f}#pop button+button::before{content:'';position:absolute;top:-1px;left:8px;right:8px;height:2px;border-radius:1px;background:#ffffff40}#pop button.dis{color:#ffffff59}#pop button.rm{margin-top:7px;color:#fca5a5;display:flex;align-items:center;gap:8px}#pop button.rm::before{top:-5px!important;left:0!important;right:0!important;height:3px!important;background:#ffffff59!important}#pop .x{font-size:13px;width:18px;height:18px;border-radius:50%;background:#fca5a533;display:inline-grid;place-items:center;line-height:1}
 #modal{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:45;padding:20px}
@@ -231,7 +231,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.73</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.74</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1494,7 +1494,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.73';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.74';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
