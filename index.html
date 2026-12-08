@@ -217,7 +217,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.57</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.58</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -505,10 +505,10 @@ async function load(){const s=await run('getState');puzzles=s.puzzles||[];prog=s
 // first = the library is empty (first sign-in): a bigger message, and keep going while the server asks for another round
 
 /* how far back to download: asked when the library is empty, or when the last download was more than 4 weeks ago.
-   A wheel of weeks (1–52) and "הכל" at its end; 4 weeks is marked as recommended and picked to begin with. */
+   A wheel of weeks (1–10); 4 weeks is marked as recommended and picked to begin with. */
 function weeksWheel(){return new Promise(res=>{$('#mText').textContent='כמה זמן אחורה להוריד תשבצים?';const row=$('#mRow');row.innerHTML='';row.classList.add('col');
- const done=v=>{$('#modal').classList.remove('show');row.innerHTML='';res(v)};const H=40,N=52;
- const items=[...Array(N)].map((_,k)=>k+1).concat([0]);
+ const done=v=>{$('#modal').classList.remove('show');row.innerHTML='';res(v)};const H=40,N=10;
+ const items=[...Array(N)].map((_,k)=>k+1);
  const lab=w=>w===0?'הכל':w===1?'שבוע אחד':w+' שבועות'+(w===4?' (מומלץ)':'');
  const wrap=document.createElement('div');wrap.className='wheel';const sc=document.createElement('div');sc.className='wsc';
  sc.innerHTML='<div style="height:'+2*H+'px"></div>'+items.map((w,k)=>'<div class="wi" data-k="'+k+'">'+lab(w)+'</div>').join('')+'<div style="height:'+2*H+'px"></div>';
@@ -1448,7 +1448,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.57';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.58';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
