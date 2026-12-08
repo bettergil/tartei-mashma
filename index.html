@@ -150,6 +150,11 @@ body.cal #calp{display:flex}
 @media(min-width:700px){#qB{width:32px;height:32px;font-size:19px}}
 #qB svg{width:17px;height:17px;stroke-width:2.4}@media(min-width:700px){#qB svg{width:19px;height:19px}}
 #qB.show{display:grid}.inkmode #qB,.cal #qB{display:none!important}
+#pop{position:fixed;z-index:46;background:#1d1f24;border-radius:12px;padding:4px;display:flex;flex-direction:column;min-width:118px;box-shadow:0 8px 24px #0005}
+#pop::before{content:'';position:absolute;left:calc(var(--ax) - 7px);width:14px;height:14px;background:#1d1f24;transform:rotate(45deg);border-radius:2px}
+#pop.dn::before{top:-6px}#pop.up::before{bottom:-6px}
+#pop button{position:relative;border:0;background:none;color:#fff;font:500 16px/1 Rubik,system-ui,sans-serif;padding:11px 16px;text-align:right;border-radius:8px;cursor:pointer}
+#pop button:active{background:#ffffff1f}#pop button+button{border-top:1px solid #ffffff14}#pop button.dis{color:#ffffff59}
 #modal{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:45;padding:20px}
 #modal.show{display:flex}
 #modal .box{background:var(--card);border-radius:20px;padding:22px;max-width:380px;width:100%;box-shadow:0 20px 60px #0005;text-align:center}
@@ -222,7 +227,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.68</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.69</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1318,26 +1323,36 @@ async function hintLetter(){const a=await wordAnswer();if(!a)return;const{cells,
  if(!empty.length){toast('אין מקום ריק במילה – אפשר לבדוק אותה');return}
  // the cell the cursor is on first (when still empty), otherwise any empty cell of the word
  const ks=cells.indexOf(sel),k=ks>=0&&empty.includes(ks)?ks:empty[Math.floor(Math.random()*empty.length)];st.rev=st.rev||{};st.letters[cells[k]]=L[k];st.rev[cells[k]]=1;save();drawGrid();toast('✓ האות נחשפה',1)}
-$('#qB').onclick=async()=>{const o=[];o.push({t:'בדיקה – האם מה שכתבתי נכון?',f:checkWord});o.push({t:'גלה אות',f:hintLetter});o.push({t:'הפתרון של כל ההגדרה',f:revealWord});
- o.push({t:'להסתיר את כפתור הנורה (אפשר להחזיר בהגדרות)',f:()=>{helpOn={check:0,letter:0,word:0,all:0};try{localStorage.setItem('tm-help2',JSON.stringify(helpOn))}catch{}const c=$('#helpAll');if(c)c.checked=false;drawGrid();toast('הכפתור הוסתר. אפשר להחזיר אותו בהגדרות ← עזרה בפתרון',1)}});
- if(!o.length)return;$('#modal').classList.add('hi');const k=await pick('עזרה במילה הזו',o.map(x=>({t:x.t})));$('#modal').classList.remove('hi');if(k>=0)o[k].f()};
+/* a small menu that opens from its button, with a little arrow pointing at it. Items: {t, off(reason), f}.
+   It keeps the keyboard open; a tap outside closes it. */
+function popMenu(btn,items){closePop();popAt=btn;const m=document.createElement('div');m.id='pop';m.setAttribute('role','menu');
+ items.forEach(it=>{const b=document.createElement('button');b.type='button';b.textContent=it.t;if(it.off)b.className='dis';
+  b.onclick=()=>{if(it.off){toast(it.off);return}closePop();it.f()};m.appendChild(b)});
+ m.addEventListener('pointerdown',e=>e.preventDefault());document.body.appendChild(m);
+ const r=btn.getBoundingClientRect(),vv=window.visualViewport,vt=vv?vv.offsetTop:0,vh=vv?vv.height:innerHeight,W=m.offsetWidth,H=m.offsetHeight;
+ const below=r.bottom+H+12<=vt+vh||r.top-H-12<vt;const x=Math.max(8,Math.min(innerWidth-W-8,r.left+r.width/2-W/2));
+ m.style.left=x+'px';m.style.top=(below?r.bottom+10:r.top-H-10)+'px';m.classList.add(below?'dn':'up');m.style.setProperty('--ax',(r.left+r.width/2-x)+'px');
+ setTimeout(()=>document.addEventListener('pointerdown',popOut,true),0)}
+let popAt=null;
+function popOut(e){const m=$('#pop');if(m&&!m.contains(e.target)&&!(popAt&&popAt.contains(e.target)))closePop()}
+function closePop(){const m=$('#pop');if(m)m.remove();document.removeEventListener('pointerdown',popOut,true)}
+$('#qB').onclick=e=>{e.stopPropagation();if($('#pop')){closePop();return}popMenu($('#qB'),[{t:'בדיקה',f:checkWord},{t:'רמז',f:hintLetter},{t:'פתרון',f:revealWord},
+ {t:'הסר',f:()=>{helpOn={check:0,letter:0,word:0,all:0};try{localStorage.setItem('tm-help2',JSON.stringify(helpOn))}catch{}const c=$('#helpAll');if(c)c.checked=false;drawGrid();toast('הנורה הוסרה. להחזרה: הגדרות ← עזרה בפתרון',1)}}])};
 async function revealWord(){const cells=wordCells(sel,dir);
  let r;const t0=setTimeout(()=>toast('⏳ חכה רגע, בודק…',1),300);try{r=await answers();clearTimeout(t0)}catch{clearTimeout(t0);toast('הפנייה לאתר הפתרונות נכשלה');return}
  if(!r.ok){toast(r.msg||'אין תשובה באתר');return}
  const L=buildSol(r).byWord[dir+cells[0]];if(!L){toast('אין תשובה למילה הזו באתר');return}
  st.rev=st.rev||{};cells.forEach((c,k)=>{if(L[k]){st.letters[c]=L[k];st.rev[c]=1}});save();drawGrid();toast('✓ הפתרון של ההגדרה הוצג',1)}
 $('#solB').onclick=async()=>{if(showSol){showSol=false;$('#solB').classList.remove('on');drawGrid();return}
- const w=st.mode!=='ink'&&!cal&&sel>=0&&wordOf(sel,dir).length>1;
- const why=st.mode==='ink'?' (רק במצב הקלדה)':' (בחרו קודם מילה)';
- const o=[];o.push({t:w?'בדיקת ההגדרה המסומנת':'בדיקת ההגדרה המסומנת'+why,off:!w,f:checkWord});o.push({t:w?'גלה אות':'גלה אות'+why,off:!w,f:hintLetter});
- o.push({t:w?'הפתרון של ההגדרה המסומנת':'הפתרון של ההגדרה המסומנת'+why,off:!w,f:revealWord});o.push({t:'הפתרון של כל התשבץ',f:null});
- $('#modal').classList.add('hi');const k=await pick('עזרה בפתרון',o.map(x=>({t:x.t,off:x.off})));$('#modal').classList.remove('hi');
- if(k<0)return;if(o[k].f){o[k].f();return}
+ if($('#pop')){closePop();return}
+ const w=st.mode!=='ink'&&!cal&&sel>=0&&wordOf(sel,dir).length>1;const why=w?'':st.mode==='ink'?'עובד רק במצב הקלדה':'בחרו קודם מילה';
+ popMenu($('#solB'),[{t:'בדיקה',off:why,f:checkWord},{t:'רמז',off:why,f:hintLetter},{t:'פתרון המילה',off:why,f:revealWord},{t:'פתרון התשבץ',f:solveAll}])};
+async function solveAll(){
  if(!await ask('אתה בטוח שאתה רוצה לראות את הפתרון של כל התשבץ?'))return;
  let r;const t0=setTimeout(()=>toast('⏳ חכה רגע, בודק…',1),300);try{r=await answers();clearTimeout(t0)}catch{clearTimeout(t0);toast('הפנייה לאתר הפתרונות נכשלה');return}
  if(!r.ok){toast(r.msg||'אין פתרונות באתר לתשבץ הזה');return}
  const b=buildSol(r);sol=b.sol;showSol=true;$('#solB').classList.add('on');drawGrid();
- toast(b.bad>2?`מוצגות ${b.found} תשובות; ${b.bad} לא התאימו לשלד – כדאי לבדוק את הכיול`:`✓ מוצגות ${b.found} תשובות מהאתר – לחיצה נוספת מסתירה`,1)};
+ toast(b.bad>2?`מוצגות ${b.found} תשובות; ${b.bad} לא התאימו לשלד – כדאי לבדוק את הכיול`:`✓ מוצגות ${b.found} תשובות מהאתר – לחיצה נוספת מסתירה`,1)}
 
 /* ---------- handwriting mode ---------- */
 // strokes are stored in image coordinates 0..10000 so they stay in place at any zoom
@@ -1463,7 +1478,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.68';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.69';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
