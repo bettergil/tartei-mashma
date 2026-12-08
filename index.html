@@ -1369,10 +1369,7 @@ function popOut(e){const m=$('#pop');if(m&&!m.contains(e.target)&&!(popAt&&popAt
 function closePop(){const m=$('#pop');if(m)m.remove();document.removeEventListener('pointerdown',popOut,true)}
 $('#qB').onclick=e=>{e.stopPropagation();if($('#pop')){closePop();return}popMenu($('#qB'),[{t:'בדיקה',f:checkWord},{t:'רמז',f:hintLetter},{t:'פתרון',f:revealWord},
  {t:'הסר',x:1,f:async()=>{if(!await confirmOk('להסיר את הנורה שליד המילה?\nאפשר להחזיר אותה בהגדרות ← עזרה בפתרון'))return;helpOn={check:0,letter:0,word:0,all:0};try{localStorage.setItem('tm-help2',JSON.stringify(helpOn))}catch{}const c=$('#helpAll');if(c)c.checked=false;drawGrid();toast('הנורה הוסרה. להחזרה: הגדרות ← עזרה בפתרון',1)}}])};
-async function revealWord(){const cells=wordCells(sel,dir);
- let r;const t0=setTimeout(()=>toast('⏳ חכה רגע, בודק…',1),300);try{r=await answers();clearTimeout(t0)}catch{clearTimeout(t0);toast('הפנייה לאתר הפתרונות נכשלה');return}
- if(!r.ok){toast(r.msg||'אין תשובה באתר');return}
- const L=buildSol(r).byWord[dir+cells[0]];if(!L){toast('אין תשובה למילה הזו באתר');return}
+async function revealWord(){const a=await wordAnswer();if(!a)return;const{cells,L}=a;
  st.rev=st.rev||{};cells.forEach((c,k)=>{if(L[k]){st.letters[c]=noFin(L[k]);st.rev[c]=1}});save();drawGrid();toast('✓ הפתרון של ההגדרה הוצג',1)}
 $('#solB').onclick=async()=>{if(showSol){showSol=false;$('#solB').classList.remove('on');drawGrid();return}
  if($('#pop')){closePop();return}
