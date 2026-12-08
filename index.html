@@ -45,6 +45,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 select,.search input{min-height:44px;border:1px solid var(--line);border-radius:999px;padding:0 14px;background:var(--card);font-size:16px}
 .search{position:relative;flex:1 1 180px;max-width:320px}.search input{width:100%;padding-inline-start:40px}
 .search svg{position:absolute;inset-inline-start:12px;top:12px;color:var(--mute)}
+.search input{padding-inline-end:40px}.search input::-webkit-search-cancel-button{display:none}#qX{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:50%;background:var(--line);color:var(--ink);font-size:14px;line-height:32px;padding:0;cursor:pointer}#qX[hidden]{display:none}
 main{max-width:1200px;margin:0 auto;padding:6px 18px 80px}
 .pile h2{display:flex;align-items:center;gap:10px;font:700 22px/1.2 "Frank Ruhl Libre",serif;margin:26px 0 12px}
 .chip{font:500 12px Rubik;background:var(--acc2);color:var(--acc);padding:2px 10px;border-radius:999px}
@@ -219,7 +220,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.64</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.65</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -229,7 +230,7 @@ body:not(.cal) .scw:has(#calp){display:none}
   <div class="segw"><div class="seg" role="group" aria-label="מיון"><button type="button" data-g="author" class="on">כותב</button><button type="button" data-g="date">תאריך</button><button type="button" data-g="pub">עיתון/מקור</button></div>
   <div class="seghint">לחיצה – מיון · לחיצה ארוכה – סינון (אפשר לסמן כמה)</div></div>
   <div class="syncw"><button class="btn pri" id="syncB" type="button"><svg class="i"><use href="#i-sync"/></svg><span>הורד</span></button><div class="sub" id="last"></div></div>
-  <label class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="q" placeholder="חיפוש" aria-label="חיפוש"></label>
+  <label class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="q" placeholder="חיפוש" aria-label="חיפוש"><button type="button" id="qX" hidden aria-label="ניקוי החיפוש">✕</button></label>
   <button type="button" id="fchip" hidden aria-label="ביטול הסינון"></button>
  </div>
 </header>
@@ -494,7 +495,7 @@ $$('.seg button').forEach(b=>{let T=null,long=0;
  const down=()=>{clearTimeout(T);T=setTimeout(()=>{T=null;long=Date.now();try{navigator.vibrate&&navigator.vibrate(12)}catch{}pickFilter(b.dataset.g)},500)},up=()=>{clearTimeout(T);T=null};
  b.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(e=>b.addEventListener(e,up));b.addEventListener('contextmenu',e=>e.preventDefault());
  b.onclick=()=>{if(Date.now()-long<800)return;group=b.dataset.g;$$('.seg button').forEach(x=>x.classList.toggle('on',x===b));ls.set('tm-group',group);render()}});
-$('#q').oninput=render;
+$('#q').oninput=()=>{$('#qX').hidden=!$('#q').value;render()};$('#qX').onclick=()=>{$('#q').value='';$('#qX').hidden=true;render()};
 {const g=ls.get('tm-group');if(g){group=g;$$('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.g===g))}}
 function arm(btn,label){btn.classList.add('arm');const old=btn.innerHTML;btn.innerHTML=label;setTimeout(()=>{if(btn.classList.contains('arm')){btn.classList.remove('arm');btn.innerHTML=old}},3000);return old}
 async function del(id,btn){if(!await confirmOk('למחוק את התשבץ מהרשימה?'))return false;
@@ -1460,7 +1461,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.64';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.65';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
