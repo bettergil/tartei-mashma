@@ -125,6 +125,7 @@ body.cal #calp{display:flex}
 #dSet:not([hidden]),#dInfo:not([hidden]),#dWelcome:not([hidden]),#dCode:not([hidden]){display:flex;flex-direction:column;gap:12px}.sitem[hidden]{display:none}
 .shead{display:flex;align-items:center;justify-content:space-between}
 .scard{background:var(--bg);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+#modal.hi{align-items:flex-start;padding-top:max(20px,10vh)}
 #modal .wheel{position:relative;height:200px;margin:4px 0 8px}#modal .wsc{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask:linear-gradient(transparent,#000 35%,#000 65%,transparent);mask:linear-gradient(transparent,#000 35%,#000 65%,transparent)}#modal .wsc::-webkit-scrollbar{display:none}#modal .wi{height:40px;line-height:40px;text-align:center;scroll-snap-align:center;font-size:17px;color:var(--mute);cursor:pointer}#modal .wi.on{color:var(--ink);font-weight:700;font-size:19px}#modal .wband{position:absolute;inset:80px 0 auto;height:40px;border-block:1px solid var(--line);pointer-events:none}
 #kbTip{position:fixed;left:50%;transform:translateX(-50%);width:min(560px,92vw);z-index:50;background:#111;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:15px;line-height:1.45}#kbTip[hidden]{display:none}#kbTip .kbb{display:flex;gap:8px;margin-top:10px}#kbTip .btn{flex:1;min-height:36px}#kbTip .btn:not(.pri){background:#333;color:#fff;border-color:#555}
 #nWait{display:block;font-size:12px;color:var(--mute)}#notes{width:100%;box-sizing:border-box;min-height:120px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:10px;font:15px/1.5 Rubik,system-ui,sans-serif;background:var(--card);color:inherit}
@@ -220,7 +221,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.65</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.66</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -978,7 +979,7 @@ function numbering(){const R=st.rows,C=st.cols,num={};let n=0;
   const a=(c===C-1||isB(i+1))&&c>0&&!isB(i-1),d=(r===0||isB(i-C))&&r<R-1&&!isB(i+C);if(a||d)num[i]=++n}return num}
 function wordCells(i,d){const w=wordOf(i,d);return d==='h'?w.sort((a,b)=>b-a):w.sort((a,b)=>a-b)}   // in writing order
 const lettersOf=a=>[...String(a).replace(/[^א-תA-Za-z0-9]/g,'')];
-async function answers(){const id=cur.id;if(!ansCache[id]){toast('מחפש פתרונות באתר 14across…');ansCache[id]=run('getAnswers',id,false).catch(e=>{delete ansCache[id];throw e})}const r=await ansCache[id];toast('');if(!r.ok)delete ansCache[id];return r}
+async function answers(){const id=cur.id;if(!ansCache[id]){toast('⏳ חכה רגע, בודק…',1);ansCache[id]=run('getAnswers',id,false).catch(e=>{delete ansCache[id];throw e})}const r=await ansCache[id];toast('');if(!r.ok)delete ansCache[id];return r}
 // which kinds of help are offered (settings → "עזרה בפתרון")
 var helpOn=(()=>{try{return Object.assign({check:1,letter:1,word:1,all:1},JSON.parse(localStorage.getItem('tm-help2')||'{}'))}catch{return{check:1,letter:1,word:1,all:1}}})();
 function placeQ(word){const q=$('#qB');if(noClues||!(helpOn.check||helpOn.letter||helpOn.word)||sel<0||cal||st.mode==='ink'||!word.length||word.length<2){q.classList.remove('show');return}
@@ -1306,7 +1307,7 @@ function kbTip(){if(kbTipDone||!isIPad||innerWidth<=innerHeight||ls.get('tm-kbti
 const fold=ch=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[ch]||ch);
 // the site's answer for the selected word, letter by letter (null when it has none)
 // the "fetching" note shows only when the answers take a moment to arrive (not when they are already saved)
-async function wordAnswer(){const cells=wordCells(sel,dir);let r;const t0=setTimeout(()=>toast('⏳ מביא את הפתרון מהאתר…',1),300);try{r=await answers();clearTimeout(t0)}catch{clearTimeout(t0);toast('הפנייה לאתר הפתרונות נכשלה');return null}
+async function wordAnswer(){const cells=wordCells(sel,dir);let r;const t0=setTimeout(()=>toast('⏳ חכה רגע, בודק…',1),300);try{r=await answers();clearTimeout(t0)}catch{clearTimeout(t0);toast('הפנייה לאתר הפתרונות נכשלה');return null}
  if(!r.ok){toast(r.msg||'אין תשובה באתר');return null}const L=buildSol(r).byWord[dir+cells[0]];if(!L){toast('אין תשובה למילה הזו באתר');return null}return{cells,L}}
 async function checkWord(){const a=await wordAnswer();if(!a)return;const{cells,L}=a,typed=cells.map(c=>st.letters[c]||'');
  if(!typed.some(Boolean)){toast('עוד לא כתבת כלום במילה הזו');return}
@@ -1318,9 +1319,9 @@ async function hintLetter(){const a=await wordAnswer();if(!a)return;const{cells,
  const ks=cells.indexOf(sel),k=ks>=0&&empty.includes(ks)?ks:empty[Math.floor(Math.random()*empty.length)];st.rev=st.rev||{};st.letters[cells[k]]=L[k];st.rev[cells[k]]=1;save();drawGrid();toast('✓ האות נחשפה',1)}
 $('#qB').onclick=async()=>{const o=[];o.push({t:'בדיקה – האם מה שכתבתי נכון?',f:checkWord});o.push({t:'גלה אות',f:hintLetter});o.push({t:'הפתרון של כל ההגדרה',f:revealWord});
  o.push({t:'להסתיר את כפתור ה-? (אפשר להחזיר בהגדרות)',f:()=>{helpOn={check:0,letter:0,word:0,all:0};try{localStorage.setItem('tm-help2',JSON.stringify(helpOn))}catch{}const c=$('#helpAll');if(c)c.checked=false;drawGrid();toast('הכפתור הוסתר. אפשר להחזיר אותו בהגדרות ← עזרה בפתרון',1)}});
- if(!o.length)return;const k=await pick('עזרה במילה הזו',o.map(x=>({t:x.t})));if(k>=0)o[k].f()};
+ if(!o.length)return;$('#modal').classList.add('hi');const k=await pick('עזרה במילה הזו',o.map(x=>({t:x.t})));$('#modal').classList.remove('hi');if(k>=0)o[k].f()};
 async function revealWord(){const cells=wordCells(sel,dir);
- let r;const t0=setTimeout(()=>toast('⏳ מביא את הפתרון מהאתר…',1),300);try{r=await answers();clearTimeout(t0)}catch{clearTimeout(t0);toast('הפנייה לאתר הפתרונות נכשלה');return}
+ let r;const t0=setTimeout(()=>toast('⏳ חכה רגע, בודק…',1),300);try{r=await answers();clearTimeout(t0)}catch{clearTimeout(t0);toast('הפנייה לאתר הפתרונות נכשלה');return}
  if(!r.ok){toast(r.msg||'אין תשובה באתר');return}
  const L=buildSol(r).byWord[dir+cells[0]];if(!L){toast('אין תשובה למילה הזו באתר');return}
  st.rev=st.rev||{};cells.forEach((c,k)=>{if(L[k]){st.letters[c]=L[k];st.rev[c]=1}});save();drawGrid();toast('✓ הפתרון של ההגדרה הוצג',1)}
@@ -1329,10 +1330,10 @@ $('#solB').onclick=async()=>{if(showSol){showSol=false;$('#solB').classList.remo
  const why=st.mode==='ink'?' (רק במצב הקלדה)':' (בחרו קודם מילה)';
  const o=[];o.push({t:w?'בדיקת ההגדרה המסומנת':'בדיקת ההגדרה המסומנת'+why,off:!w,f:checkWord});o.push({t:w?'גלה אות':'גלה אות'+why,off:!w,f:hintLetter});
  o.push({t:w?'הפתרון של ההגדרה המסומנת':'הפתרון של ההגדרה המסומנת'+why,off:!w,f:revealWord});o.push({t:'הפתרון של כל התשבץ',f:null});
- const k=await pick('עזרה בפתרון',o.map(x=>({t:x.t,off:x.off})));
+ $('#modal').classList.add('hi');const k=await pick('עזרה בפתרון',o.map(x=>({t:x.t,off:x.off})));$('#modal').classList.remove('hi');
  if(k<0)return;if(o[k].f){o[k].f();return}
  if(!await ask('אתה בטוח שאתה רוצה לראות את הפתרון של כל התשבץ?'))return;
- let r;const t0=setTimeout(()=>toast('⏳ מביא את הפתרון מהאתר…',1),300);try{r=await answers();clearTimeout(t0)}catch{clearTimeout(t0);toast('הפנייה לאתר הפתרונות נכשלה');return}
+ let r;const t0=setTimeout(()=>toast('⏳ חכה רגע, בודק…',1),300);try{r=await answers();clearTimeout(t0)}catch{clearTimeout(t0);toast('הפנייה לאתר הפתרונות נכשלה');return}
  if(!r.ok){toast(r.msg||'אין פתרונות באתר לתשבץ הזה');return}
  const b=buildSol(r);sol=b.sol;showSol=true;$('#solB').classList.add('on');drawGrid();
  toast(b.bad>2?`מוצגות ${b.found} תשובות; ${b.bad} לא התאימו לשלד – כדאי לבדוק את הכיול`:`✓ מוצגות ${b.found} תשובות מהאתר – לחיצה נוספת מסתירה`,1)};
@@ -1461,7 +1462,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.65';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.66';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
