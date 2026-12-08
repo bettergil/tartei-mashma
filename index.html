@@ -231,7 +231,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.72</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.73</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -325,19 +325,12 @@ body:not(.cal) .scw:has(#calp){display:none}
   <section class="scard">
    <h3>עזרה בפתרון</h3>
    <label class="hopt"><input type="checkbox" id="helpAll"><span>להציג את כפתור הנורה שליד המילה</span></label>
-   <ul class="hlist">
-    <li><b>בדיקה</b> – האם מה שכתבת במילה נכון (כן/לא)</li>
-    <li><b>רמז</b> – חושף אות אחת: זו שאתה עומד עליה, ואם היא כבר מלאה – אות אקראית במילה</li>
-    <li><b>פתרון</b> – ממלא את כל המילה</li>
-    <li><b>פתרון התשבץ</b> – מציג את כל הפתרון (רק מכפתור "עזרה" שבסרגל, אחרי אישור)</li>
-    <li><b>הסר</b> – מסתיר את הנורה שליד המילה; מחזירים אותה כאן</li>
-   </ul>
-   <small class="hnote">כפתור "עזרה" שבסרגל נשאר תמיד. העזרה עובדת במצב הקלדה, כשהפתרון כבר פורסם באתר.</small>
+   <small class="hnote">כפתור "עזרה" שבסרגל נשאר תמיד. פירוט האפשרויות – ב"איך משתמשים – מידע".</small>
   </section>
   <section class="scard list">
    <button type="button" class="sitem upd" id="sReload" hidden><svg class="i"><use href="#i-sync"/></svg><span>יש גרסה חדשה – עדכון</span></button>
-   <button type="button" class="sitem" id="sNote"><svg class="i"><use href="#i-pen"/></svg><span>הערות לשיפור<small id="nWait" hidden></small></span></button>
    <button type="button" class="sitem" id="sInfo"><svg class="i"><use href="#i-info"/></svg><span>איך משתמשים – מידע</span></button>
+   <button type="button" class="sitem" id="sNote"><svg class="i"><use href="#i-pen"/></svg><span>הערות לשיפור<small id="nWait" hidden></small></span></button>
    <button type="button" class="sitem" id="sShare"><svg class="i"><use href="#i-share"/></svg><span>שיתוף האפליקציה עם חברים</span></button>
   </section>
   <small class="hint2" style="text-align:center" id="sVer"></small>
@@ -356,11 +349,22 @@ body:not(.cal) .scw:has(#calp){display:none}
     <li><b>הקלדה</b> – לוחצים על משבצת ומקלידים. לחיצה נוספת על אותה משבצת מחליפה בין מאוזן למאונך.</li>
     <li><b>עט</b> – כותבים בכתב יד, באצבע או בעט, גם בתשבצים בלי שלד.</li>
     <li><b>כיול</b> – כדי להקליד צריך שהשלד יתאים לתשבץ; בלי כיול נכון אי אפשר לעבוד במצב הקלדה (אפשר תמיד לכתוב בעט). אם הריבועים לא יושבים על התשבץ: בלשונית "מסגרת" מותחים את המסגרת בנקודות האדומות עד קצוות התשבץ, והשלד מזוהה לבד. בלשונית "משבצות" מקישים על משבצת כדי לסמן אותה כשחורה או לבנה.</li>
-    <li><b>פתרון</b> – מציג את התשובה להגדרה המסומנת או את כל התשבץ (מאתר 14across, כשיש שם פתרון). האותיות מהפתרון יופיעו בירוק.</li>
+    <li><b>עזרה</b> – הנורה בסרגל, או הנורה הכתומה שליד המילה המסומנת, פותחת תפריט עזרה (פירוט למטה). אותיות מהפתרון מופיעות בירוק.</li>
     <li><b>הגדרה</b> – כשבוחרים מילה בשלד, ההגדרה שלה מופיעה למעלה בחלון קטן, בדיוק כמו בעיתון. ✕ מעלים אותו; בחירת מילה אחרת מציגה את ההגדרה שלה. הנורה 💡 הקטנה ליד המילה מציגה את הפתרון שלה.</li>
     <li>קו אדום קטן בין משבצות אומר שהתשובה היא כמה מילים, כמו (3,4). חסר קו או שהוא במקום הלא נכון? לחיצה ארוכה על משבצת מוסיפה קו אחריה (בכיוון ההקלדה), ולחיצה ארוכה נוספת מורידה אותו.</li>
     <li><b>נפתר</b> מסמן תשבץ שסיימתם; <b>מחיקה</b> מוציאה אותו מהרשימה.</li>
    </ol>
+  </section>
+  <section class="scard info">
+   <h3>עזרה בפתרון</h3>
+   <ul class="hlist">
+    <li><b>בדיקה</b> – האם מה שכתבת במילה נכון (כן/לא)</li>
+    <li><b>רמז</b> – חושף אות אחת: זו שאתה עומד עליה, ואם היא כבר מלאה – אות אקראית במילה</li>
+    <li><b>פתרון</b> – ממלא את כל המילה</li>
+    <li><b>פתרון התשבץ</b> – מציג את כל הפתרון (רק מכפתור "עזרה" שבסרגל, אחרי אישור)</li>
+    <li><b>הסר</b> – מסתיר את הנורה שליד המילה (אחרי אישור); מחזירים אותה בהגדרות ← עזרה בפתרון</li>
+   </ul>
+   <p>העזרה עובדת במצב הקלדה, כשהפתרון כבר פורסם באתר 14across.</p>
   </section>
   <section class="scard info">
    <h3>כמה מכשירים</h3>
@@ -1490,7 +1494,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.72';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.73';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
