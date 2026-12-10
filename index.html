@@ -237,7 +237,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.04</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.05</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1371,10 +1371,10 @@ $('#clueX').onclick=e=>{e.stopPropagation();clueOff=true;showClue()};
 function placeClue(){const p=$('#clueP'),vo=window.visualViewport&&!$('#solver').style.transform?visualViewport.offsetTop:0,c=st&&st.clueAt;
  if(!c){p.style.left='';p.style.right='';p.style.margin='';p.style.top=(vo+4)+'px';return}
  const vw=innerWidth,vh=window.visualViewport?visualViewport.height:innerHeight,w=p.offsetWidth||200,h=p.offsetHeight||50;
- // (kept by its top right corner, so a bigger or smaller clue grows to the left and down; an older place – kept by
- // the left edge – is turned into that once)
- if(c.r==null&&c.x!=null){c.r=Math.max(0,(vw-c.x*vw-w)/vw);delete c.x}
- p.style.margin='0';p.style.right='auto';p.style.left=Math.max(4,Math.min(vw-w-4,vw-c.r*vw-w))+'px';p.style.top=(vo+Math.max(4,Math.min(vh-h-4,c.y*vh)))+'px'}
+ // (kept by its centre, so a bigger or smaller clue grows evenly around it; an older place – kept by the left edge
+ // or the top right corner – is turned into that once)
+ if(c.cx==null){const l=c.x!=null?c.x*vw:c.r!=null?vw-c.r*vw-w:(vw-w)/2;c.cx=(l+w/2)/vw;c.cy=(c.y*vh+h/2)/vh;delete c.x;delete c.r;delete c.y}
+ p.style.margin='0';p.style.right='auto';p.style.left=Math.max(4,Math.min(vw-w-4,c.cx*vw-w/2))+'px';p.style.top=(vo+Math.max(4,Math.min(vh-h-4,c.cy*vh-h/2)))+'px'}
 // while solving, the page itself never scrolls: when the keyboard opens the bars stay at the top and the solver
 // shrinks to the part of the screen above the keyboard
 function fitSolver(){const S=$('#solver'),vv=window.visualViewport;if(!document.body.classList.contains('solving')||!vv){S.style.height='';S.style.transform='';return}
@@ -1396,7 +1396,7 @@ function kbTip(){if(kbTipDone||!isIPad||innerWidth<=innerHeight||ls.get('tm-kbti
 {const p=$('#clueP');let d=null;
  p.addEventListener('pointerdown',e=>{if(e.target.closest('#clueX'))return;const r=p.getBoundingClientRect();d={x:e.clientX,y:e.clientY,l:r.left,t:r.top,on:false,id:e.pointerId};try{p.setPointerCapture(e.pointerId)}catch{}});
  p.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.on){if(Math.hypot(dx,dy)<6)return;d.on=true;try{p.setPointerCapture(e.pointerId)}catch{}}
-  e.preventDefault();const vh=window.visualViewport?visualViewport.height:innerHeight;st.clueAt={r:(innerWidth-(d.l+dx)-p.offsetWidth)/innerWidth,y:(d.t+dy-(window.visualViewport?visualViewport.offsetTop:0))/vh};placeClue()});
+  e.preventDefault();const vh=window.visualViewport?visualViewport.height:innerHeight;st.clueAt={cx:(d.l+dx+p.offsetWidth/2)/innerWidth,cy:(d.t+dy-(window.visualViewport?visualViewport.offsetTop:0)+p.offsetHeight/2)/vh};placeClue()});
  const end=e=>{if(!d)return;const was=d.on;d=null;if(was){save();e.preventDefault()}};p.addEventListener('pointerup',end);p.addEventListener('pointercancel',end);
  p.style.touchAction='none'}$('#clueX').addEventListener('mousedown',e=>e.preventDefault());
 // the corner handle: dragging it away from the window's far corner makes the clue bigger, towards it smaller
@@ -1579,7 +1579,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.04';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.05';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
