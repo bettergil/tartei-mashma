@@ -150,7 +150,7 @@ body.cal #calp{display:flex}
 .c{position:relative;min-width:0;min-height:0}#ov{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.c.ch::before,.c.cv::after{content:'';position:absolute;background:#e11d48;border-radius:3px;box-shadow:0 0 0 1px #fff}
 .c.ch::before{left:-2.5px;top:18%;bottom:18%;width:4px}.c.cv::after{bottom:-2.5px;left:18%;right:18%;height:4px}
 .c.r{color:#15803d}.c.sol{color:#15803d}
-#qB{position:absolute;z-index:5;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:2px solid #fff;background:radial-gradient(circle at 35% 30%,#fde68a,#f59e0b 60%,#d97706);color:#7c2d12;font:800 17px/1 system-ui,sans-serif;box-shadow:0 2px 8px #0004,0 0 0 4px #f59e0b33;display:none;padding:0;place-items:center;cursor:pointer;transition:transform .12s}#qB:active{transform:scale(.9)}
+#qB{position:absolute;z-index:5;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:2px solid #fff;background:#dbeafe;color:#1d4ed8;font:800 17px/1 system-ui,sans-serif;box-shadow:0 2px 8px #0003;display:none;padding:0;place-items:center;cursor:pointer;transition:transform .12s}#qB:active{transform:scale(.9)}
 @media(min-width:700px){#qB{width:32px;height:32px;font-size:19px}}
 #qB svg{width:17px;height:17px;stroke-width:2.4}@media(min-width:700px){#qB svg{width:19px;height:19px}}
 #qB.show{display:grid}.inkmode #qB,.cal #qB{display:none!important}
@@ -238,7 +238,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.07</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.08</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -325,7 +325,7 @@ body:not(.cal) .scw:has(#calp){display:none}
   </section>
   <section class="scard">
    <h3>עזרה בפתרון</h3>
-   <label class="hopt"><input type="checkbox" id="helpAll"><span>להציג את כפתור הנורה שליד המילה</span></label>
+   <label class="hopt"><input type="checkbox" id="helpAll"><span>להציג את כפתור "עזרה" שמתחת לחלון ההגדרה</span></label>
    <small class="hnote">כפתור "עזרה" שבסרגל נשאר תמיד. פירוט האפשרויות – ב"איך משתמשים – מידע".</small>
   </section>
   <section class="scard list">
@@ -350,7 +350,7 @@ body:not(.cal) .scw:has(#calp){display:none}
     <li><b>הקלדה</b> – לוחצים על משבצת ומקלידים. לחיצה נוספת על אותה משבצת מחליפה בין מאוזן למאונך.</li>
     <li><b>עט</b> – כותבים בכתב יד, באצבע או בעט, גם בתשבצים בלי שלד.</li>
     <li><b>כיול</b> – כדי להקליד צריך שהשלד יתאים לתשבץ; בלי כיול נכון אי אפשר לעבוד במצב הקלדה (אפשר תמיד לכתוב בעט). אם הריבועים לא יושבים על התשבץ: גוררים את הנקודות האדומות לפינות השלד, והשורות והעמודות מזוהות לבד (או "זיהוי מחדש"). הקשה על משבצת מסמנת אותה כשחורה או לבנה.</li>
-    <li><b>עזרה</b> – הנורה בסרגל, או הנורה הכתומה שליד המילה המסומנת, פותחת תפריט עזרה (פירוט למטה). אותיות מהפתרון מופיעות בירוק.</li>
+    <li><b>עזרה</b> – הנורה בסרגל, או הכפתור "עזרה" שמתחת לחלון ההגדרה, פותחים תפריט עזרה (פירוט למטה). אותיות מהפתרון מופיעות בירוק.</li>
     <li><b>הגדרה</b> – כשבוחרים מילה בשלד, ההגדרה שלה מופיעה למעלה בחלון קטן, בדיוק כמו בעיתון. ✕ מעלים אותו; בחירת מילה אחרת מציגה את ההגדרה שלה. הנורה 💡 הקטנה ליד המילה מציגה את הפתרון שלה.</li>
     <li>קו אדום קטן בין משבצות אומר שהתשובה היא כמה מילים, כמו (3,4). חסר קו או שהוא במקום הלא נכון? לחיצה ארוכה על משבצת מוסיפה קו אחריה (בכיוון ההקלדה), ולחיצה ארוכה נוספת מורידה אותו.</li>
     <li><b>עוד</b> – <b>סיימתי לפתור</b> (סימון התשבץ כפתור), <b>התחל מחדש</b> (מחיקת כל מה שכתבתם) ו<b>הסר מהמאגר</b>.</li>
@@ -363,7 +363,7 @@ body:not(.cal) .scw:has(#calp){display:none}
     <li><b>רמז</b> – חושף אות אחת: זו שאתה עומד עליה, ואם היא כבר מלאה – אות אקראית במילה</li>
     <li><b>פתרון</b> – ממלא את כל המילה</li>
     <li><b>פתרון התשבץ</b> – מציג את כל הפתרון (רק מכפתור "עזרה" שבסרגל, אחרי אישור)</li>
-    <li><b>הסר</b> – מסתיר את הנורה שליד המילה (אחרי אישור); מחזירים אותה בהגדרות ← עזרה בפתרון</li>
+    <li><b>הסר</b> – מסתיר את כפתור "עזרה" שמתחת לחלון ההגדרה (אחרי אישור); מחזירים אותו בהגדרות ← עזרה בפתרון</li>
    </ul>
    <p>העזרה עובדת במצב הקלדה, כשהפתרון כבר פורסם באתר 14across.</p>
   </section>
@@ -1029,13 +1029,9 @@ async function answers(force){const id=cur.id;if(force)delete ansCache[id];if(!a
 var helpOn=(()=>{try{return Object.assign({check:1,letter:1,word:1,all:1},JSON.parse(localStorage.getItem('tm-help2')||'{}'))}catch{return{check:1,letter:1,word:1,all:1}}})();
 let lastQ=[];
 function placeQ(word){lastQ=word;const q=$('#qB');if(noClues||!(helpOn.check||helpOn.letter||helpOn.word)||sel<0||cal||st.mode==='ink'||!word.length||word.length<2){q.classList.remove('show');return}
- // with the clue window open the help button hangs from it, with its name; otherwise it stands beside the word
+ // the help button hangs from the clue window, with its name; with no clue window there is none
  const P=$('#clueP');if(!P.hidden&&!P.classList.contains('off')){if(q.parentNode!==P)P.appendChild(q);q.classList.add('inclue','show');q.style.left=q.style.top=q.style.marginLeft=q.style.marginTop='';return}
- if(q.parentNode!==$('#wrap'))$('#wrap').appendChild(q);q.classList.remove('inclue');
- const s=word.reduce((a,b)=>dir==='h'?(b>a?b:a):(b<a?b:a)),C=st.cols,[x,y,w,h]=st.box,cw=w/C,ch=h/st.rows,r=Math.floor(s/C),c=s%C;
- const W=$('#wrap'),fx=dir==='h'?x+(c+1)*cw:x+(c+.5)*cw,fy=dir==='h'?y+(r+.5)*ch:y+r*ch;
- q.style.left=(fx*100)+'%';q.style.top=(fy*100)+'%';const S=q.offsetWidth||28;// beside the word's first cell, outside the word – never over a cell's text
- q.style.marginLeft=dir==='h'?'3px':-S/2+'px';q.style.marginTop=dir==='h'?-S/2+'px':-(S+3)+'px';q.classList.add('show')}
+ q.classList.remove('show')}
 $('#qB').addEventListener('mousedown',e=>e.preventDefault());
 /* map the site's answers onto our words. Numbers are tried first; when lengths disagree (e.g. one black square
    detected wrong) the answers are lined up with the words by length, so one mistake does not shift everything. */
@@ -1447,7 +1443,7 @@ let popAt=null;
 function popOut(e){const m=$('#pop');if(m&&!m.contains(e.target)&&!(popAt&&popAt.contains(e.target)))closePop()}
 function closePop(){const m=$('#pop');if(m)m.remove();document.removeEventListener('pointerdown',popOut,true)}
 $('#qB').onclick=e=>{e.stopPropagation();if($('#pop')){closePop();return}popMenu($('#qB'),[{t:'בדיקה',f:checkWord},{t:'רמז',f:hintLetter},{t:'פתרון',f:revealWord},
- {t:'הסר',x:1,f:async()=>{if(!await confirmOk('להסיר את הנורה שליד המילה?\nאפשר להחזיר אותה בהגדרות ← עזרה בפתרון'))return;helpOn={check:0,letter:0,word:0,all:0};try{localStorage.setItem('tm-help2',JSON.stringify(helpOn))}catch{}const c=$('#helpAll');if(c)c.checked=false;drawGrid();toast('הנורה הוסרה. להחזרה: הגדרות ← עזרה בפתרון',1)}}])};
+ {t:'הסר',x:1,f:async()=>{if(!await confirmOk('להסיר את כפתור העזרה שמתחת להגדרה?\nאפשר להחזיר אותו בהגדרות ← עזרה בפתרון'))return;helpOn={check:0,letter:0,word:0,all:0};try{localStorage.setItem('tm-help2',JSON.stringify(helpOn))}catch{}const c=$('#helpAll');if(c)c.checked=false;drawGrid();toast('כפתור העזרה הוסר. להחזרה: הגדרות ← עזרה בפתרון',1)}}])};
 async function revealWord(){const a=await wordAnswer();if(!a)return;const{cells,L}=a;
  st.rev=st.rev||{};cells.forEach((c,k)=>{if(L[k]){st.letters[c]=noFin(L[k]);st.rev[c]=1}});save();drawGrid();toast('✓ הפתרון של ההגדרה הוצג',1)}
 $('#solB').onclick=async()=>{if(showSol){showSol=false;$('#solB').classList.remove('on');drawGrid();return}
@@ -1587,7 +1583,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.07';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.08';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
