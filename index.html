@@ -232,7 +232,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.84</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.85</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -575,8 +575,15 @@ function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;kbTipDone=false
  $('#noimg').hidden=true;$('#wrap').hidden=true;$('#doneB').classList.toggle('on',!!st.done);imgOK=false;setCal(false);scrollTo(0,0);
  const me=cur;if(!cur.hasImage){$('#noimg').hidden=false;return}
  toast('טוען תמונה…');getImg(cur.id).then(src=>{if(cur!==me)return;toast('');if(!src){$('#noimg').hidden=false;return}
-  $('#wrap').hidden=false;const im=$('#im');im.onload=()=>{imgOK=true;if(st.mode==='ink'){setMode('ink',true)}else{setMode('type',true);if(st.fresh){st.fresh=false;autoGrid(true)}}layout();loadCuts()};im.src=src}).catch(()=>{toast(online()?'טעינת התמונה נכשלה':'התמונה של התשבץ הזה עוד לא נשמרה במכשיר');$('#noimg').hidden=false})}
+  const im=$('#im');im.onload=async()=>{try{await im.decode()}catch{}if(cur!==me)return;$('#wrap').hidden=false;imgOK=true;
+   if(st.mode==='ink'){setMode('ink',true)}else{setMode('type',true);if(st.fresh)firstGrid(me,0)}layout();loadCuts();repaint()};im.src=src}).catch(()=>{toast(online()?'טעינת התמונה נכשלה':'התמונה של התשבץ הזה עוד לא נשמרה במכשיר');$('#noimg').hidden=false})}
 $('#back').onclick=()=>{if(cur&&st){st.opened=Date.now();save()}flush();flushInk();document.body.classList.remove('solving','inkmode');fitSolver();render()};
+// the first look for the grid of a new puzzle; when the picture cannot be read yet (iPad, a big picture just loaded)
+// it tries again a little later instead of giving up
+function firstGrid(me,n){if(cur!==me||!st.fresh)return;if(!pxCached()&&n<6){setTimeout(()=>firstGrid(me,n+1),400);return}st.fresh=false;autoGrid(true);drawGrid()}
+// iPad Safari sometimes leaves a just-shown picture unpainted (white) until the page is touched: nudge it to paint
+function repaint(){const S=$('#stage'),W=$('#wrap');requestAnimationFrame(()=>{W.style.transform='translateZ(0)';S.scrollTop+=1;
+ requestAnimationFrame(()=>{W.style.transform='';S.scrollTop-=1;setTimeout(()=>{W.style.opacity='.999';requestAnimationFrame(()=>{W.style.opacity=''})},250)})})}
 function layout(){const w=$('#stage').clientWidth-24;$('#wrap').style.width=Math.round(w*zoom)+'px';fontSize();if(!pinch)drawGrid();sizeInk()}
 function fontSize(){if(!st)return;$('#ov').style.fontSize=Math.max(5,$('#wrap').clientWidth*st.box[2]/st.cols*.6)+'px'}
 new ResizeObserver(()=>{if(cur)layout()}).observe($('#stage'));
@@ -700,7 +707,7 @@ function settle(){if(!st)return;const C=st.cols,X=gx(),Y=gy();st.away=st.away||[
 /* stretching the frame re-reads the grid inside it as you go: rows and columns come from the spacing of the grid
    lines inside the frame (so grids that are not square or not symmetric work), and black cells are read again */
 let pxFor=null,pxC=null,fitQ=false;
-function pxCached(){if(!imgOK)return null;if(pxFor!==cur?.id||!pxC){pxC=pixels();pxFor=cur?.id}return pxC}
+function pxCached(){if(!imgOK)return null;if(pxFor!==cur?.id||!pxC){pxC=pixels();pxFor=pxC?cur?.id:null}return pxC}
 function fitFrame(snap){const P=pxCached();if(!P)return;plain();const{W,H}=P;let[x,y,w,h]=st.box;
  const read=()=>{const px=.02*w,py=.02*h,x0=Math.max(0,Math.floor((x-px)*W)),x1=Math.min(W,Math.ceil((x+w+px)*W)),y0=Math.max(0,Math.floor((y-py)*H)),y1=Math.min(H,Math.ceil((y+h+py)*H));
   return x1-x0>20&&y1-y0>20?[chain(runs(P,x0,x1,y0,y1,true),x0),chain(runs(P,x0,x1,y0,y1,false),y0)]:[null,null]};
@@ -776,8 +783,11 @@ $$('.h').forEach(h=>onDrag(h,()=>{if(!cal)return false;drag={k:h.dataset.k,g:geo
  ()=>{const g=drag.g;drag=null;boxDone(g)}));
 function pixels(){const im=$('#im');if(!imgOK)return null;const s=Math.min(1,1400/im.naturalWidth),W=Math.round(im.naturalWidth*s),H=Math.round(im.naturalHeight*s);
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,W,H);
- try{const d=g.getImageData(0,0,W,H).data,L=new Uint8Array(W*H),M=new Uint8Array(W*H);
-  for(let i=0;i<W*H;i++){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2];L[i]=(r*.3+gg*.59+b*.11)|0;M[i]=Math.min(r,gg,b)}return{L,M,W,H}}catch{return null}}
+ // (the canvas is let go right after: iPad Safari has a small budget for canvas memory, and when it runs out a drawn
+ // picture comes back empty. An empty read – the picture not decoded yet – counts as no picture.)
+ try{const d=g.getImageData(0,0,W,H).data;cv.width=cv.height=0;let op=0;for(let i=3;i<d.length;i+=4096)if(d[i])op++;if(op<8)return null;
+  const L=new Uint8Array(W*H),M=new Uint8Array(W*H);
+  for(let i=0;i<W*H;i++){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2];L[i]=(r*.3+gg*.59+b*.11)|0;M[i]=Math.min(r,gg,b)}return{L,M,W,H}}catch{cv.width=cv.height=0;return null}}
 // longest dark run along each column (vert) or row; tolerates slight tilt (±1px) and tiny gaps
 function runs(P,x0,x1,y0,y1,vert){const{L,W,H}=P,n=vert?x1-x0:y1-y0,m=vert?y1-y0:x1-x0,run=new Array(n).fill(0),T=145;
  for(let k=0;k<n;k++){let best=0,c=0,gap=0;for(let t=0;t<m;t++){const X=vert?x0+k:x0+t,Y=vert?y0+t:y0+k,px=X+Y*W;
@@ -1508,7 +1518,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.84';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.85';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
