@@ -234,7 +234,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.88</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.89</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -349,7 +349,7 @@ body:not(.cal) .scw:has(#calp){display:none}
     <li><b>עזרה</b> – הנורה בסרגל, או הנורה הכתומה שליד המילה המסומנת, פותחת תפריט עזרה (פירוט למטה). אותיות מהפתרון מופיעות בירוק.</li>
     <li><b>הגדרה</b> – כשבוחרים מילה בשלד, ההגדרה שלה מופיעה למעלה בחלון קטן, בדיוק כמו בעיתון. ✕ מעלים אותו; בחירת מילה אחרת מציגה את ההגדרה שלה. הנורה 💡 הקטנה ליד המילה מציגה את הפתרון שלה.</li>
     <li>קו אדום קטן בין משבצות אומר שהתשובה היא כמה מילים, כמו (3,4). חסר קו או שהוא במקום הלא נכון? לחיצה ארוכה על משבצת מוסיפה קו אחריה (בכיוון ההקלדה), ולחיצה ארוכה נוספת מורידה אותו.</li>
-    <li><b>עוד</b> – סימון התשבץ כנפתר, <b>ניקוי</b> כל מה שכתבתם, ו<b>מחיקה</b> מהרשימה.</li>
+    <li><b>עוד</b> – <b>סיימתי לפתור</b> (סימון התשבץ כפתור), <b>התחל מחדש</b> (מחיקת כל מה שכתבתם) ו<b>הסר מהמאגר</b>.</li>
    </ol>
   </section>
   <section class="scard info">
@@ -518,7 +518,7 @@ $$('.seg button').forEach(b=>{let T=null,long=0;
 $('#q').oninput=()=>{$('#qX').hidden=!$('#q').value;render()};$('#qX').onclick=()=>{$('#q').value='';$('#qX').hidden=true;render()};
 {const g=ls.get('tm-group');if(g){group=g;$$('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.g===g))}}
 function arm(btn,label){btn.classList.add('arm');const old=btn.innerHTML;btn.innerHTML=label;setTimeout(()=>{if(btn.classList.contains('arm')){btn.classList.remove('arm');btn.innerHTML=old}},3000);return old}
-async function del(id,btn){if(!await confirmOk('למחוק את התשבץ מהרשימה?'))return false;
+async function del(id,btn){if(!await confirmOk('להסיר את התשבץ מהמאגר?'))return false;
  try{await run('deletePuzzle',id);puzzles=puzzles.filter(p=>p.id!==id);delete prog[id];imgCache.delete(id);toast('התשבץ נמחק');return true}catch(e){toast('המחיקה נכשלה');return false}}
 $('#lib').onclick=async e=>{const n=e.target.closest('[data-nolast]');if(n){const id=n.dataset.nolast;try{localStorage.setItem('tm-nolast',id+':'+(prog[id]?.opened||''))}catch{}render();return}const d=e.target.closest('[data-del]');if(d){e.stopPropagation();if(await del(d.dataset.del,d))render();return}const c=e.target.closest('.card');if(c)openP(c.dataset.id)};
 $('#lib').onkeydown=e=>{if(e.key==='Enter'){const c=e.target.closest('.card');if(c)openP(c.dataset.id)}};
@@ -662,10 +662,10 @@ key.addEventListener('beforeinput',e=>{e.preventDefault();if(e.inputType==='inse
 key.addEventListener('input',()=>{const v=key.value;key.value='';[...v].forEach(typeCh)});
 key.addEventListener('keydown',e=>{const m={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];
  if(m){e.preventDefault();move(...m)}else if(e.key==='Backspace'&&!e.isComposing&&!key.value){e.preventDefault();bksp()}else if(e.key===' '){e.preventDefault();dir=dir==='h'?'v':'h';drawGrid()}});
-$('#clrB').onclick=async()=>{if(!await confirmOk('לנקות את כל מה שכתבת בתשבץ הזה?'))return;showSol=false;$('#solB').classList.remove('on');if(st.mode==='ink'){pushUndo();ink.s=[];drawInk();saveInk()}else{st.letters=[];st.rev={}}st.done=false;$('#doneB').classList.remove('on');save();drawGrid()};
+$('#clrB').onclick=async()=>{if(!await confirmOk('להתחיל מחדש? כל מה שכתבת בתשבץ הזה יימחק.'))return;showSol=false;$('#solB').classList.remove('on');if(st.mode==='ink'){pushUndo();ink.s=[];drawInk();saveInk()}else{st.letters=[];st.rev={}}st.done=false;$('#doneB').classList.remove('on');save();drawGrid()};
 $('#doneB').onclick=()=>{st.done=!st.done;$('#doneB').classList.toggle('on',st.done);$('#moreB').classList.toggle('on',st.done);save();if(st.done)toast('כל הכבוד!')};
 // נפתר, ניקוי and מחיקה live in one menu
-$('#moreB').onclick=()=>{if($('#pop')){closePop();return}popMenu($('#moreB'),[{t:st.done?'✓ נפתר (לביטול)':'סמן כנפתר',f:()=>$('#doneB').click()},{t:'ניקוי',f:()=>$('#clrB').click()},{t:'מחיקה',x:1,f:()=>$('#delB').click()}])};
+$('#moreB').onclick=()=>{if($('#pop')){closePop();return}popMenu($('#moreB'),[{t:st.done?'✓ סיימתי לפתור (לביטול)':'סיימתי לפתור',f:()=>$('#doneB').click()},{t:'התחל מחדש',f:()=>$('#clrB').click()},{t:'הסר מהמאגר',x:1,f:()=>$('#delB').click()}])};
 
 /* calibration */
 let calMode='cells';
@@ -1521,7 +1521,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.88';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.89';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
