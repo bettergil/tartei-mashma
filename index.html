@@ -193,7 +193,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 /* phone: every bar is one row that scrolls sideways, the toolbar shows icons only */
 @media(max-width:600px){
  .dock{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;-webkit-overflow-scrolling:touch}.dock::-webkit-scrollbar{display:none}
- .dock button{min-width:42px;min-height:40px;padding:2px 6px;flex:none}.dock button span{display:none}.dock button.arm span{display:inline}
+ .dock button{min-width:42px;min-height:40px;padding:2px 6px;flex:none}.dock button span:not(.sw){display:none}.dock button.arm span{display:inline}
  #calp{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:5px 8px;scrollbar-width:none}#calp::-webkit-scrollbar{display:none}
  #calp>*{flex:none}#calSave{order:-2}#calCancel{order:-1}#calp .hint{display:none}#calp .btn{min-height:32px;padding:0 10px;font-size:13px}.tabs button{min-height:30px;padding:0 10px;font-size:13px}
  .num{font-size:12px}.num button{width:28px;height:28px;font-size:18px}.num output{min-width:22px;font-size:15px}
@@ -234,7 +234,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.90</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.91</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1521,7 +1521,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.90';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.91';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
