@@ -152,7 +152,7 @@ body.cal #calp{display:flex}
 #qB svg{width:17px;height:17px;stroke-width:2.4}@media(min-width:700px){#qB svg{width:19px;height:19px}}
 #qB.show{display:grid}.inkmode #qB,.cal #qB{display:none!important}
 i.car{position:absolute;width:0;height:0;border-inline:4.5px solid transparent;border-top:5.5px solid currentColor;pointer-events:none}
-#solB{position:relative}#solB i.car{top:11px;left:calc(50% + 13px)}
+#solB,#calB{position:relative}#solB i.car,#calB i.car{top:11px;left:calc(50% + 13px)}
 #qB{width:auto!important;padding:0 6px 0 5px!important;border-radius:16px!important;gap:3px;grid-auto-flow:column;align-items:center}#qB i.car{position:static;margin-top:2px}
 #pop{position:fixed;z-index:46;background:#1d1f24;border:1px solid #fff;border-radius:12px;padding:4px;display:flex;flex-direction:column;min-width:118px;box-shadow:0 8px 24px #0005}
 #pop::before{content:'';position:absolute;left:calc(var(--ax) - 7px);width:14px;height:14px;background:#1d1f24;transform:rotate(45deg);border-radius:2px}
@@ -232,7 +232,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.85</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.86</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -269,21 +269,19 @@ body:not(.cal) .scw:has(#calp){display:none}
   <button type="button" id="zf"><svg class="i"><use href="#i-fit"/></svg><span>התאמה</span></button>
   <span class="sep"></span>
   <button type="button" id="solB"><svg class="i"><use href="#i-bulb"/></svg><i class="car"></i><span>עזרה</span></button>
-  <button type="button" id="calB" class="typeonly"><svg class="i"><use href="#i-cal"/></svg><span>כיול</span></button>
+  <button type="button" id="calB" class="typeonly"><svg class="i"><use href="#i-cal"/></svg><i class="car"></i><span>כיול</span></button>
   <button type="button" id="doneB"><svg class="i"><use href="#i-check"/></svg><span>נפתר</span></button>
   <button type="button" id="clrB"><svg class="i"><use href="#i-erase"/></svg><span>ניקוי</span></button>
   <button type="button" id="delB"><svg class="i"><use href="#i-trash"/></svg><span>מחיקה</span></button>
  </div>
  <div id="calp">
-  <div class="tabs" role="group" aria-label="מה עורכים"><button type="button" data-m="frame">1. מסגרת</button><button type="button" data-m="cells">2. משבצות</button></div>
   <span class="num">שורות <button type="button" data-s="r" data-d="-1" aria-label="להוריד שורה מלמעלה">−</button><output id="nR"></output><button type="button" data-s="r" data-d="1" aria-label="להוסיף שורה למעלה">+</button></span>
   <span class="num">עמודות <button type="button" data-s="c" data-d="-1" aria-label="להוריד עמודה מימין">−</button><output id="nC"></output><button type="button" data-s="c" data-d="1" aria-label="להוסיף עמודה מימין">+</button></span>
   <button type="button" class="btn" id="autoB">זיהוי מחדש</button>
   <button type="button" class="btn" id="tplB" title="ברירת מחדל לסדרה">ברירת מחדל</button>
   <button type="button" class="btn" id="calCancel">ביטול</button>
   <button type="button" class="btn pri" id="calSave">שמירת הכיול</button>
-  <div class="hint" id="hintF">החזיקו את האצבע רגע על פינה של השלד, ואז גררו לפינה הנגדית – המסגרת תצויר לפי האצבע. גרירה רגילה מזיזה את התצוגה. אפשר לדייק בעזרת הנקודות האדומות; השורות, העמודות והמשבצות השחורות מזוהות לבד.</div>
-  <div class="hint" id="hintC" hidden>הקשה על משבצת הופכת אותה משחורה ללבנה ולהפך. כדי לסמן כמה משבצות: החזיקו את האצבע רגע ואז גררו. גרירה רגילה מזיזה את התצוגה. <span class="legend"><i style="background:#16181d"></i>שחורה</span> <span class="legend"><i style="border:1px solid #dc2626"></i>לבנה</span></div>
+  <div class="hint" id="hintC">גוררים את הנקודות האדומות לפינות השלד. הקשה על משבצת הופכת אותה משחורה ללבנה ולהפך. כדי לסמן כמה משבצות: החזיקו את האצבע רגע ואז גררו. גרירה רגילה מזיזה את התצוגה. <span class="legend"><i style="background:#16181d"></i>שחורה</span> <span class="legend"><i style="border:1px solid #dc2626"></i>לבנה</span></div>
  </div>
  <div id="clueP" hidden><canvas id="clueC" aria-label="ההגדרה"></canvas><button type="button" id="clueX" aria-label="סגירת ההגדרה">✕</button></div>
  <div id="stage">
@@ -347,7 +345,7 @@ body:not(.cal) .scw:has(#calp){display:none}
     <li>לוחצים על תשבץ כדי לפתוח אותו. "כותב", "תאריך" ו"עיתון" מסדרים את הרשימה; לחיצה ארוכה עליהם פותחת רשימה לבחירה – למשל להציג רק כותב אחד. מבטלים בלחיצה על התווית הכחולה שמופיעה לידם.</li>
     <li><b>הקלדה</b> – לוחצים על משבצת ומקלידים. לחיצה נוספת על אותה משבצת מחליפה בין מאוזן למאונך.</li>
     <li><b>עט</b> – כותבים בכתב יד, באצבע או בעט, גם בתשבצים בלי שלד.</li>
-    <li><b>כיול</b> – כדי להקליד צריך שהשלד יתאים לתשבץ; בלי כיול נכון אי אפשר לעבוד במצב הקלדה (אפשר תמיד לכתוב בעט). אם הריבועים לא יושבים על התשבץ: בלשונית "מסגרת" מותחים את המסגרת בנקודות האדומות עד קצוות התשבץ, והשלד מזוהה לבד. בלשונית "משבצות" מקישים על משבצת כדי לסמן אותה כשחורה או לבנה.</li>
+    <li><b>כיול</b> – כדי להקליד צריך שהשלד יתאים לתשבץ; בלי כיול נכון אי אפשר לעבוד במצב הקלדה (אפשר תמיד לכתוב בעט). אם הריבועים לא יושבים על התשבץ: גוררים את הנקודות האדומות לפינות השלד, והשורות והעמודות מזוהות לבד (או "זיהוי מחדש"). הקשה על משבצת מסמנת אותה כשחורה או לבנה.</li>
     <li><b>עזרה</b> – הנורה בסרגל, או הנורה הכתומה שליד המילה המסומנת, פותחת תפריט עזרה (פירוט למטה). אותיות מהפתרון מופיעות בירוק.</li>
     <li><b>הגדרה</b> – כשבוחרים מילה בשלד, ההגדרה שלה מופיעה למעלה בחלון קטן, בדיוק כמו בעיתון. ✕ מעלים אותו; בחירת מילה אחרת מציגה את ההגדרה שלה. הנורה 💡 הקטנה ליד המילה מציגה את הפתרון שלה.</li>
     <li>קו אדום קטן בין משבצות אומר שהתשובה היא כמה מילים, כמו (3,4). חסר קו או שהוא במקום הלא נכון? לחיצה ארוכה על משבצת מוסיפה קו אחריה (בכיוון ההקלדה), ולחיצה ארוכה נוספת מורידה אותו.</li>
@@ -671,9 +669,9 @@ $('#doneB').onclick=()=>{st.done=!st.done;$('#doneB').classList.toggle('on',st.d
 let calMode='cells';
 let calSnap=null;
 function setCal(v,m){if(v&&!cal&&st)calSnap=JSON.stringify(st);cal=v;if(m)calMode=m;const b=document.body;b.classList.toggle('cal',v);b.classList.toggle('calf',v&&calMode==='frame');b.classList.toggle('calc',v&&calMode==='cells');
- $$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.m===calMode));$('#hintF').hidden=calMode!=='frame';$('#hintC').hidden=calMode!=='cells';
+ 
  $('#calB').classList.toggle('on',v);$('#nR').textContent=st.rows;$('#nC').textContent=st.cols;if(cur&&!$('#wrap').hidden){layout()}}
-$$('.tabs button').forEach(x=>x.onclick=()=>setCal(true,x.dataset.m));
+
 /* one-finger drag helper: touch events (reliable on iPad) + mouse; a second finger cancels so pinch-zoom works */
 function onDrag(el,start,move,end){let on=false;
  el.addEventListener('touchstart',e=>{if(e.touches.length!==1){if(on){on=false;end(true)}return}const t=e.touches[0];if(!start(t.clientX,t.clientY,e.target,true))return;on=true;e.preventDefault();e.stopPropagation()},{passive:false});
@@ -971,7 +969,7 @@ function autoGrid(silent){const P=pixels();if(!P){silent||toast('הזיהוי ה
  if(cv&&ch){for(let k=0;k<2;k++){trimEnds(P,ch,cv,true);trimEnds(P,cv,ch,false)}}
  const v=cv&&span(cv),hz=ch&&span(ch);
  const ratio=v&&hz?((v.b-v.a)/v.n)/((hz.b-hz.a)/hz.n):0;
- if(!v||!hz||v.n>40||hz.n>40||v.n<4||hz.n<4||ratio<.65||ratio>1.55){if(silent){setMode('ink');toast('לא זוהה שלד – עברתי לכתב יד. אפשר לחזור להקלדה מהתפריט')}else{blacks(P);save();drawGrid();toast('לא זוהו קווי השלד בתוך המסגרת – השלד הוצב לפי המסגרת. קבעו שורות ועמודות ב־+/−')}return false}
+ if(!v||!hz||v.n>40||hz.n>40||v.n<4||hz.n<4||ratio<.65||ratio>1.55){if(silent){setMode('ink');toast('לא זוהה שלד – עברתי לכתב יד. אפשר לחזור להקלדה מהתפריט')}else{blacks(P);save();drawGrid();toast('לא זוהו קווי השלד – השלד הוצב לפי הנקודות האדומות. קבעו שורות ועמודות ב־+/−')}return false}
  const o=geom();plain();st.box=[v.a/W,hz.a/H,(v.b-v.a)/W,(hz.b-hz.a)/H];st.rows=hz.n;st.cols=v.n;
  blacks(P);if(o.letters.some(Boolean)||(st.away||[]).length)remap(o);save();if(!silent)drawGrid();toast(`זוהה שלד ${st.rows}×${st.cols}`);return true}
 // a cell is black when its middle is clearly darker than the paper white of this puzzle: black, blue, grey and light grey
@@ -1518,7 +1516,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.85';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.86';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
