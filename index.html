@@ -234,7 +234,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.91</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.92</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -662,7 +662,8 @@ key.addEventListener('beforeinput',e=>{e.preventDefault();if(e.inputType==='inse
 key.addEventListener('input',()=>{const v=key.value;key.value='';[...v].forEach(typeCh)});
 key.addEventListener('keydown',e=>{const m={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];
  if(m){e.preventDefault();move(...m)}else if(e.key==='Backspace'&&!e.isComposing&&!key.value){e.preventDefault();bksp()}else if(e.key===' '){e.preventDefault();dir=dir==='h'?'v':'h';drawGrid()}});
-$('#clrB').onclick=async()=>{if(!await confirmOk('להתחיל מחדש? כל מה שכתבת בתשבץ הזה יימחק.'))return;showSol=false;$('#solB').classList.remove('on');if(st.mode==='ink'){pushUndo();ink.s=[];drawInk();saveInk()}else{st.letters=[];st.rev={}}st.done=false;$('#doneB').classList.remove('on');save();drawGrid()};
+$('#clrB').onclick=async()=>{if(!await confirmOk('להתחיל מחדש? כל מה שכתבת בתשבץ הזה יימחק.'))return;showSol=false;$('#solB').classList.remove('on');// everything goes, in both modes: the pen strokes and the typed or revealed letters
+ if(inkFor!==cur.id){ink={s:[]};inkUndo=[];inkFor=cur.id}else if(ink.s.length)pushUndo();ink.s=[];drawInk();saveInk();st.letters=[];st.rev={};st.done=false;$('#moreB').classList.remove('on');$('#doneB').classList.remove('on');save();drawGrid()};
 $('#doneB').onclick=()=>{st.done=!st.done;$('#doneB').classList.toggle('on',st.done);$('#moreB').classList.toggle('on',st.done);save();if(st.done)toast('כל הכבוד!')};
 // נפתר, ניקוי and מחיקה live in one menu
 $('#moreB').onclick=()=>{if($('#pop')){closePop();return}popMenu($('#moreB'),[{t:st.done?'✓ סיימתי לפתור (לביטול)':'סיימתי לפתור',f:()=>$('#doneB').click()},{t:'התחל מחדש',f:()=>$('#clrB').click()},{t:'הסר מהמאגר',x:1,f:()=>$('#delB').click()}])};
@@ -1521,7 +1522,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.91';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.92';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
