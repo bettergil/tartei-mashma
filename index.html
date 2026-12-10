@@ -101,7 +101,8 @@ body.cal #calp{display:flex}
 .num output{min-width:30px;text-align:center;font-size:17px;font-weight:600;color:var(--ink)}.num input{width:44px;border:0;background:none;text-align:center;font-size:17px;font-weight:600;color:var(--ink);-moz-appearance:textfield}
 .num input::-webkit-inner-spin-button{display:none}
 #calp .hint{width:100%;font-size:13px;color:var(--mute)}
-#calp{padding:6px 10px;gap:8px}#calp .btn{min-height:32px;padding:0 12px;font-size:14px}#calp .num{gap:3px;padding:2px 3px 2px 8px;font-size:12px}#calp .num button{width:26px;height:26px;font-size:16px}#calp .num output{min-width:20px;font-size:14px}
+#calp{padding:6px 10px;gap:8px}#calp .btn{min-height:32px;padding:0 12px;font-size:14px}#calp .num{gap:2px;padding:2px 3px}#calp .num button{width:26px;height:26px;font-size:16px;flex:none}#calp .nv{display:flex;flex-direction:column;align-items:center;line-height:1;min-width:34px}#calp .nv output{min-width:0;font-size:14px}#calp .nv small{font-size:9.5px;color:var(--mute);margin-top:1px}
+@media(max-width:600px){body #calp{gap:4px;padding:5px 4px;justify-content:center}body #calp .btn{padding:0 8px;font-size:13px;min-height:30px}body #calp .num button{width:24px;height:24px;font-size:15px}body #calp .nv{min-width:30px}}
 #key{position:fixed;left:0;top:0;opacity:0;width:20px;height:20px;font-size:16px;border:0;padding:0;z-index:-1}
 #noimg{max-width:520px;margin:40px auto;padding:24px;background:var(--card);border-radius:18px;box-shadow:var(--sh);direction:rtl}
 #noimg h3{font:700 22px "Frank Ruhl Libre",serif;margin:0 0 8px}
@@ -235,7 +236,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.01</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.02</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -277,8 +278,8 @@ body:not(.cal) .scw:has(#calp){display:none}
   <button type="button" id="doneB" hidden></button><button type="button" id="clrB" hidden></button><button type="button" id="delB" hidden></button>
  </div>
  <div id="calp">
-  <span class="num">שורות<button type="button" data-s="r" data-d="-1" aria-label="להוריד שורה מלמעלה">−</button><output id="nR"></output><button type="button" data-s="r" data-d="1" aria-label="להוסיף שורה למעלה">+</button></span>
-  <span class="num">עמודות<button type="button" data-s="c" data-d="-1" aria-label="להוריד עמודה מימין">−</button><output id="nC"></output><button type="button" data-s="c" data-d="1" aria-label="להוסיף עמודה מימין">+</button></span>
+  <span class="num"><button type="button" data-s="r" data-d="-1" aria-label="להוריד שורה מלמעלה">−</button><span class="nv"><output id="nR"></output><small>שורות</small></span><button type="button" data-s="r" data-d="1" aria-label="להוסיף שורה למעלה">+</button></span>
+  <span class="num"><button type="button" data-s="c" data-d="-1" aria-label="להוריד עמודה מימין">−</button><span class="nv"><output id="nC"></output><small>עמודות</small></span><button type="button" data-s="c" data-d="1" aria-label="להוסיף עמודה מימין">+</button></span>
   <button type="button" class="btn" id="autoB">זיהוי מחדש</button>
   <button type="button" class="btn" id="calCancel">בטל</button>
   <button type="button" class="btn pri" id="calSave">שמור</button>
@@ -1567,7 +1568,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.01';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.02';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
