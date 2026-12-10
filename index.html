@@ -234,7 +234,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.98</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.99</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -578,7 +578,11 @@ function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;kbTipDone=false
 $('#back').onclick=()=>{if(cur&&st){st.opened=Date.now();save()}flush();flushInk();document.body.classList.remove('solving','inkmode');fitSolver();render()};
 // the first look for the grid of a new puzzle; when the picture cannot be read yet (iPad, a big picture just loaded)
 // it tries again a little later instead of giving up
-function firstGrid(me,n){if(cur!==me||!st.fresh)return;if(!pxCached()&&n<6){setTimeout(()=>firstGrid(me,n+1),400);return}st.fresh=false;autoGrid(true);drawGrid()}
+// The picture is read twice, a moment apart, and the grid is looked for only once both reads agree: a picture still
+// being decoded reads part-empty, and the grid found in it comes out cut (a column or rows missing).
+const pxSig=P=>{let a=0;for(let i=0;i<P.L.length;i+=97)a=(a*31+P.L[i])>>>0;return a+':'+P.W+'x'+P.H};
+function firstGrid(me,n,sig){if(cur!==me||!st.fresh)return;const P=pixels(),g=P&&pxSig(P);
+ if((!P||g!==sig)&&n<8){setTimeout(()=>firstGrid(me,n+1,g),350);return}st.fresh=false;autoGrid(true);drawGrid()}
 // iPad Safari sometimes leaves a just-shown picture unpainted (white) until the page is touched: nudge it to paint
 function repaint(){const S=$('#stage'),W=$('#wrap');requestAnimationFrame(()=>{W.style.transform='translateZ(0)';S.scrollTop+=1;
  requestAnimationFrame(()=>{W.style.transform='';S.scrollTop-=1;setTimeout(()=>{W.style.opacity='.999';requestAnimationFrame(()=>{W.style.opacity=''})},250)})})}
@@ -1558,7 +1562,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.98';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.99';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
