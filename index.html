@@ -126,6 +126,7 @@ body.cal #calp{display:flex}
 .shead{display:flex;align-items:center;justify-content:space-between}
 .scard{background:var(--bg);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
 #modal.hi{align-items:flex-start;padding-top:max(20px,10vh)}
+#moreB.on{color:var(--good,#15803d)}
 #modal .wheel{position:relative;height:200px;margin:4px 0 8px}#modal .wsc{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask:linear-gradient(transparent,#000 35%,#000 65%,transparent);mask:linear-gradient(transparent,#000 35%,#000 65%,transparent)}#modal .wsc::-webkit-scrollbar{display:none}#modal .wi{height:40px;line-height:40px;text-align:center;scroll-snap-align:center;font-size:17px;color:var(--mute);cursor:pointer}#modal .wi.on{color:var(--ink);font-weight:700;font-size:19px}#modal .wband{position:absolute;inset:80px 0 auto;height:40px;border-block:1px solid var(--line);pointer-events:none}
 #kbTip{position:fixed;left:50%;transform:translateX(-50%);width:min(560px,92vw);z-index:50;background:#111;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:15px;line-height:1.45}#kbTip[hidden]{display:none}#kbTip .kbb{display:flex;gap:8px;margin-top:10px}#kbTip .btn{flex:1;min-height:36px}#kbTip .btn:not(.pri){background:#333;color:#fff;border-color:#555}
 #nWait{display:block;font-size:12px;color:var(--mute)}#notes{width:100%;box-sizing:border-box;min-height:120px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:10px;font:15px/1.5 Rubik,system-ui,sans-serif;background:var(--card);color:inherit}
@@ -152,7 +153,7 @@ body.cal #calp{display:flex}
 #qB svg{width:17px;height:17px;stroke-width:2.4}@media(min-width:700px){#qB svg{width:19px;height:19px}}
 #qB.show{display:grid}.inkmode #qB,.cal #qB{display:none!important}
 i.car{position:absolute;width:0;height:0;border-inline:4.5px solid transparent;border-top:5.5px solid currentColor;pointer-events:none}
-#solB,#calB{position:relative}#solB i.car,#calB i.car{top:11px;left:calc(50% + 13px)}
+#solB,#calB,#moreB{position:relative}#solB i.car,#calB i.car,#moreB i.car{top:11px;left:calc(50% + 13px)}
 #qB{width:auto!important;padding:0 6px 0 5px!important;border-radius:16px!important;gap:3px;grid-auto-flow:column;align-items:center}#qB i.car{position:static;margin-top:2px}
 #pop{position:fixed;z-index:46;background:#1d1f24;border:1px solid #fff;border-radius:12px;padding:4px;display:flex;flex-direction:column;min-width:118px;box-shadow:0 8px 24px #0005}
 #pop::before{content:'';position:absolute;left:calc(var(--ax) - 7px);width:14px;height:14px;background:#1d1f24;transform:rotate(45deg);border-radius:2px}
@@ -215,6 +216,7 @@ body:not(.cal) .scw:has(#calp){display:none}
  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 12h16M12 4v16"/><circle cx="4" cy="4" r="1.5" fill="currentColor"/><circle cx="20" cy="20" r="1.5" fill="currentColor"/></symbol>
  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+ <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></symbol>
  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/></symbol>
  <symbol id="i-key" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h0M10 10h0M14 10h0M18 10h0M7 14h10"/></symbol>
  <symbol id="i-rub" viewBox="0 0 24 24"><path d="M16 3l5 5-11 11H5v-5L16 3z"/><path d="M5 19h14"/></symbol>
@@ -232,7 +234,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.87</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 4.88</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -270,9 +272,8 @@ body:not(.cal) .scw:has(#calp){display:none}
   <span class="sep"></span>
   <button type="button" id="solB"><svg class="i"><use href="#i-bulb"/></svg><i class="car"></i><span>עזרה</span></button>
   <button type="button" id="calB" class="typeonly"><svg class="i"><use href="#i-cal"/></svg><i class="car"></i><span>כיול</span></button>
-  <button type="button" id="doneB"><svg class="i"><use href="#i-check"/></svg><span>נפתר</span></button>
-  <button type="button" id="clrB"><svg class="i"><use href="#i-erase"/></svg><span>ניקוי</span></button>
-  <button type="button" id="delB"><svg class="i"><use href="#i-trash"/></svg><span>מחיקה</span></button>
+  <button type="button" id="moreB"><svg class="i"><use href="#i-more"/></svg><i class="car"></i><span>עוד</span></button>
+  <button type="button" id="doneB" hidden></button><button type="button" id="clrB" hidden></button><button type="button" id="delB" hidden></button>
  </div>
  <div id="calp">
   <span class="num">שורות <button type="button" data-s="r" data-d="-1" aria-label="להוריד שורה מלמעלה">−</button><output id="nR"></output><button type="button" data-s="r" data-d="1" aria-label="להוסיף שורה למעלה">+</button></span>
@@ -348,7 +349,7 @@ body:not(.cal) .scw:has(#calp){display:none}
     <li><b>עזרה</b> – הנורה בסרגל, או הנורה הכתומה שליד המילה המסומנת, פותחת תפריט עזרה (פירוט למטה). אותיות מהפתרון מופיעות בירוק.</li>
     <li><b>הגדרה</b> – כשבוחרים מילה בשלד, ההגדרה שלה מופיעה למעלה בחלון קטן, בדיוק כמו בעיתון. ✕ מעלים אותו; בחירת מילה אחרת מציגה את ההגדרה שלה. הנורה 💡 הקטנה ליד המילה מציגה את הפתרון שלה.</li>
     <li>קו אדום קטן בין משבצות אומר שהתשובה היא כמה מילים, כמו (3,4). חסר קו או שהוא במקום הלא נכון? לחיצה ארוכה על משבצת מוסיפה קו אחריה (בכיוון ההקלדה), ולחיצה ארוכה נוספת מורידה אותו.</li>
-    <li><b>נפתר</b> מסמן תשבץ שסיימתם; <b>מחיקה</b> מוציאה אותו מהרשימה.</li>
+    <li><b>עוד</b> – סימון התשבץ כנפתר, <b>ניקוי</b> כל מה שכתבתם, ו<b>מחיקה</b> מהרשימה.</li>
    </ol>
   </section>
   <section class="scard info">
@@ -569,7 +570,7 @@ function blank(){const t=tpl[seriesKey(cur)];return{rows:t?.rows||13,cols:t?.col
 function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;kbTipDone=false;showSol=false;sol=null;$('#solB').classList.remove('on');st=JSON.parse(JSON.stringify(prog[id]||blank()));st.opened=Date.now();sel=-1;cal=false;zoom=1;
  document.body.classList.add('solving');requestAnimationFrame(fitSolver);$('#sT').textContent=cur.title;$('#sM').textContent=[cur.author,pubL(cur.pub),cur.dateLabel||fmt(cur.date)].filter(Boolean).join(' · ');
  $('#dl').href=(cur.images||[]).map(safeUrl).find(Boolean)||safeUrl(cur.thread)||'#';
- $('#noimg').hidden=true;$('#wrap').hidden=true;$('#doneB').classList.toggle('on',!!st.done);imgOK=false;setCal(false);scrollTo(0,0);
+ $('#noimg').hidden=true;$('#wrap').hidden=true;$('#doneB').classList.toggle('on',!!st.done);$('#moreB').classList.toggle('on',!!st.done);imgOK=false;setCal(false);scrollTo(0,0);
  const me=cur;if(!cur.hasImage){$('#noimg').hidden=false;return}
  toast('טוען תמונה…');getImg(cur.id).then(src=>{if(cur!==me)return;toast('');if(!src){$('#noimg').hidden=false;return}
   const im=$('#im');im.onload=async()=>{try{await im.decode()}catch{}if(cur!==me)return;$('#wrap').hidden=false;imgOK=true;
@@ -662,7 +663,9 @@ key.addEventListener('input',()=>{const v=key.value;key.value='';[...v].forEach(
 key.addEventListener('keydown',e=>{const m={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];
  if(m){e.preventDefault();move(...m)}else if(e.key==='Backspace'&&!e.isComposing&&!key.value){e.preventDefault();bksp()}else if(e.key===' '){e.preventDefault();dir=dir==='h'?'v':'h';drawGrid()}});
 $('#clrB').onclick=async()=>{if(!await confirmOk('לנקות את כל מה שכתבת בתשבץ הזה?'))return;showSol=false;$('#solB').classList.remove('on');if(st.mode==='ink'){pushUndo();ink.s=[];drawInk();saveInk()}else{st.letters=[];st.rev={}}st.done=false;$('#doneB').classList.remove('on');save();drawGrid()};
-$('#doneB').onclick=()=>{st.done=!st.done;$('#doneB').classList.toggle('on',st.done);save();if(st.done)toast('כל הכבוד!')};
+$('#doneB').onclick=()=>{st.done=!st.done;$('#doneB').classList.toggle('on',st.done);$('#moreB').classList.toggle('on',st.done);save();if(st.done)toast('כל הכבוד!')};
+// נפתר, ניקוי and מחיקה live in one menu
+$('#moreB').onclick=()=>{if($('#pop')){closePop();return}popMenu($('#moreB'),[{t:st.done?'✓ נפתר (לביטול)':'סמן כנפתר',f:()=>$('#doneB').click()},{t:'ניקוי',f:()=>$('#clrB').click()},{t:'מחיקה',x:1,f:()=>$('#delB').click()}])};
 
 /* calibration */
 let calMode='cells';
@@ -1518,7 +1521,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.87';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='4.88';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
