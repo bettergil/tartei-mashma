@@ -177,10 +177,11 @@ i.car{position:absolute;width:0;height:0;border-inline:4.5px solid transparent;b
 a{color:var(--acc)}
 @media(max-width:600px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ttl{font-size:22px}.dock button{min-width:44px;min-height:48px;padding:3px 4px;font-size:10px}.dock .sep{display:none}}
 #solver{position:relative}#clueP{position:fixed;top:calc(env(safe-area-inset-top) + 4px);left:0;right:0;z-index:19;margin:0 auto;width:fit-content;background:#fff;border-radius:14px;box-shadow:0 2px 5px #0000004d,0 8px 22px #00000029,0 0 0 1px #0000001a;padding:8px 34px 8px 10px;max-width:calc(100% - 20px);display:flex;align-items:center}
-#clueP[hidden]{display:none}#clueC{display:block;max-width:100%}#clueX{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;border-radius:50%;background:var(--bg);color:var(--mute);font-size:13px}
+#clueP[hidden]{display:none}#clueC{display:block;max-width:100%}#clueZ{position:absolute;bottom:2px;left:2px;width:22px;height:22px;border:0;padding:3px;background:none;color:#9aa0aa;cursor:nwse-resize;touch-action:none}#clueZ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;transform:scaleX(-1)}
+#clueX{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;border-radius:50%;background:var(--bg);color:var(--mute);font-size:13px}
 #clueS{position:absolute;bottom:4px;right:4px;width:28px;height:28px;border:0;border-radius:50%;background:#fef3c7;color:#b45309;display:grid;place-items:center}#clueS svg{width:17px;height:17px}
 #clueP{min-height:44px}
-#clueP .clueO{display:none}#clueP.off{padding:6px 14px;cursor:pointer;background:var(--acc2);color:var(--acc);font:600 14px Rubik,system-ui,sans-serif}#clueP.off canvas,#clueP.off #clueX{display:none}#clueP.off .clueO{display:inline}
+#clueP .clueO{display:none}#clueP.off{padding:6px 14px;cursor:pointer;background:var(--acc2);color:var(--acc);font:600 14px Rubik,system-ui,sans-serif}#clueP.off canvas,#clueP.off #clueX,#clueP.off #clueZ{display:none}#clueP.off .clueO{display:inline}
 /* compact bars: more room for the puzzle */
 .sbar{padding:6px 12px}.sbar h1{font-size:17px}.sbar .m{font-size:12px}
 .dock{padding:2px 6px}.dock button{min-height:44px;padding:3px 8px;font-size:10.5px}.dock button svg{width:20px;height:20px}
@@ -236,7 +237,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.02</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.03</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -285,7 +286,7 @@ body:not(.cal) .scw:has(#calp){display:none}
   <button type="button" class="btn pri" id="calSave">שמור</button>
   <div class="hint" id="hintC">גוררים את הנקודות האדומות לפינות השלד. הקשה על משבצת הופכת אותה משחורה ללבנה ולהפך. כדי לסמן כמה משבצות: החזיקו את האצבע רגע ואז גררו. גרירה רגילה מזיזה את התצוגה. <span class="legend"><i style="background:#16181d"></i>שחורה</span> <span class="legend"><i style="border:1px solid #dc2626"></i>לבנה</span></div>
  </div>
- <div id="clueP" hidden><canvas id="clueC" aria-label="ההגדרה"></canvas><button type="button" id="clueX" aria-label="סגירת ההגדרה">✕</button></div>
+ <div id="clueP" hidden><canvas id="clueC" aria-label="ההגדרה"></canvas><button type="button" id="clueX" aria-label="סגירת ההגדרה">✕</button><button type="button" id="clueZ" aria-label="גרירה לשינוי גודל ההגדרה"><svg viewBox="0 0 16 16"><path d="M2 14 14 2M2 9l5-5M2 4l0 0M7 14l7-7"/></svg></button></div>
  <div id="stage">
   <div id="wrap"><img id="im" alt="התשבץ"><div id="ov"></div><canvas id="ink"></canvas><button type="button" id="qB" aria-label="עזרה במילה"><svg class="i"><use href="#i-bulb"/></svg><i class="car"></i></button>
    <div class="h" data-k="tl"></div><div class="h" data-k="tr"></div><div class="h" data-k="bl"></div><div class="h" data-k="br"></div>
@@ -1356,7 +1357,8 @@ function showClue(){const p=$('#clueP'),f=findClue();if(!f){p.hidden=true;return
  for(let i=1;i<Wd.length;i++){const p=Wd[i-1],q=Wd[i];if(Math.abs((p[1]+p[3])-(q[1]+q[3]))>=hh){p[0]=Math.max(0,p[0]-hh*.15);q[2]=Math.min(IW,q[2]+hh*.15);continue}
   if(q[2]>p[0]){if(q[0]<p[0])q[2]=p[0]-1}else{const g=(p[0]+q[2])/2;p[0]=g;q[2]=g}}
  if(Wd.length){const f=Wd[0],l=Wd[Wd.length-1];f[2]=Math.min(IW,f[2]+hh*.15);l[0]=Math.max(0,l[0]-hh*.15)}
- const ht=Math.min(36,Math.max(28,avail/11)),gap=ht*.28;
+ // (the user can make the window bigger or smaller with the corner handle; kept per puzzle)
+ const ht=Math.min(36,Math.max(28,avail/11))*(st.clueZ||1),gap=ht*.28;
  // place the words right to left, starting a new row when the window is full
  const rows=[[]];let x=0;Wd.forEach(q=>{const w=(q[2]-q[0])*ht/(q[3]-q[1]);if(x&&x+w>avail){rows.push([]);x=0}rows[rows.length-1].push({q,w,x});x+=w+gap});
  const cw=Math.ceil(Math.min(avail,Math.max(...rows.map(r=>{const l=r[r.length-1];return l.x+l.w})))),ch=Math.ceil(rows.length*(ht+6));
@@ -1394,6 +1396,12 @@ function kbTip(){if(kbTipDone||!isIPad||innerWidth<=innerHeight||ls.get('tm-kbti
   e.preventDefault();const vh=window.visualViewport?visualViewport.height:innerHeight;st.clueAt={x:(d.l+dx)/innerWidth,y:(d.t+dy-(window.visualViewport?visualViewport.offsetTop:0))/vh};placeClue()});
  const end=e=>{if(!d)return;const was=d.on;d=null;if(was){save();e.preventDefault()}};p.addEventListener('pointerup',end);p.addEventListener('pointercancel',end);
  p.style.touchAction='none'}$('#clueX').addEventListener('mousedown',e=>e.preventDefault());
+// the corner handle: dragging it away from the window's far corner makes the clue bigger, towards it smaller
+{const z=$('#clueZ'),p=$('#clueP');let d=null;
+ z.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();const r=p.getBoundingClientRect();d={ax:r.right,ay:r.top,d0:Math.hypot(e.clientX-r.right,e.clientY-r.top),z0:st.clueZ||1,id:e.pointerId};try{z.setPointerCapture(e.pointerId)}catch{}});
+ z.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;e.preventDefault();e.stopPropagation();
+  const nz=Math.max(.6,Math.min(2.4,d.z0*Math.hypot(e.clientX-d.ax,e.clientY-d.ay)/Math.max(20,d.d0)));if(Math.abs(nz-(st.clueZ||1))<.03)return;st.clueZ=+nz.toFixed(2);clueKey='';showClue()});
+ const end=e=>{if(!d)return;d=null;e.stopPropagation();save()};z.addEventListener('pointerup',end);z.addEventListener('pointercancel',end);z.style.touchAction='none';z.addEventListener('mousedown',e=>e.preventDefault())}
 // which kinds of help are offered (settings → "עזרה בפתרון"); all of them unless turned off
 {const c=$('#helpAll');c.checked=!!(helpOn.check||helpOn.letter||helpOn.word||helpOn.all);c.onchange=()=>{const v=c.checked?1:0;helpOn={check:v,letter:v,word:v,all:v};try{localStorage.setItem('tm-help2',JSON.stringify(helpOn))}catch{}if(cur&&typeof solVis==='function')solVis();if(cur)drawGrid()}}// (one switch for the whole help menu)
 const fold=ch=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[ch]||ch);
@@ -1568,7 +1576,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.02';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.03';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
