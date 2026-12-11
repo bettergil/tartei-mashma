@@ -246,7 +246,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.22</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.23</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -350,6 +350,7 @@ body:not(.cal) .scw:has(#calp){display:none}
   <div class="shead"><h2>הודעות</h2><span class="grow"></span><button type="button" class="ibtn" id="mgClose" aria-label="סגירה"><svg class="i"><use href="#i-x"/></svg></button></div>
   <section class="scard" id="mgNew" hidden><h3>הודעה חדשה לכולם</h3><textarea id="mgText" rows="4" dir="auto"></textarea><div class="mbar"><button type="button" class="btn pri" id="mgSend">פרסם</button></div></section>
   <section class="scard"><h3>השאר הודעה למערכת</h3><textarea id="ntText" rows="3" dir="auto"></textarea><div class="mbar"><small id="nWait" hidden></small><span class="grow"></span><button type="button" class="btn pri" id="ntSend">שלח</button></div></section>
+  <p id="mgErr" class="mgEmpty" hidden></p>
   <div id="mgList"></div>
  </div>
  <div id="dInfo" hidden>
@@ -1629,7 +1630,7 @@ const msgRead=()=>new Set([...(msgs.read||[]),...(JSON.parse(localStorage.getIte
 function msgBadge(){const r=msgRead(),n=(msgs.list||[]).filter(m=>!r.has(m.id)).length;document.querySelectorAll('.mbadge').forEach(b=>{b.hidden=!n;b.textContent=n>9?'9+':n})}
 async function loadMsgs(){if(!me?.reg||!online())return;try{const r=await api('msgs');msgs=r;try{localStorage.setItem('tm-msgs',JSON.stringify(r))}catch{}
   const loc=JSON.parse(localStorage.getItem('tm-msgread')||'[]'),miss=loc.filter(id=>!r.read.includes(id)&&r.list.some(m=>m.id===id));if(miss.length)api('msgRead',{ids:miss}).then(x=>{msgs.read=x}).catch(()=>{});
-  msgBadge();if(!$('#dMsg').hidden)msgDraw()}catch(e){console.warn(e)}}
+  $('#mgErr').hidden=true;msgBadge();if(!$('#dMsg').hidden)msgDraw()}catch(e){console.warn(e);const m=String(e&&e.message||e),x=$('#mgErr');x.hidden=false;x.textContent=/unknown action/.test(m)?'השרת עדיין בגרסה הקודמת – צריך לעדכן את קוד השרת ולפרוס גרסה חדשה (New version)':'לא ניתן לטעון הודעות: '+m}}
 function markRead(ids){const loc=JSON.parse(localStorage.getItem('tm-msgread')||'[]');try{localStorage.setItem('tm-msgread',JSON.stringify([...new Set([...loc,...ids])]))}catch{}
  msgBadge();msgDraw();if(online())api('msgRead',{ids}).then(x=>{msgs.read=x}).catch(()=>{})}
 function msgDraw(){const r=msgRead(),L=$('#mgList');$('#mgNew').hidden=!msgs.admin;L.innerHTML='';const list=[...(msgs.list||[])].reverse();
@@ -1665,7 +1666,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.22';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.23';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
