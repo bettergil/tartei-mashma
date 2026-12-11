@@ -72,7 +72,7 @@ body.solving #solver{display:flex}body.solving #home{display:none}
 .ibtn{width:44px;height:44px;border-radius:50%;border:0;background:none;display:grid;place-items:center;flex:none}
 .ibtn:active{background:var(--acc2)}
 .mbell{position:relative}.mbadge{position:absolute;top:4px;inset-inline-end:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e11d48;color:#fff;font:700 11px/18px Rubik,sans-serif;text-align:center;pointer-events:none}
-#dMsg{overflow:auto}#mgText{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px;font:16px Rubik,sans-serif;resize:vertical;background:var(--card);color:inherit}
+#dMsg{overflow:auto}#dMsg [hidden]{display:none}#dMsg .mbar{display:flex;align-items:center;gap:8px}#dMsg .mbar .grow{flex:1}#mgText,#ntText{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px;font:16px Rubik,sans-serif;resize:vertical;background:var(--card);color:inherit}
 #mgList{display:flex;flex-direction:column;gap:10px}.mg{background:var(--bg);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
 .mg.new{background:#eef4ff;box-shadow:inset 3px 0 0 var(--acc)}.mg .mt{white-space:pre-wrap;font-size:16px;line-height:1.55;margin:0}
 .mg .mf{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}.mg .mf .grow{flex:1}.mg .mf button{font-size:13px;min-height:32px;padding:0 12px}
@@ -246,7 +246,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.21</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.22</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -342,7 +342,6 @@ body:not(.cal) .scw:has(#calp){display:none}
   </section>
   <section class="scard list">
    <button type="button" class="sitem upd" id="sReload" hidden><svg class="i"><use href="#i-sync"/></svg><span>יש גרסה חדשה – עדכון</span></button>
-   <button type="button" class="sitem" id="sNote"><svg class="i"><use href="#i-pen"/></svg><span>הערות לשיפור<small id="nWait" hidden></small></span></button>
    <button type="button" class="sitem" id="sShare"><svg class="i"><use href="#i-share"/></svg><span>שיתוף האפליקציה עם חברים</span></button>
   </section>
   <small class="hint2" style="text-align:center" id="sVer"></small>
@@ -350,6 +349,7 @@ body:not(.cal) .scw:has(#calp){display:none}
  <div id="dMsg" hidden>
   <div class="shead"><h2>הודעות</h2><span class="grow"></span><button type="button" class="ibtn" id="mgClose" aria-label="סגירה"><svg class="i"><use href="#i-x"/></svg></button></div>
   <section class="scard" id="mgNew" hidden><h3>הודעה חדשה לכולם</h3><textarea id="mgText" rows="4" dir="auto"></textarea><div class="mbar"><button type="button" class="btn pri" id="mgSend">פרסם</button></div></section>
+  <section class="scard"><h3>השאר הודעה למערכת</h3><textarea id="ntText" rows="3" dir="auto"></textarea><div class="mbar"><small id="nWait" hidden></small><span class="grow"></span><button type="button" class="btn pri" id="ntSend">שלח</button></div></section>
   <div id="mgList"></div>
  </div>
  <div id="dInfo" hidden>
@@ -1616,19 +1616,12 @@ $('#dStart').onclick=()=>useUser($('#dName').value);
 $('#dName').addEventListener('keydown',e=>{if(e.key==='Enter')useUser($('#dName').value)});
 const fmtJ=j=>j&&j.length===6?j.slice(0,3)+' '+j.slice(3):(j||'…');
 $('#setB').onclick=async()=>{flushNotes();$('#sUser').textContent=me?.user||'';$('#sAv').textContent=(me?.user||'?').trim().charAt(0);$('#sJoin').textContent=fmtJ(me?.join);dlg('dSet');checkVer();if(!me?.join)try{const u=await api('user');if(u.join){me.join=u.join;setMe(me)}$('#sJoin').textContent=fmtJ(u.join)||'—'}catch{$('#sJoin').textContent=online()?'—':'דרוש חיבור לאינטרנט'}};
-/* הערות לשיפור: a window with a text box; "שלח" adds the note, with its date, to a text file in the owner's Google
+/* "השאר הודעה למערכת" (in the messages window): a text box; "שלח" adds the note, with its date, to a text file in the owner's Google
    Drive. Without a connection the note waits on the device and is sent the next time. */
 {const Q=()=>ls.get('tm-noteq')||[];let busy=false;
  const wait=(e)=>{const n=Q().length,w=$('#nWait');w.hidden=!n;w.textContent=n?` (${n} ${n>1?'ממתינות':'ממתינה'} לשליחה${e?(/unknown action/.test(e)?' – צריך לעדכן את קוד השרת':' – '+e):''})`:''};
  window.flushNotes=async()=>{if(busy)return;busy=true;let q=Q(),er='';while(q.length){try{await api('addNote',q[0])}catch(e){er=String(e&&e.message||e);break}q=Q().slice(1);ls.set('tm-noteq',q)}busy=false;wait(er)};
- function noteBox(){return new Promise(res=>{$('#mText').textContent='הערות לשיפור';const row=$('#mRow');row.innerHTML='';row.classList.add('col');
-  const done=v=>{$('#modal').classList.remove('show');row.innerHTML='';res(v)};
-  const ta=document.createElement('textarea');ta.id='notes';ta.rows=6;ta.dir='auto';row.appendChild(ta);
-  const bar=document.createElement('div');bar.className='mbar';
-  const ok=document.createElement('button');ok.type='button';ok.className='btn pri';ok.textContent='שלח';ok.onclick=()=>{if(!ta.value.trim()){ta.focus();return}done(ta.value.trim())};
-  const no=document.createElement('button');no.type='button';no.className='btn';no.textContent='ביטול';no.onclick=()=>done(null);
-  bar.append(ok,no);row.appendChild(bar);$('#modal').classList.add('show');setTimeout(()=>ta.focus(),50)})}
- $('#sNote').onclick=async()=>{const t=await noteBox();if(!t)return;ls.set('tm-noteq',[...Q(),{t:'מאת: '+(me?.user||'—')+'\n'+t,at:Date.now()}]);toast('תודה על ההערה! 🙏',1);flushNotes()}}addEventListener('online',()=>flushNotes());setTimeout(()=>{if((ls.get('tm-noteq')||[]).length)flushNotes()},5000);
+ $('#ntSend').onclick=()=>{const ta=$('#ntText'),t=ta.value.trim();if(!t){ta.focus();return}ta.value='';ls.set('tm-noteq',[...Q(),{t:'מאת: '+(me?.user||'—')+'\n'+t,at:Date.now()}]);toast('תודה על ההערה! 🙏',1);flushNotes()}}addEventListener('online',()=>flushNotes());setTimeout(()=>{if((ls.get('tm-noteq')||[]).length)flushNotes()},5000);
 $('#sClose').onclick=()=>closeDlg();$('#infoB').onclick=$('#infoB2').onclick=()=>dlg('dInfo');
 /* message board: everyone reads, only the owner writes and removes. The bell shows how many are not read yet */
 let msgs={list:[],read:[],admin:false};try{msgs=JSON.parse(localStorage.getItem('tm-msgs'))||msgs}catch{}
@@ -1672,7 +1665,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.21';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.22';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
