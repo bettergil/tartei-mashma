@@ -581,12 +581,12 @@ var API_ = {
   /** the message board: everyone reads, only the owner (ADMIN_) writes and removes. Who read what is kept per user */
   msgs: function (q) { var u = loadUser_(q.code); return { list: msgsLoad_(), read: u.msgRead || [], admin: isAdmin_(q.code) }; },
   msgAdd: function (q) {
-    if (!isAdmin_(q.code)) throw new Error('not allowed'); var t = String(q.t || '').trim().slice(0, 5000); if (!t) return msgsLoad_();
-    return withLock_(function () { var m = msgsLoad_(); m.push({ id: new Date().getTime().toString(36), t: t, at: new Date().toISOString() }); msgsSave_(m); return m; });
+    if (!isAdmin_(q.code)) throw new Error('not allowed'); var t = String(q.t || '').trim().slice(0, 3000); if (!t) return msgsLoad_();
+    return withLock_(function () { msgsLoad_(); msgPut_({ id: new Date().getTime().toString(36), t: t, at: new Date().toISOString() }); return msgsLoad_(); });
   },
   msgDel: function (q) {
     if (!isAdmin_(q.code)) throw new Error('not allowed');
-    return withLock_(function () { var m = msgsLoad_().filter(function (x) { return x.id !== q.id; }); msgsSave_(m); return m; });
+    return withLock_(function () { msgsLoad_(); msgDrop_(String(q.id)); return msgsLoad_(); });
   },
   msgRead: function (q) {
     return withUser_(q.code, function (u) { var ids = msgsLoad_().map(function (x) { return x.id; }), r = (u.msgRead || []).concat(q.ids || []);
@@ -637,9 +637,20 @@ var API_ = {
 };
 var ADMIN_ = 'u350066db79557ce59fb7b9c';   // the owner's user code ("גיל בטר"); the script property ADMIN may add more
 function isAdmin_(code) { var p = PropertiesService.getScriptProperties().getProperty('ADMIN') || ''; return code === ADMIN_ || p.split(/[\s,]+/).indexOf(code) >= 0; }
-function msgsFile_() { var f = folder_(), it = f.getFilesByName('messages.json'); return it.hasNext() ? it.next() : f.createFile('messages.json', '[]', 'application/json'); }
-function msgsLoad_() { try { return JSON.parse(msgsFile_().getBlob().getDataAsString('UTF-8') || '[]'); } catch (e) { return []; } }
-function msgsSave_(m) { msgsFile_().setContent(JSON.stringify(m)); }
+// messages live in the script properties, one per message (a Drive file read right after it was written can still
+// show its old content, so a removed message came back). The old messages.json is taken over once
+function msgsLoad_() {
+  var P = PropertiesService.getScriptProperties(), all = P.getProperties(), out = [];
+  if (!all.MSGS_MOVED) {
+    var it = folder_().getFilesByName('messages.json');
+    if (it.hasNext()) { try { JSON.parse(it.next().getBlob().getDataAsString('UTF-8') || '[]').forEach(function (m) { P.setProperty('msg_' + m.id, JSON.stringify(m)); all['msg_' + m.id] = JSON.stringify(m); }); } catch (e) {} }
+    P.setProperty('MSGS_MOVED', '1');
+  }
+  Object.keys(all).forEach(function (k) { if (k.indexOf('msg_') === 0) try { out.push(JSON.parse(all[k])); } catch (e) {} });
+  return out.sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
+}
+function msgPut_(m) { PropertiesService.getScriptProperties().setProperty('msg_' + m.id, JSON.stringify(m)); }
+function msgDrop_(id) { PropertiesService.getScriptProperties().deleteProperty('msg_' + id); }
 function notesFile_(code, create) {
   var f = usersFolder_(), name = 'notes-' + code + '.txt', it = f.getFilesByName(name);
   if (it.hasNext()) return it.next();
