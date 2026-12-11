@@ -71,6 +71,7 @@ body.solving #solver{display:flex}body.solving #home{display:none}
 .sbar .grow{min-width:0}.sbar #sT,.sbar #sM{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#uB2{flex:none}@media(max-width:560px){#uB2 span{display:none}#uB2{padding:0 9px}}
 .ibtn{width:44px;height:44px;border-radius:50%;border:0;background:none;display:grid;place-items:center;flex:none}
 .ibtn:active{background:var(--acc2)}
+@media (max-width:480px){.appbar .ibtn,.sbar .ibtn{width:36px}.appbar .uchip,.sbar .uchip{padding:0 9px}.appbar .uchip span,.sbar .uchip span{display:none}}
 .sbar h1{font:700 20px/1.15 "Frank Ruhl Libre",serif;margin:0}
 .sbar .m{font-size:13px;color:var(--mute)}
 #stage{flex:1;overflow:auto;position:relative;touch-action:pan-x pan-y;direction:ltr;-webkit-overflow-scrolling:touch}body.solving{overflow:hidden;overscroll-behavior:none}#stage{overscroll-behavior:contain}
@@ -238,10 +239,11 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.17</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.18</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
+  <button class="ibtn" id="infoB" type="button" aria-label="איך משתמשים"><svg class="i"><use href="#i-info"/></svg></button>
   <button class="ibtn" id="setB" type="button" aria-label="הגדרות"><svg class="i"><use href="#i-gear"/></svg></button>
  </div>
  <div class="filters">
@@ -261,6 +263,7 @@ body:not(.cal) .scw:has(#calp){display:none}
   <button type="button" class="ibtn" id="back" aria-label="חזרה"><svg class="i"><use href="#i-back"/></svg></button>
   <div class="grow"><h1 id="sT"></h1><div class="m" id="sM"></div></div>
   <button type="button" class="uchip" id="uB2" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName2"></span></button>
+  <button type="button" class="ibtn" id="infoB2" aria-label="איך משתמשים"><svg class="i"><use href="#i-info"/></svg></button>
   <button type="button" class="ibtn" id="setB2" aria-label="הגדרות"><svg class="i"><use href="#i-gear"/></svg></button>
  </div>
  <div class="dock" id="dock">
@@ -326,18 +329,17 @@ body:not(.cal) .scw:has(#calp){display:none}
   <section class="scard">
    <h3>עזרה בפתרון</h3>
    <label class="hopt"><input type="checkbox" id="helpAll"><span>להציג את כפתור "עזרה" שמתחת לחלון ההגדרה</span></label>
-   <small class="hnote">כפתור "עזרה" שבסרגל נשאר תמיד. פירוט האפשרויות – ב"איך משתמשים – מידע".</small>
+   <small class="hnote">כפתור "עזרה" שבסרגל נשאר תמיד. פירוט האפשרויות – בכפתור ⓘ שליד ההגדרות.</small>
   </section>
   <section class="scard list">
    <button type="button" class="sitem upd" id="sReload" hidden><svg class="i"><use href="#i-sync"/></svg><span>יש גרסה חדשה – עדכון</span></button>
-   <button type="button" class="sitem" id="sInfo"><svg class="i"><use href="#i-info"/></svg><span>איך משתמשים – מידע</span></button>
    <button type="button" class="sitem" id="sNote"><svg class="i"><use href="#i-pen"/></svg><span>הערות לשיפור<small id="nWait" hidden></small></span></button>
    <button type="button" class="sitem" id="sShare"><svg class="i"><use href="#i-share"/></svg><span>שיתוף האפליקציה עם חברים</span></button>
   </section>
   <small class="hint2" style="text-align:center" id="sVer"></small>
  </div>
  <div id="dInfo" hidden>
-  <div class="shead"><button type="button" class="ibtn" id="iBack" aria-label="חזרה"><svg class="i"><use href="#i-back"/></svg></button><h2>איך משתמשים</h2><span class="grow"></span><button type="button" class="ibtn" id="iClose" aria-label="סגירה"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="shead"><h2>איך משתמשים</h2><span class="grow"></span><button type="button" class="ibtn" id="iClose" aria-label="סגירה"><svg class="i"><use href="#i-x"/></svg></button></div>
   <section class="scard info">
    <h3>מה יש כאן</h3>
    <p>תשבצי ההיגיון של השבוע מהקבוצה "תרתי משמע", מסודרים לפי עיתון, כותב ותאריך. פותרים ישר על המסך.</p>
@@ -1601,7 +1603,7 @@ $('#setB').onclick=async()=>{flushNotes();$('#sUser').textContent=me?.user||'';$
   const no=document.createElement('button');no.type='button';no.className='btn';no.textContent='ביטול';no.onclick=()=>done(null);
   bar.append(ok,no);row.appendChild(bar);$('#modal').classList.add('show');setTimeout(()=>ta.focus(),50)})}
  $('#sNote').onclick=async()=>{const t=await noteBox();if(!t)return;ls.set('tm-noteq',[...Q(),{t:'מאת: '+(me?.user||'—')+'\n'+t,at:Date.now()}]);toast('תודה על ההערה! 🙏',1);flushNotes()}}addEventListener('online',()=>flushNotes());setTimeout(()=>{if((ls.get('tm-noteq')||[]).length)flushNotes()},5000);
-$('#sClose').onclick=()=>closeDlg();$('#sInfo').onclick=()=>dlg('dInfo');$('#iBack').onclick=()=>dlg('dSet');$('#iClose').onclick=$('#iDone').onclick=()=>closeDlg();
+$('#sClose').onclick=()=>closeDlg();$('#infoB').onclick=$('#infoB2').onclick=()=>dlg('dInfo');$('#iClose').onclick=$('#iDone').onclick=()=>closeDlg();
 $('#sCopyJ').onclick=async()=>{try{await navigator.clipboard.writeText(me.join||'');toast('הקוד הועתק')}catch{toast(me.join||'')}};
 $('#sShare').onclick=()=>$('#shareB').click();
 $('#sNow').onclick=syncNow;$('#sChange').onclick=()=>{$('#dName').value=me?.user||'';$('#dCur').hidden=false;$('#dCur').textContent='כרגע מחובר בשם: '+(me?.user||'');$('#dCancel').hidden=false;dlg('dWelcome');setTimeout(()=>{$('#dName').focus();$('#dName').select()},200)};
@@ -1623,7 +1625,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.17';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.18';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
