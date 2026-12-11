@@ -578,6 +578,20 @@ var API_ = {
     f.setContent((old ? old.replace(/\s+$/, '') + '\n\n' : '') + '[' + when + ']\n' + t + '\n'); return true;
   },
   saveNotes: function (q) { var f = notesFile_(q.code, true); f.setContent(String(q.t || '').slice(0, 200000)); return { url: f.getUrl() }; },
+  /** the message board: everyone reads, only the owner (ADMIN_) writes and removes. Who read what is kept per user */
+  msgs: function (q) { var u = loadUser_(q.code); return { list: msgsLoad_(), read: u.msgRead || [], admin: isAdmin_(q.code) }; },
+  msgAdd: function (q) {
+    if (!isAdmin_(q.code)) throw new Error('not allowed'); var t = String(q.t || '').trim().slice(0, 5000); if (!t) return msgsLoad_();
+    return withLock_(function () { var m = msgsLoad_(); m.push({ id: new Date().getTime().toString(36), t: t, at: new Date().toISOString() }); msgsSave_(m); return m; });
+  },
+  msgDel: function (q) {
+    if (!isAdmin_(q.code)) throw new Error('not allowed');
+    return withLock_(function () { var m = msgsLoad_().filter(function (x) { return x.id !== q.id; }); msgsSave_(m); return m; });
+  },
+  msgRead: function (q) {
+    return withUser_(q.code, function (u) { var ids = msgsLoad_().map(function (x) { return x.id; }), r = (u.msgRead || []).concat(q.ids || []);
+      u.msgRead = r.filter(function (x, i) { return ids.indexOf(x) >= 0 && r.indexOf(x) === i; }); return u.msgRead; });
+  },
   getInk: function (q) { var f = inkFileU_(q.code, q.id, false); return f ? f.getBlob().getDataAsString('UTF-8') : ''; },
   saveInk: function (q) { inkFileU_(q.code, q.id, true).setContent(q.json); return true; },
 
@@ -621,6 +635,11 @@ var API_ = {
     return n;
   }
 };
+var ADMIN_ = 'u350066db79557ce59fb7b9c';   // the owner's user code ("גיל בטר"); the script property ADMIN may add more
+function isAdmin_(code) { var p = PropertiesService.getScriptProperties().getProperty('ADMIN') || ''; return code === ADMIN_ || p.split(/[\s,]+/).indexOf(code) >= 0; }
+function msgsFile_() { var f = folder_(), it = f.getFilesByName('messages.json'); return it.hasNext() ? it.next() : f.createFile('messages.json', '[]', 'application/json'); }
+function msgsLoad_() { try { return JSON.parse(msgsFile_().getBlob().getDataAsString('UTF-8') || '[]'); } catch (e) { return []; } }
+function msgsSave_(m) { msgsFile_().setContent(JSON.stringify(m)); }
 function notesFile_(code, create) {
   var f = usersFolder_(), name = 'notes-' + code + '.txt', it = f.getFilesByName(name);
   if (it.hasNext()) return it.next();

@@ -71,6 +71,12 @@ body.solving #solver{display:flex}body.solving #home{display:none}
 .sbar .grow{min-width:0}.sbar #sT,.sbar #sM{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#uB2{flex:none}@media(max-width:560px){#uB2 span{display:none}#uB2{padding:0 9px}}
 .ibtn{width:44px;height:44px;border-radius:50%;border:0;background:none;display:grid;place-items:center;flex:none}
 .ibtn:active{background:var(--acc2)}
+.mbell{position:relative}.mbadge{position:absolute;top:4px;inset-inline-end:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e11d48;color:#fff;font:700 11px/18px Rubik,sans-serif;text-align:center;pointer-events:none}
+#dMsg{overflow:auto}#mgText{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px;font:16px Rubik,sans-serif;resize:vertical;background:var(--card);color:inherit}
+#mgList{display:flex;flex-direction:column;gap:10px}.mg{background:var(--bg);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.mg.new{background:#eef4ff;box-shadow:inset 3px 0 0 var(--acc)}.mg .mt{white-space:pre-wrap;font-size:16px;line-height:1.55;margin:0}
+.mg .mf{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}.mg .mf .grow{flex:1}.mg .mf button{font-size:13px;min-height:32px;padding:0 12px}
+.mg .mdel{border:0;background:none;color:#e11d48;font-size:13px}.mgEmpty{text-align:center;color:var(--mute);padding:24px 0}
 @media (max-width:480px){.appbar .ibtn,.sbar .ibtn{width:36px}.appbar .uchip,.sbar .uchip{padding:0 9px}.appbar .uchip span,.sbar .uchip span{display:none}}
 .sbar h1{font:700 20px/1.15 "Frank Ruhl Libre",serif;margin:0}
 .sbar .m{font-size:13px;color:var(--mute)}
@@ -229,6 +235,7 @@ body:not(.cal) .scw:has(#calp){display:none}
  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
  <symbol id="i-erase" viewBox="0 0 24 24"><path d="M20 20H9L4 15l10-10 6 6-7 7"/></symbol>
 <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
@@ -239,10 +246,11 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.20</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.21</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
+  <button class="ibtn mbell" id="msgB" type="button" aria-label="הודעות"><svg class="i"><use href="#i-bell"/></svg><b class="mbadge" hidden></b></button>
   <button class="ibtn" id="infoB" type="button" aria-label="איך משתמשים"><svg class="i"><use href="#i-info"/></svg></button>
   <button class="ibtn" id="setB" type="button" aria-label="הגדרות"><svg class="i"><use href="#i-gear"/></svg></button>
  </div>
@@ -263,6 +271,7 @@ body:not(.cal) .scw:has(#calp){display:none}
   <button type="button" class="ibtn" id="back" aria-label="חזרה"><svg class="i"><use href="#i-back"/></svg></button>
   <div class="grow"><h1 id="sT"></h1><div class="m" id="sM"></div></div>
   <button type="button" class="uchip" id="uB2" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName2"></span></button>
+  <button type="button" class="ibtn mbell" id="msgB2" aria-label="הודעות"><svg class="i"><use href="#i-bell"/></svg><b class="mbadge" hidden></b></button>
   <button type="button" class="ibtn" id="infoB2" aria-label="איך משתמשים"><svg class="i"><use href="#i-info"/></svg></button>
   <button type="button" class="ibtn" id="setB2" aria-label="הגדרות"><svg class="i"><use href="#i-gear"/></svg></button>
  </div>
@@ -337,6 +346,11 @@ body:not(.cal) .scw:has(#calp){display:none}
    <button type="button" class="sitem" id="sShare"><svg class="i"><use href="#i-share"/></svg><span>שיתוף האפליקציה עם חברים</span></button>
   </section>
   <small class="hint2" style="text-align:center" id="sVer"></small>
+ </div>
+ <div id="dMsg" hidden>
+  <div class="shead"><h2>הודעות</h2><span class="grow"></span><button type="button" class="ibtn" id="mgClose" aria-label="סגירה"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <section class="scard" id="mgNew" hidden><h3>הודעה חדשה לכולם</h3><textarea id="mgText" rows="4" dir="auto"></textarea><div class="mbar"><button type="button" class="btn pri" id="mgSend">פרסם</button></div></section>
+  <div id="mgList"></div>
  </div>
  <div id="dInfo" hidden>
   <div class="shead"><h2>איך משתמשים</h2><span class="grow"></span><button type="button" class="ibtn" id="iClose" aria-label="סגירה"><svg class="i"><use href="#i-x"/></svg></button></div>
@@ -437,7 +451,7 @@ let refreshing=null;function refresh(force){if(!me||!online())return Promise.res
   for(const id in u.progress){const loc=prog[id];if(!qk.has('p:'+id)&&(!loc||(u.progress[id].updated||0)>(loc.updated||0)))prog[id]=u.progress[id]}
   for(const k in u.tpl)if(!qk.has('t:'+k))tpl[k]=u.tpl[k];
   await idb.set('kv','lib',puzzles);await idb.set('kv','prog',prog);await idb.set('kv','tpl',tpl);await idb.set('kv','lastSync',l.lastSync);
-  showLast(l.lastSync);if(!document.body.classList.contains('solving'))render();prefetch();return true}catch(e){console.warn(e);return false}finally{refreshing=null}})()}
+  showLast(l.lastSync);if(!document.body.classList.contains('solving'))render();prefetch();loadMsgs();return true}catch(e){console.warn(e);return false}finally{refreshing=null}})()}
 // "סנכרון" in the settings: send this device's changes, then take the other devices' ones
 async function syncNow(){if(!online()){toast('אין חיבור לאינטרנט');return}const b=$('#sNow');if(b.classList.contains('spin'))return;b.classList.add('spin');
  try{await flushQ();const ok=await refresh(true);const left=(await idb.keys('q')).length;
@@ -1562,7 +1576,7 @@ let writing=false,again=false;async function flush(){clearTimeout(saveT);if(!cur
 
 /* ---------- user: name + private code ---------- */
 const newCode=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
-function dlg(which){$('#dlg').classList.add('show');['dWelcome','dSet','dInfo','dCode'].forEach(x=>$('#'+x).hidden=x!==which)}
+function dlg(which){$('#dlg').classList.add('show');['dWelcome','dSet','dInfo','dCode','dMsg'].forEach(x=>$('#'+x).hidden=x!==which)}
 const closeDlg=()=>$('#dlg').classList.remove('show');
 function showMe(){const n=me&&me.name;$('#uB').hidden=$('#uB2').hidden=!n;$('#uName').textContent=$('#uName2').textContent=n||''}
 /* The icon on the iPad's home screen opens with storage of its own, apart from Safari. So the address carries
@@ -1615,7 +1629,28 @@ $('#setB').onclick=async()=>{flushNotes();$('#sUser').textContent=me?.user||'';$
   const no=document.createElement('button');no.type='button';no.className='btn';no.textContent='ביטול';no.onclick=()=>done(null);
   bar.append(ok,no);row.appendChild(bar);$('#modal').classList.add('show');setTimeout(()=>ta.focus(),50)})}
  $('#sNote').onclick=async()=>{const t=await noteBox();if(!t)return;ls.set('tm-noteq',[...Q(),{t:'מאת: '+(me?.user||'—')+'\n'+t,at:Date.now()}]);toast('תודה על ההערה! 🙏',1);flushNotes()}}addEventListener('online',()=>flushNotes());setTimeout(()=>{if((ls.get('tm-noteq')||[]).length)flushNotes()},5000);
-$('#sClose').onclick=()=>closeDlg();$('#infoB').onclick=$('#infoB2').onclick=()=>dlg('dInfo');$('#iClose').onclick=$('#iDone').onclick=()=>closeDlg();
+$('#sClose').onclick=()=>closeDlg();$('#infoB').onclick=$('#infoB2').onclick=()=>dlg('dInfo');
+/* message board: everyone reads, only the owner writes and removes. The bell shows how many are not read yet */
+let msgs={list:[],read:[],admin:false};try{msgs=JSON.parse(localStorage.getItem('tm-msgs'))||msgs}catch{}
+const msgRead=()=>new Set([...(msgs.read||[]),...(JSON.parse(localStorage.getItem('tm-msgread')||'[]'))]);
+function msgBadge(){const r=msgRead(),n=(msgs.list||[]).filter(m=>!r.has(m.id)).length;document.querySelectorAll('.mbadge').forEach(b=>{b.hidden=!n;b.textContent=n>9?'9+':n})}
+async function loadMsgs(){if(!me?.reg||!online())return;try{const r=await api('msgs');msgs=r;try{localStorage.setItem('tm-msgs',JSON.stringify(r))}catch{}
+  const loc=JSON.parse(localStorage.getItem('tm-msgread')||'[]'),miss=loc.filter(id=>!r.read.includes(id)&&r.list.some(m=>m.id===id));if(miss.length)api('msgRead',{ids:miss}).then(x=>{msgs.read=x}).catch(()=>{});
+  msgBadge();if(!$('#dMsg').hidden)msgDraw()}catch(e){console.warn(e)}}
+function markRead(ids){const loc=JSON.parse(localStorage.getItem('tm-msgread')||'[]');try{localStorage.setItem('tm-msgread',JSON.stringify([...new Set([...loc,...ids])]))}catch{}
+ msgBadge();msgDraw();if(online())api('msgRead',{ids}).then(x=>{msgs.read=x}).catch(()=>{})}
+function msgDraw(){const r=msgRead(),L=$('#mgList');$('#mgNew').hidden=!msgs.admin;L.innerHTML='';const list=[...(msgs.list||[])].reverse();
+ if(!list.length){L.innerHTML='<p class="mgEmpty">אין הודעות</p>';return}
+ for(const m of list){const d=document.createElement('div'),nw=!r.has(m.id);d.className='mg'+(nw?' new':'');
+  const t=document.createElement('p');t.className='mt';t.textContent=m.t;
+  const f=document.createElement('div');f.className='mf';const when=new Date(m.at);f.innerHTML=`<span>${when.toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'})} · ${when.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</span><span class="grow"></span>`;
+  if(nw){const b=document.createElement('button');b.type='button';b.className='btn pri';b.textContent='קראתי';b.onclick=()=>markRead([m.id]);f.appendChild(b)}else{const s=document.createElement('span');s.textContent='✓ נקרא';f.appendChild(s)}
+  if(msgs.admin){const x=document.createElement('button');x.type='button';x.className='mdel';x.textContent='הסר';x.onclick=async()=>{if(!await confirmOk('להסיר את ההודעה? היא תימחק אצל כולם.'))return;try{msgs.list=await api('msgDel',{id:m.id});msgBadge();msgDraw()}catch{toast('ההסרה נכשלה')}};f.appendChild(x)}
+  d.append(t,f);L.appendChild(d)}}
+$('#msgB').onclick=$('#msgB2').onclick=()=>{msgDraw();dlg('dMsg');loadMsgs()};$('#mgClose').onclick=()=>closeDlg();
+$('#mgSend').onclick=async()=>{const ta=$('#mgText'),t=ta.value.trim();if(!t){ta.focus();return}const b=$('#mgSend');b.disabled=true;
+ try{msgs.list=await api('msgAdd',{t});ta.value='';const last=msgs.list[msgs.list.length-1];if(last)markRead([last.id]);else msgDraw();toast('ההודעה פורסמה')}catch{toast('הפרסום נכשל')}finally{b.disabled=false}};
+msgBadge();setTimeout(loadMsgs,1500);$('#iClose').onclick=$('#iDone').onclick=()=>closeDlg();
 $('#sCopyJ').onclick=async()=>{try{await navigator.clipboard.writeText(me.join||'');toast('הקוד הועתק')}catch{toast(me.join||'')}};
 $('#sShare').onclick=()=>$('#shareB').click();
 $('#sNow').onclick=syncNow;$('#sChange').onclick=()=>{$('#dName').value=me?.user||'';$('#dCur').hidden=false;$('#dCur').textContent='כרגע מחובר בשם: '+(me?.user||'');$('#dCancel').hidden=false;dlg('dWelcome');setTimeout(()=>{$('#dName').focus();$('#dName').select()},200)};
@@ -1637,7 +1672,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.20';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.21';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
