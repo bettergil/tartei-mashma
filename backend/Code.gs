@@ -637,6 +637,15 @@ var API_ = {
 };
 var ADMIN_ = 'u350066db79557ce59fb7b9c';   // the owner's user code ("גיל בטר"); the script property ADMIN may add more
 function isAdmin_(code) { var p = PropertiesService.getScriptProperties().getProperty('ADMIN') || ''; return code === ADMIN_ || p.split(/[\s,]+/).indexOf(code) >= 0; }
+/** run this ONCE from the script editor (pick "setAdmin" in the function list and press Run): every user whose name is
+    the owner's name becomes able to post and remove messages. Running it in the editor is what proves it is the owner */
+function setAdmin() {
+  var it = usersFolder_().getFiles(), codes = [];
+  while (it.hasNext()) { var f = it.next(), m = f.getName().match(/^([a-z0-9]{8,32})\.json$/); if (!m) continue;
+    try { var u = JSON.parse(f.getBlob().getDataAsString('UTF-8') || '{}'); if (String(u.name || '').replace(/\s+/g, ' ').trim() === 'גיל בטר') codes.push(m[1]); } catch (e) {} }
+  PropertiesService.getScriptProperties().setProperty('ADMIN', codes.join(','));
+  Logger.log(codes.length ? 'מנהל: ' + codes.join(', ') : 'לא נמצא משתמש בשם גיל בטר');
+}
 function msgsFile_() { var f = folder_(), it = f.getFilesByName('messages.json'); return it.hasNext() ? it.next() : f.createFile('messages.json', '[]', 'application/json'); }
 function msgsLoad_() { try { return JSON.parse(msgsFile_().getBlob().getDataAsString('UTF-8') || '[]'); } catch (e) { return []; } }
 function msgsSave_(m) { msgsFile_().setContent(JSON.stringify(m)); }
