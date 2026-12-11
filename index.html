@@ -238,7 +238,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.15</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.16</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1312,7 +1312,11 @@ async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK)return;const id=cur.i
      const rowOf=w=>sq.some(q=>Math.abs((q.y0+q.y1)/2-(w.y0+w.y1)/2)<mh*.5);
      const bad=words.filter(w=>w.y1-w.y0<mh*.55||(rowOf(w)&&w.y1-w.y0<mh*.8));
      const gone=bad.filter(q=>good.some(g=>hit(q,g,.15))),keep=words.filter(w=>!gone.includes(w));
-     const add=good.filter(g=>!keep.some(k=>hit(k,g,.15)));
+     // a new word is only taken on a flattened row, or next to a word of a printed line (filling a gap in it) – never
+     // alone in an empty place such as the grid, where the second reading may make up words
+     const cand=good.filter(g=>nL(g)>=1&&!keep.some(k=>hit(k,g,.15))),add=cand.filter(rowOf);
+     let anc=keep.filter(w=>nL(w)>=2&&w.y1-w.y0>mh*.6).concat(add),grew=true;
+     while(grew){grew=false;for(const g of cand)if(!add.includes(g)&&anc.some(w=>Math.abs((w.y0+w.y1)/2-(g.y0+g.y1)/2)<mh*.4&&Math.max(w.x0-g.x1,g.x0-w.x1)<mh*2)){add.push(g);anc.push(g);grew=true}}
      const lc=a=>a.reduce((t,w)=>t+nL(w),0);
      // (scraps are full of made-up letters, so the new words need not outnumber them – only come near)
      if(add.length>=2&&lc(add)>=.6*lc(gone)+3){words=keep.concat(add);reread=true}}}}
@@ -1606,7 +1610,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.15';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.16';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
