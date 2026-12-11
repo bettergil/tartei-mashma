@@ -239,7 +239,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.19</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.20</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1344,7 +1344,9 @@ async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK)return;const id=cur.i
     const hit=(a,b)=>Math.min(a.x1,b.x1)>Math.max(a.x0,b.x0)&&Math.min(a.y1,b.y1)>Math.max(a.y0,b.y0);
     const add=nw.filter(g=>{const h=g.y1-g.y0;return h>mh*.6&&h<mh*1.5&&g.y0>=top&&g.y1<=Y1+mh&&g.x0>=X0-mh&&g.x1<=X1+mh&&!words.some(k=>hit(k,g))});
     const other=/^מאוזן/.test(tw(hd[0]))?/^מאונך/:/^מאוזן/;
-    if(add.some(g=>other.test(tw(g)))){words=words.concat(add);reread=true}}}
+    // only the found heading and what lies under it, in its own column and the columns before it (to its left)
+    const nh=add.find(g=>other.test(tw(g)));
+    if(nh){words=words.concat(add.filter(g=>g.y0>=nh.y0-mh*.5&&g.x1<=nh.x1+mh));reread=true}}}
   finally{wk.terminate()}
   const R1=v=>Math.round(v);idb.set('ans','ow:'+id,{W,H,words:words.map(w=>({x0:R1(w.x0),y0:R1(w.y0),x1:R1(w.x1),y1:R1(w.y1),s:w.s.map(q=>({t:q.t,x0:R1(q.x0),x1:R1(q.x1)}))})),...(reread?{first:words0.map(w=>({x0:R1(w.x0),y0:R1(w.y0),x1:R1(w.x1),y1:R1(w.y1),t:[...w.s].sort((a,b)=>b.x1-a.x1).map(q=>q.t).join('')}))}:{})}).catch(()=>{});// kept for a check (sent from the inspector)
   // clue text is printed black: a red or blue title, date or answer key is left out; so are the cells of last week's
@@ -1635,7 +1637,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.19';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.20';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
