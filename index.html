@@ -238,7 +238,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.16</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.17</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -421,7 +421,7 @@ const LOCAL={
  async getThumbs(ids){const o={};for(const id of ids)o[id]=(await idb.get('img','t:'+id))||'';return o},
  async saveProgress(id,body){prog[id]=body;await idb.set('kv','prog',prog);enqueue('p:'+id,'progress',{id,state:body});return true},
  async saveTemplate(k,t){await idb.set('kv','tpl',tpl);enqueue('t:'+k,'tpl',{key:k,t});return true},
- async deletePuzzle(id){await idb.set('kv','lib',puzzles.filter(p=>p.id!==id));await idb.set('kv','prog',prog);['img','ink','ans'].forEach(s=>idb.del(s,id));idb.del('ans','o51:'+id);idb.del('img','t:'+id);enqueue('d:'+id,'del',{id});return true},
+ async deletePuzzle(id){await idb.set('kv','lib',puzzles.filter(p=>p.id!==id));await idb.set('kv','prog',prog);['img','ink','ans'].forEach(s=>idb.del(s,id));idb.del('ans','o51:'+id);idb.del('img','t:'+id);idb.del('img','h:'+id);enqueue('d:'+id,'del',{id});return true},
  async uploadImage(id,name,dataUrl){const nid=await api('upload',{id,name,dataUrl});await storeImg(nid,dataUrl);await refresh(true);return nid},
  async getInk(id){let v=await idb.get('ink',id);if(v==null&&online()){try{v=await api('getInk',{id});if(v)await idb.set('ink',id,v)}catch{}}return v||''},
  async saveInk(id,json){await idb.set('ink',id,json);enqueue('i:'+id,'saveInk',{id,json});return true},
@@ -444,7 +444,20 @@ async function syncNow(){if(!online()){toast('אין חיבור לאינטרנט
 setInterval(()=>{if(!document.hidden&&me&&me.reg&&online()){flushQ();refresh()}},60000);
 let pre=false;async function prefetch(){if(pre)return;pre=true;try{const need=[];for(const p of puzzles)if(p.hasImage&&!(await idb.get('img',p.id)))need.push(p);
  for(let i=0;i<need.length&&online();i++){$('#last').textContent=`שומר לשימוש בלי אינטרנט ${i+1}/${need.length}`;try{const v=await api('image',{id:need[i].id});if(v){await storeImg(need[i].id,v);const el=$(`.thumb[data-t="${CSS.escape(need[i].id)}"]`);if(el&&thumbs[need[i].id])el.style.backgroundImage=`url('${thumbs[need[i].id]}')`}}catch{}}
- showLast(await idb.get('kv','lastSync'))}finally{pre=false}}
+ showLast(await idb.get('kv','lastSync'));await dedupe()}finally{pre=false}}
+// the same picture posted twice in the group (or last week's puzzle sent again under a new date) comes in as two
+// puzzles. Puzzles whose pictures are identical byte for byte are one: the one already being solved is kept (else the
+// earliest), and the copies that were never touched are removed from the library – on every device
+async function dedupe(){const by={};
+ for(const p of puzzles){if(!p.hasImage)continue;let h=await idb.get('img','h:'+p.id);
+  if(!h){const v=await idb.get('img',p.id);if(!v)continue;const b=typeof v==='string'?new TextEncoder().encode(v):new Uint8Array(await (v.arrayBuffer?v.arrayBuffer():new Blob([v]).arrayBuffer()));
+   h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');await idb.set('img','h:'+p.id,h)}
+  (by[h]=by[h]||[]).push(p)}
+ const has=o=>!!o&&(typeof o==='object'?Object.values(o).some(has):!!String(o).trim()),used=p=>{const g=prog[p.id];return !!(g&&(g.done||g.inked||has(g.letters)))};let n=0;
+ for(const h in by){const g=by[h];if(g.length<2)continue;
+  g.sort((a,b)=>(used(b)-used(a))||String(a.date||'9').localeCompare(String(b.date||'9'))||String(a.id).localeCompare(String(b.id)));
+  for(const p of g.slice(1))if(!used(p)){try{await run('deletePuzzle',p.id);puzzles=puzzles.filter(x=>x.id!==p.id);delete prog[p.id];imgCache.delete(p.id);n++}catch{}}}
+ if(n){toast(n===1?'הוסר תשבץ כפול':`הוסרו ${n} תשבצים כפולים`);if(!document.body.classList.contains('solving'))render()}}
 let puzzles=[],prog={},tpl={},group='author',thumbs={},syncing=false;
 const imgCache=new Map();const getImg=id=>{if(!imgCache.has(id))imgCache.set(id,run('getImage',id).catch(e=>{imgCache.delete(id);throw e}));return imgCache.get(id)};
 const today=new Date();
@@ -1610,7 +1623,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.16';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.17';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
