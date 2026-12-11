@@ -246,7 +246,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.24</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.25</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1637,7 +1637,10 @@ function msgDraw(){const r=msgRead(),L=$('#mgList');$('#mgNew').hidden=!msgs.adm
  if(!list.length){L.innerHTML='<p class="mgEmpty">אין הודעות</p>';return}
  for(const m of list){const d=document.createElement('div'),nw=!r.has(m.id);d.className='mg'+(nw?' new':'');
   // the first line is the title; the rest opens under it on a tap
-  const [hd,...rest]=m.t.split('\n'),body=rest.join('\n').trim(),h=document.createElement('div');h.className='mh';h.textContent=hd;
+  // (a message written as one long line: its first sentence is the title, or its first words followed by "…")
+  let [hd,...rest]=m.t.replace(/\r/g,'').split('\n'),body=rest.join('\n').trim();
+  if(!body&&hd.length>60){const e=hd.slice(0,90).search(/[.!?:](\s|$)/);if(e>=10){body=hd.slice(e+1).trim();hd=hd.slice(0,e+1)}else{const c=hd.lastIndexOf(' ',50);const k=c>20?c:50;body=hd.slice(k).trim();hd=hd.slice(0,k).trim()+'…'}}
+  const h=document.createElement('div');h.className='mh';h.textContent=hd;
   const t=document.createElement('p');t.className='mt';t.textContent=body;t.hidden=true;
   if(body){d.classList.add('fold');h.onclick=()=>{t.hidden=!t.hidden;d.classList.toggle('open',!t.hidden)}}
   const f=document.createElement('div');f.className='mf';const when=new Date(m.at);f.innerHTML=`<span>${when.toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'})} · ${when.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</span><span class="grow"></span>`;
@@ -1669,7 +1672,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.24';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.25';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
