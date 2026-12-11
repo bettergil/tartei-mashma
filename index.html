@@ -72,9 +72,9 @@ body.solving #solver{display:flex}body.solving #home{display:none}
 .ibtn{width:44px;height:44px;border-radius:50%;border:0;background:none;display:grid;place-items:center;flex:none}
 .ibtn:active{background:var(--acc2)}
 .mbell{position:relative}.mbadge{position:absolute;top:4px;inset-inline-end:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e11d48;color:#fff;font:700 11px/18px Rubik,sans-serif;text-align:center;pointer-events:none}
-#dMsg{overflow:auto}#dMsg [hidden]{display:none}#dMsg .mbar{display:flex;align-items:center;gap:8px}#dMsg .mbar .grow{flex:1}#mgText,#ntText{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px;font:16px Rubik,sans-serif;resize:vertical;background:var(--card);color:inherit}
+#dMsg:not([hidden]){display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}.dlg .box:has(>#dMsg:not([hidden])){height:calc(100dvh - 40px);overflow:hidden}.mgTop{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px}.mgBot{flex:none;height:33%;box-sizing:border-box;min-height:170px}.mgBot textarea{flex:1;min-height:0;resize:none}#dMsg [hidden]{display:none}#dMsg .mbar{display:flex;align-items:center;gap:8px}#dMsg .mbar .grow{flex:1}#mgText,#ntText{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px;font:16px Rubik,sans-serif;resize:vertical;background:var(--card);color:inherit}
 #mgList{display:flex;flex-direction:column;gap:10px}.mg{background:var(--bg);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
-.mg.new{background:#eef4ff;box-shadow:inset 3px 0 0 var(--acc)}.mg .mt{white-space:pre-wrap;font-size:16px;line-height:1.55;margin:0}.mg .mh{font-size:16px;font-weight:600;line-height:1.45;white-space:pre-wrap}.mg.fold .mh{cursor:pointer;display:flex;gap:8px}.mg.fold .mh::after{content:'▾';margin-inline-start:auto;color:var(--mute);transition:transform .15s}.mg.open .mh::after{transform:rotate(180deg)}.mg.open .mh{font-weight:400;line-height:1.55}#dMsg .mt[hidden]{display:none}
+.mg.new{background:#eef4ff;box-shadow:inset 3px 0 0 var(--acc)}.mg .mt{white-space:pre-wrap;font-size:16px;line-height:1.55;margin:0}.mg .mh{font-size:16px;font-weight:600;line-height:1.45;white-space:pre-wrap}.mg.fold .mh{cursor:pointer;display:flex;gap:8px}.mg.fold .mh::after{content:'▾';margin-inline-start:auto;color:var(--mute);transition:transform .15s}.mg.open .mh::after{transform:rotate(180deg)}.mg .mh{color:var(--ink,#16181d)}#dMsg .mt[hidden]{display:none}
 .mg .mf{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}.mg .mf .grow{flex:1}.mg .mf button{font-size:13px;min-height:32px;padding:0 12px}
 .mg .mdel{border:0;background:none;color:#e11d48;font-size:13px}.mgEmpty{text-align:center;color:var(--mute);padding:24px 0}
 @media (max-width:480px){.appbar .ibtn,.sbar .ibtn{width:36px}.appbar .uchip,.sbar .uchip{padding:0 9px}.appbar .uchip span,.sbar .uchip span{display:none}}
@@ -246,7 +246,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.26</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.27</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -347,11 +347,13 @@ body:not(.cal) .scw:has(#calp){display:none}
   <small class="hint2" style="text-align:center" id="sVer"></small>
  </div>
  <div id="dMsg" hidden>
-  <div class="shead"><h2>הודעות</h2><span class="grow"></span><button type="button" class="ibtn" id="mgClose" aria-label="סגירה"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="shead"><h2>הודעות מערכת</h2><span class="grow"></span><button type="button" class="ibtn" id="mgClose" aria-label="סגירה"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="mgTop">
   <section class="scard" id="mgNew" hidden><h3>הודעה חדשה לכולם <small>· השורה הראשונה היא הכותרת</small></h3><textarea id="mgText" rows="4" dir="auto" maxlength="3000"></textarea><div class="mbar"><button type="button" class="btn pri" id="mgSend">פרסם</button></div></section>
-  <section class="scard"><h3>השאר הודעה למערכת</h3><textarea id="ntText" rows="3" dir="auto"></textarea><div class="mbar"><small id="nWait" hidden></small><span class="grow"></span><button type="button" class="btn pri" id="ntSend">שלח</button></div></section>
   <p id="mgErr" class="mgEmpty" hidden></p>
   <div id="mgList"></div>
+  </div>
+  <section class="scard mgBot"><h3>השאר הודעה למערכת</h3><textarea id="ntText" rows="3" dir="auto"></textarea><div class="mbar"><small id="nWait" hidden></small><span class="grow"></span><button type="button" class="btn pri" id="ntSend">שלח</button></div></section>
  </div>
  <div id="dInfo" hidden>
   <div class="shead"><h2>איך משתמשים</h2><span class="grow"></span><button type="button" class="ibtn" id="iClose" aria-label="סגירה"><svg class="i"><use href="#i-x"/></svg></button></div>
@@ -1642,8 +1644,7 @@ function msgDraw(){const r=msgRead(),L=$('#mgList');$('#mgNew').hidden=!msgs.adm
   if(!body&&hd.length>60){const e=hd.slice(0,90).search(/[.!?:](\s|$)/);if(e>=10){body=hd.slice(e+1).trim();hd=hd.slice(0,e+1)}else{const c=hd.lastIndexOf(' ',50);const k=c>20?c:50;body=hd.slice(k).trim();hd=hd.slice(0,k).trim()+'…'}}
   const h=document.createElement('div');h.className='mh';h.textContent=hd;
   const t=document.createElement('p');t.className='mt';t.textContent=body;t.hidden=true;
-  // opened: the whole message as one paragraph, in plain type
-  if(body){d.classList.add('fold');const full=m.t.replace(/\r/g,'').trim().replace(/\s*\n\s*/,' ');h.onclick=()=>{const o=d.classList.toggle('open');h.textContent=o?full:hd}}
+  if(body){d.classList.add('fold');h.onclick=()=>{t.hidden=!t.hidden;d.classList.toggle('open',!t.hidden)}}
   const f=document.createElement('div');f.className='mf';const when=new Date(m.at);f.innerHTML=`<span>${when.toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'})} · ${when.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</span><span class="grow"></span>`;
   if(nw){const b=document.createElement('button');b.type='button';b.className='btn pri';b.textContent='קראתי';b.onclick=()=>markRead([m.id]);f.appendChild(b)}else{const s=document.createElement('span');s.textContent='✓ נקרא';f.appendChild(s)}
   if(msgs.admin){const x=document.createElement('button');x.type='button';x.className='mdel';x.textContent='הסר';x.onclick=async()=>{if(!await confirmOk('להסיר את ההודעה? היא תימחק אצל כולם.'))return;try{msgs.list=await api('msgDel',{id:m.id});msgBadge();msgDraw()}catch{toast('ההסרה נכשלה')}};f.appendChild(x)}
@@ -1673,7 +1674,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.26';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.27';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
