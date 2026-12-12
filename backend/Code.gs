@@ -6,7 +6,7 @@
  */
 var GROUP = 'tartey_mashma';
 var FOLDER_NAME = 'תרתי משמע – תשבצים';
-var FIRST_RUN_DAYS = 8;
+var FIRST_RUN_DAYS = 14;
 
 var AUTHORS = ['דקל בנו', 'יורם הרועה', 'אלון לזובסקי', 'יוסי קאופמן', 'אהרן כהן', 'איציק בלול',
   'עודד רוזן', 'שי בירמן', 'גיל לוי', 'אבישי ברג', 'ליאור ליאני', 'אורי הרשקוביץ', 'יוסי אילן',
@@ -519,7 +519,7 @@ var API_ = {
     if (!ids.length) throw new Error('לא נמצאו שרשורים בעמוד הקבוצה');
     // q.weeks: how far back the user chose to download (0 = everything on the group page); without it, the first
     // download goes FIRST_RUN_DAYS back and later ones take everything new
-    var wk = q.weeks == null ? null : Number(q.weeks) || 0;
+    var wk = q.weeks == null ? null : Math.min(4, Number(q.weeks) || 4);   // at most 4 weeks back: more takes too long
     if (wk !== null) first = wk > 0;
     var cutoff = new Date(Date.now() - (wk ? wk * 7 : FIRST_RUN_DAYS) * 864e5).toISOString().slice(0, 10), added = 0, failed = 0, errors = [], start = Date.now();
     var d = load_(), newCache = {};
