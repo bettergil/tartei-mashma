@@ -306,9 +306,10 @@ function weeklyNear_(html, want) {
   if (list.length < 3) return '';
   var gaps = []; for (var i = 1; i < list.length; i++) gaps.push(day(list[i]) - day(list[i - 1]));
   gaps.sort(function (a, b) { return a - b; }); if (gaps[gaps.length >> 1] < 6) return '';
-  // the first issue on the site after the puzzle's date, up to 3 days later (the next week's issue is another puzzle)
+  // the first issue on the site after the puzzle's date, up to 3 days later (the next week's issue is another puzzle);
+  // failing that, the day before (the group sometimes posts a puzzle a day after the paper's date)
   var w = day(want), best = '', bd = 99;
-  list.forEach(function (x) { var d = day(x) - w; if (d >= 0 && d <= 3 && d < bd) { bd = d; best = x; } });
+  list.forEach(function (x) { var d = day(x) - w, r = d >= 0 && d <= 3 ? d : d === -1 ? 4 : 99; if (r < bd) { bd = r; best = x; } });
   return best;
 }
 function ddmmyyyy_(iso) { var a = iso.split('-'); return a[2] + '/' + a[1] + '/' + a[0]; }
