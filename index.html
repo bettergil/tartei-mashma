@@ -246,7 +246,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.29</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.30</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1408,11 +1408,19 @@ function curCuts(){if(!cutsT||cutsFor!==cur?.id)return{};const key=st.rows+'|'+s
  const L=d=>wordsList(d).map(w=>({w,L:w.cells.length})),res=alignTuples(cutsT,L('h'),L('v'));
  clueOf={};const by={};res.pairs.forEach(([t,{w}])=>{if(t.ci>=0)clueOf[w.d+w.n]=t.ci;by[w.d+w.n]=t});
  // the word's own clue (placed by the order of the list) gives its letter count first; the lengths-only match is the fallback
- const m=clueMap(),sm=a=>a.reduce((x,y)=>x+y,0),used=new Set(Object.values(m));clueOf._m=m;
+ const m=clueMap(),sm=a=>a.reduce((x,y)=>x+y,0),used=new Set(Object.values(m)),rests=[];clueOf._m=m;
  ['h','v'].forEach(d=>wordsList(d).forEach(w=>{const k=d+w.n,ci=m[k];let t=null;
   if(ci!==undefined)for(const x of cutsT){if(x.ci!==ci)continue;if(sm(x)===w.cells.length){t=x;break}if(x.alt&&sm(x.alt)===w.cells.length){t=x.alt;break}}
-  if(!t&&by[k]&&(ci===undefined?by[k].ci<0||!used.has(by[k].ci):by[k].ci===ci||by[k].ci<0))t=by[k];if(!t)return;// (not a letter count of a clue given to another word)
-  let n=0;t.slice(0,-1).forEach(q=>{n+=q;const c=w.cells[n-1];if(c!==undefined)cuts[c]=(cuts[c]||'')+d})}));return cuts}
+  if(!t&&by[k]&&(ci===undefined?by[k].ci<0||!used.has(by[k].ci):by[k].ci===ci||by[k].ci<0))t=by[k];
+  // a clue over two words ("עם 19 מאוזן: … (6,2,2)"): its count runs past this word – the part that fills it is cut
+  // here, the rest goes to a word of that length whose own clue has no count ("ראו 25 מאוזן")
+  if(!t&&ci!==undefined)for(const x of cutsT){if(x.ci!==ci||sm(x)<=w.cells.length)continue;let p=0,i=0;while(i<x.length&&p<w.cells.length)p+=x[i++];
+   if(p!==w.cells.length)continue;t=x.slice(0,i);const rest=x.slice(i);rests.push({d,rest,from:w});break}
+  if(!t)return;// (not a letter count of a clue given to another word)
+  let n=0;t.slice(0,-1).forEach(q=>{n+=q;const c=w.cells[n-1];if(c!==undefined)cuts[c]=(cuts[c]||'')+d})}));
+ rests.forEach(({d,rest,from})=>{const L=sm(rest),hasT=w=>{const ci=m[d+w.n];return ci!==undefined&&cutsT.some(x=>x.ci===ci)};
+  const w=wordsList(d).find(w=>w!==from&&w.cells.length===L&&!hasT(w));if(!w)return;let n=0;rest.slice(0,-1).forEach(q=>{n+=q;const c=w.cells[n-1];if(c!==undefined)cuts[c]=(cuts[c]||'')+d})});
+ return cuts}
 /* the selected word's clue, cut out of the picture exactly as printed (number and letter count included), in a
    small window above the grid. It shows at once for every word chosen; ✕ hides it until another word is chosen */
 let clueOff=false,clueKey='';
@@ -1687,7 +1695,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.29';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.30';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
