@@ -246,7 +246,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.33</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.34</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -909,16 +909,18 @@ function gridLines(P, roi) {
   x0 = Math.min(x0, med(chh.map(c => c.a))); x1 = Math.max(x1, med(chh.map(c => c.b))); y0 = Math.min(y0, med(cv.map(c => c.a))); y1 = Math.max(y1, med(cv.map(c => c.b)));
   if (x1 - x0 < 40 || y1 - y0 < 40) return null;
   // 2. coverage inside the box: share of the box where a thin line runs (solid black does not count either way)
-  const cover = (vert) => {
-    const a0 = vert ? x0 - 4 : y0 - 4, a1 = vert ? x1 + 4 : y1 + 4, b0 = vert ? y0 : x0, b1 = vert ? y1 : x1, out = [];
+  //    (a photo of the page may be turned a little: the lines are followed at a slant, the one that shows them
+  //    sharpest, and each line's place is taken at the middle of the grid)
+  const cover = (vert, sk = 0, step = 1) => {
+    const a0 = Math.round(vert ? x0 - 4 : y0 - 4), a1 = Math.round(vert ? x1 + 4 : y1 + 4), b0 = Math.round(vert ? y0 : x0), b1 = Math.round(vert ? y1 : x1), out = [], mid = (b0 + b1) / 2;   // (whole pixels: a line found as the middle of two can sit on a half)
     for (let k = a0; k <= a1; k++) {
       let hit = 0, tot = 0;
-      for (let t = b0; t <= b1; t++) {
-        const x = vert ? k : t, y = vert ? t : k; if (x < 0 || y < 0 || x >= W || y >= H) continue;
+      for (let t = b0; t <= b1; t += step) {
+        const o = Math.round(sk * (t - mid)), x = vert ? k + o : t, y = vert ? t : k + o; if (x < 0 || y < 0 || x >= W || y >= H) continue;
         const e = Math.max(vert ? ridgeV(x, y) : ridgeH(x, y), vert ? ridgeV(Math.max(0, x - 1), y) : ridgeH(x, Math.max(0, y - 1)), vert ? ridgeV(Math.min(W - 1, x + 1), y) : ridgeH(x, Math.min(H - 1, y + 1)));
         if (e === 2) continue; tot++; if (e === 1) hit++;
       }
-      out.push({ p: k, v: tot > (b1 - b0) * .08 ? hit / tot : 0 });
+      out.push({ p: k, v: tot > (b1 - b0) * .08 / step ? hit / tot : 0 });
     }
     return out;
   };
@@ -951,7 +953,10 @@ function gridLines(P, roi) {
     if (cur.length > best.length) best = cur;
     return best.length >= 4 ? best.map(Math.round) : null;
   };
-  const xs = build(peaks(cover(true))), ys = build(peaks(cover(false)));
+  const slant = vert => { let bs = 0, bv = -1; for (let sk = -.03; sk <= .0301; sk += .005) { const v = cover(vert, sk, 6).reduce((a, c) => a + c.v * c.v, 0); if (v > bv * 1.02 || (Math.abs(sk) < 1e-9 && v >= bv * .98)) { if (v > bv) bv = v; bs = sk; } }
+    return bs; };
+  const sv = slant(true), sh = slant(false);
+  const xs = build(peaks(cover(true, sv))), ys = build(peaks(cover(false, sh)));
   if (!xs || !ys) return null;
   // 3. grow outwards: one more line about a cell away, if a line really runs there (the long-line box can be short
   //    when the lines are faint or broken)
@@ -1699,7 +1704,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.33';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.34';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
