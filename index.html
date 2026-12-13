@@ -247,7 +247,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.35</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.36</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -453,7 +453,12 @@ const run=(fn,...a)=>LOCAL[fn](...a);
 let refreshing=null;function refresh(force){if(!me||!online())return Promise.resolve();if(refreshing&&!force)return refreshing;
  return refreshing=(async()=>{try{const[l,u]=await Promise.all([api('list'),api('user',{name:me.name})]);if(u.join&&u.join!==me.join){me.join=u.join;setMe(me)}
   const del=new Set(u.deleted||[]),qk=new Set(await idb.keys('q'));puzzles=(l.puzzles||[]).filter(p=>!del.has(p.id));
-  for(const id in u.progress){const loc=prog[id];if(!qk.has('p:'+id)&&(!loc||(u.progress[id].updated||0)>(loc.updated||0)))prog[id]=u.progress[id]}
+  // a puzzle changed on the other device: its copy here (and its ink) is replaced, and if it is open it is shown again
+  let reload=false;for(const id in u.progress){const loc=prog[id];if(!qk.has('p:'+id)&&(!loc||(u.progress[id].updated||0)>(loc.updated||0))){
+   const v={};if(loc)VIEWK.forEach(k=>{if(k!=='updated'&&loc[k]!==undefined)v[k]=loc[k]});prog[id]={...u.progress[id],...v};
+   if(!qk.has('i:'+id)){await idb.del('ink',id).catch(()=>{});if(cur?.id===id)inkFor=null}if(cur?.id===id)reload=true}}
+  if(reload&&document.body.classList.contains('solving')&&cur){const keep={sel,dir};st=JSON.parse(JSON.stringify(prog[cur.id]));lastSig=stSig(st);sel=keep.sel;dir=keep.dir;
+   $('#doneB').classList.toggle('on',!!st.done);$('#moreB').classList.toggle('on',!!st.done);drawGrid();if(st.mode==='ink'||st.inked)loadInk()}
   for(const k in u.tpl)if(!qk.has('t:'+k))tpl[k]=u.tpl[k];
   await idb.set('kv','lib',puzzles);await idb.set('kv','prog',prog);await idb.set('kv','tpl',tpl);await idb.set('kv','lastSync',l.lastSync);
   showLast(l.lastSync);if(!document.body.classList.contains('solving'))render();prefetch();loadMsgs();return true}catch(e){console.warn(e);return false}finally{refreshing=null}})()}
@@ -605,7 +610,7 @@ async function doSync(first){if(syncing)return;if(!online()){toast('אין חי�
 let cur=null,st=null,sel=-1,dir='h',zoom=1,cal=false,saveT=null,imgOK=false;
 const seriesKey=p=>(p.pub||p.title||'').replace(/\d+/g,'').trim()+'|'+(p.author||'');
 function blank(){const t=tpl[seriesKey(cur)];return{rows:t?.rows||13,cols:t?.cols||13,box:t?.box?[...t.box]:[.05,.05,.6,.6],...(t?.xs?{xs:[...t.xs],ys:[...t.ys]}:{}),black:'',letters:[],done:false,fresh:true}}
-function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;kbTipDone=false;showSol=false;sol=null;$('#solB').classList.remove('on');st=JSON.parse(JSON.stringify(prog[id]||blank()));st.opened=Date.now();sel=-1;cal=false;zoom=1;
+function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;kbTipDone=false;showSol=false;sol=null;$('#solB').classList.remove('on');st=JSON.parse(JSON.stringify(prog[id]||blank()));lastSig=prog[id]?stSig(st):'';st.opened=Date.now();sel=-1;cal=false;zoom=1;
  document.body.classList.add('solving');requestAnimationFrame(fitSolver);$('#sT').textContent=cur.title;$('#sM').textContent=[cur.author,pubL(cur.pub),cur.dateLabel||fmt(cur.date)].filter(Boolean).join(' · ');
  $('#dl').href=(cur.images||[]).map(safeUrl).find(Boolean)||safeUrl(cur.thread)||'#';
  $('#noimg').hidden=true;$('#wrap').hidden=true;$('#doneB').classList.toggle('on',!!st.done);$('#moreB').classList.toggle('on',!!st.done);imgOK=false;setCal(false);scrollTo(0,0);
@@ -1603,12 +1608,16 @@ $('#penB').onclick=()=>{if(st.mode!=='ink')setMode('ink');selTool('pen')};$('#ru
 $('#colB').onclick=()=>{if($('#pop')){closePop();return}
  popMenu($('#colB'),COLORS.map((c,k)=>({t:CNAMES[k],sw:c,f:()=>{color=c;$('#sw').style.background=c;selTool('pen')}})))};
 $('#undoB').onclick=()=>{if(!inkUndo.length)return;ink.s=JSON.parse(inkUndo.pop());drawInk();saveInk()};
-function saveInk(){if(!cur)return;st.inked=ink.s.length>0;save();clearTimeout(inkT);inkT=setTimeout(flushInk,1500)}
+function saveInk(){if(!cur)return;st.inked=ink.s.length>0;st.inkV=(st.inkV||0)+1;save();clearTimeout(inkT);inkT=setTimeout(flushInk,1500)}
 let inkBusy=false;async function flushInk(){clearTimeout(inkT);if(!inkFor||inkBusy)return;inkBusy=true;const id=inkFor,body=JSON.stringify(ink);
  try{await run('saveInk',id,body)}catch{toast('שמירת כתב היד נכשלה')}inkBusy=false}
 
 /* persistence */
-function save(){if(!cur)return;delete st.fresh;st.updated=Date.now();prog[cur.id]=JSON.parse(JSON.stringify(st));clearTimeout(saveT);saveT=setTimeout(flush,1500)}
+// only a change of the puzzle itself (letters, ink, grid, solved…) is dated: where the clue window stands or which
+// mode is on stays on this device's copy without making it "newer" – otherwise just opening a puzzle on the phone
+// would win over the letters written on the iPad
+const VIEWK=['mode','scrollTop','opened','clueZ','clueAt','mcutKey','mcut','updated','fresh'],stSig=o=>JSON.stringify(o,function(k,v){return this===o&&VIEWK.includes(k)?undefined:v});let lastSig='';
+function save(){if(!cur)return;delete st.fresh;const g=stSig(st);if(g!==lastSig){st.updated=Date.now();lastSig=g}prog[cur.id]=JSON.parse(JSON.stringify(st));clearTimeout(saveT);saveT=setTimeout(flush,1500)}
 let writing=false,again=false;async function flush(){clearTimeout(saveT);if(!cur)return;if(writing){again=true;return}writing=true;const id=cur.id,body=JSON.parse(JSON.stringify(prog[id]||{}));
  try{await run('saveProgress',id,body)}catch(e){toast('השמירה נכשלה – בדקו חיבור')}writing=false;if(again){again=false;flush()}}
 
@@ -1709,7 +1718,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.35';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.36';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
