@@ -478,6 +478,14 @@ function loadUser_(code) {
   return u;
 }
 function saveUser_(code, u) { userFile_(code).setContent(JSON.stringify(u)); }
+/** run from the script editor (pick "undoLastDelete" and press Run): the puzzle the owner removed last counts as
+    never downloaded, so the next "הורד" brings it again. Only the owner's own library is touched */
+function undoLastDelete() {
+  var code = 'u350066db79557ce59fb7b9c', u = loadUser_(code), id = u.deleted.pop();
+  if (!id) { Logger.log('אין תשבץ שהוסר'); return; }
+  u.seen = u.seen.filter(function (x) { return x !== id; }); delete u.lib[id]; saveUser_(code, u);
+  var p = load_().puzzles[id]; Logger.log('יורד שוב בהורדה הבאה: ' + (p ? (p.title || p.subject || id) : id));
+}
 function withUser_(code, fn) { return withLock_(function () { var u = loadUser_(code), r = fn(u); saveUser_(code, u); return r; }); }
 function meta_(p, d) { var m = JSON.parse(JSON.stringify(p)); m.hasImage = !!(d.puzzles[p.id] && d.puzzles[p.id].fileId); delete m.fileId; delete m.answers; return m; }
 
