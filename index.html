@@ -71,6 +71,7 @@ body.solving #solver{display:flex}body.solving #home{display:none}
 .sbar .grow{min-width:0}.sbar #sT,.sbar #sM{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#uB2{flex:none}@media(max-width:560px){#uB2 span{display:none}#uB2{padding:0 9px}}
 .ibtn{width:44px;height:44px;border-radius:50%;border:0;background:none;display:grid;place-items:center;flex:none}
 .ibtn:active{background:var(--acc2)}
+#gBusy{position:fixed;inset:0;z-index:60;background:#0f172a33;display:grid;place-items:center}#gBusy[hidden]{display:none}#gBusy>div{background:#fff;color:#16181d;border-radius:16px;padding:16px 22px;font:600 17px Rubik,sans-serif;box-shadow:0 8px 30px #0003;display:flex;align-items:center;gap:10px}#gBusy .hg{font-size:26px;animation:hg 1.2s ease-in-out infinite}@keyframes hg{50%{transform:rotate(180deg)}}
 .mbell{position:relative}.mbadge{position:absolute;top:4px;inset-inline-end:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e11d48;color:#fff;font:700 11px/18px Rubik,sans-serif;text-align:center;pointer-events:none}
 #dMsg:not([hidden]){display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}.dlg .box:has(>#dMsg:not([hidden])){height:calc(100dvh - 40px);overflow:hidden}.mgTop{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px}.mgBot{flex:none;height:33%;box-sizing:border-box;min-height:170px}.mgBot textarea{flex:1;min-height:0;resize:none}#dMsg [hidden]{display:none}#dMsg .mbar{display:flex;align-items:center;gap:8px}#dMsg .mbar .grow{flex:1}#mgText,#ntText{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px;font:16px Rubik,sans-serif;resize:vertical;background:var(--card);color:inherit}
 #mgList{display:flex;flex-direction:column;gap:10px}.mg{background:var(--bg);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
@@ -246,7 +247,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.34</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.35</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -313,6 +314,7 @@ body:not(.cal) .scw:has(#calp){display:none}
  </div>
 </section>
 <div class="toast" id="toast" role="status"></div>
+<div id="gBusy" hidden><div><span class="hg">⏳</span>מזהה את שלד התשבץ…</div></div>
 <button type="button" id="upd" hidden>יש גרסה חדשה – לחצו לעדכון</button>
 <div id="dlg" class="dlg" role="dialog" aria-modal="true"><div class="box">
  <div id="dWelcome">
@@ -618,7 +620,7 @@ $('#back').onclick=()=>{if(cur&&st){st.opened=Date.now();save()}flush();flushInk
 // being decoded reads part-empty, and the grid found in it comes out cut (a column or rows missing).
 const pxSig=P=>{let a=0;for(let i=0;i<P.L.length;i+=97)a=(a*31+P.L[i])>>>0;return a+':'+P.W+'x'+P.H};
 function firstGrid(me,n,sig){if(cur!==me||!st.fresh)return;const P=pixels(),g=P&&pxSig(P);
- if((!P||g!==sig)&&n<8){setTimeout(()=>firstGrid(me,n+1,g),350);return}st.fresh=false;autoGrid(true);drawGrid()}
+ if((!P||g!==sig)&&n<8){setTimeout(()=>firstGrid(me,n+1,g),350);return}st.fresh=false;gridBusy(()=>{autoGrid(true);drawGrid()})}
 // iPad Safari sometimes leaves a just-shown picture unpainted (white) until the page is touched: nudge it to paint
 function repaint(){const S=$('#stage'),W=$('#wrap');requestAnimationFrame(()=>{W.style.transform='translateZ(0)';S.scrollTop+=1;
  requestAnimationFrame(()=>{W.style.transform='';S.scrollTop-=1;setTimeout(()=>{W.style.opacity='.999';requestAnimationFrame(()=>{W.style.opacity=''})},250)})})}
@@ -1028,7 +1030,10 @@ function cellMean(P,r,c){const{M,W,H}=P,X=gx(),Y=gy(),cx=X[c]*W,cw=(X[c+1]-X[c])
 function cellBlack(P,r,c){return cellMean(P,r,c)<(st.bth||200)?'1':'0'}
 function blacks(P){P=P||pixels();if(!P)return;const R=st.rows,C=st.cols,m=[];for(let r=0;r<R;r++)for(let c=0;c<C;c++)m.push(cellMean(P,r,c));
  st.bth=blackTh(m);st.black=m.map(v=>v<st.bth?'1':'0').join('')}
-$('#autoB').onclick=()=>{if(autoGrid(false))setCal(true,'cells')};
+$('#autoB').onclick=()=>gridBusy(()=>{if(autoGrid(false))setCal(true,'cells')});
+// while the grid is looked for, the screen is covered (an hourglass and a line): a tap on the puzzle meanwhile
+// would land on a grid that is about to change. The cover is drawn first, then the work starts
+function gridBusy(f){const b=$('#gBusy');b.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{try{f()}finally{b.hidden=true}},20)))}
 // the last good grid of a series is kept quietly as the starting point for its next puzzles (used when the first
 // look for the grid fails)
 function saveTpl(){if(!cur||!st)return;const k=seriesKey(cur),t={rows:st.rows,cols:st.cols,box:st.box,...(st.xs?{xs:st.xs,ys:st.ys}:{})};
@@ -1704,7 +1709,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.34';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.35';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
