@@ -247,7 +247,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.38</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.39</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1010,7 +1010,13 @@ function blackTh(m) {
 function autoGrid(silent){const P=pixels();if(!P){silent||toast('הזיהוי האוטומטי צריך תמונה');return false}
  const{W,H}=P;
  {const[bx,by,bw,bh]=st.box,pad=.03,roi=[Math.max(0,Math.floor((bx-pad)*W)),Math.max(0,Math.floor((by-pad)*H)),Math.min(W,Math.ceil((bx+bw+pad)*W)),Math.min(H,Math.ceil((by+bh+pad)*H))];
-  let g=null;try{if(silent)g=gridLines(P)||gridLines(P,roi);else{
+  // a series seen before brings its grid's frame (the template): a grid found far from it – lines of text, a frame
+  // of the page – is not taken; failing a grid near it, the template itself stays (and only the black squares are read)
+  const T=tpl[seriesKey(cur)],tb=T&&T.box,near=g=>{if(!tb)return true;const a=[g.xs[0]/W,g.ys[0]/H,g.xs[g.xs.length-1]/W,g.ys[g.ys.length-1]/H],b=[tb[0],tb[1],tb[0]+tb[2],tb[1]+tb[3]],
+   iw=Math.min(a[2],b[2])-Math.max(a[0],b[0]),ih=Math.min(a[3],b[3])-Math.max(a[1],b[1]);if(iw<=0||ih<=0)return false;const I=iw*ih,U=(a[2]-a[0])*(a[3]-a[1])+tb[2]*tb[3]-I;return I/U>=.6};
+  let g=null;try{if(silent&&tb){for(const f of[()=>gridLines(P,roi),()=>gridLines(P)]){const x=f();if(x&&okLines(x)&&near(x)){g=x;break}}
+    if(!g){blacks(P);save();toast(`השלד לפי ${st.rows}×${st.cols} הקודם בסדרה`);return true}}
+   else if(silent)g=gridLines(P)||gridLines(P,roi);else{
    // the marked frame may hold only part of the grid (a frame left from a failed try): a grid found on the whole
    // page that covers the middle of the frame is the one meant
    const gr=gridLines(P,roi),gf=gridLines(P),cx=(roi[0]+roi[2])/2,cy=(roi[1]+roi[3])/2,inF=gf&&okLines(gf)&&gf.xs[0]<=cx&&gf.xs[gf.xs.length-1]>=cx&&gf.ys[0]<=cy&&gf.ys[gf.ys.length-1]>=cy;
@@ -1724,7 +1730,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.38';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.39';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
