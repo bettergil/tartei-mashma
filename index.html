@@ -247,7 +247,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.51</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.52</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -345,6 +345,7 @@ body:not(.cal) .scw:has(#calp){display:none}
   <section class="scard list">
    <button type="button" class="sitem upd" id="sReload" hidden><svg class="i"><use href="#i-sync"/></svg><span>יש גרסה חדשה – עדכון</span></button>
    <button type="button" class="sitem" id="sShare"><svg class="i"><use href="#i-share"/></svg><span>שיתוף האפליקציה עם חברים</span></button>
+   <button type="button" class="sitem" id="sDelMe" style="color:#e11d48"><svg class="i"><use href="#i-x"/></svg><span>מחיקת המשתמש וכל התשבצים שלו</span></button>
   </section>
   <small class="hint2" style="text-align:center" id="sVer"></small>
  </div>
@@ -1662,6 +1663,15 @@ function showMe(){const n=me&&me.name;$('#uB').hidden=$('#uB2').hidden=!n;$('#uN
 function keyUrl(){let q='';if(me&&me.reg&&me.code&&me.dev)q='?me='+btoa(unescape(encodeURIComponent(JSON.stringify({c:me.code,u:me.user,d:me.dev})))).replace(/=+$/,'');return location.pathname+q+location.hash}
 function meFromUrl(){try{const k=new URLSearchParams(location.search).get('me');if(!k)return null;const o=JSON.parse(decodeURIComponent(escape(atob(k))));
  return o&&o.c&&o.u&&o.d?{code:o.c,name:o.u,user:o.u,dev:o.d,reg:true}:null}catch{return null}}
+// deleting the user: on the server (library, progress, ink, devices) and everything kept on this device; then the app
+// starts over at the welcome screen
+$('#sDelMe').onclick=async()=>{if(!me?.reg)return;
+ if(!await confirmOk(`למחוק את המשתמש "${me.name||me.user}"?\nכל התשבצים, הפתרונות וכתב היד שלו יימחקו מכל המכשירים, ואי אפשר לשחזר אותם.`))return;
+ if(!online()){toast('צריך חיבור לאינטרנט כדי למחוק');return}
+ try{await api('deleteUser')}catch(e){toast(/unknown action/.test(String(e&&e.message||e))?'צריך לעדכן קודם את קוד השרת':'המחיקה נכשלה');return}
+ for(const n of['kv','img','ink','ans','q'])for(const k of await idb.keys(n))await idb.del(n,k);
+ try{['tm-me','tm-msgs','tm-msgread','tm-noteq'].forEach(k=>localStorage.removeItem(k))}catch{}
+ location.replace(location.pathname)};
 async function setMe(m){me=m;showMe();try{history.replaceState(null,'',keyUrl())}catch{}await idb.set('kv','me',m);try{localStorage.setItem('tm-me',JSON.stringify(m))}catch{}}
 // the library is kept under a key made from the user name, so the same name opens the same library on every device
 const normUser=u=>u.trim().toLowerCase().replace(/\s+/g,' ');
@@ -1749,7 +1759,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.51';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.52';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;

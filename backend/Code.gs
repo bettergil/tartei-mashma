@@ -513,6 +513,14 @@ var API_ = {
     if (r.ok) track_(q.code);
     return r;
   },
+  /** the user removes themself: their library, progress, ink and devices go; their row leaves the users sheet. Notes they
+      sent stay with the owner */
+  deleteUser: function (q) {
+    var code = String(q.code), f = usersFolder_(), it = f.getFiles(), pre = 'ink-' + code + '-';
+    while (it.hasNext()) { var x = it.next(), n = x.getName(); if (n === code + '.json' || n.indexOf(pre) === 0) x.setTrashed(true); }
+    try { var sh = sheet_(), codes = sh.getRange(1, 9, Math.max(1, sh.getLastRow()), 1).getValues().map(function (r) { return r[0]; }), at = codes.indexOf(code); if (at > 0) sh.deleteRow(at + 1); } catch (e) {}
+    return true;
+  },
   setName: function (q) { return withUser_(q.code, function (u) { u.name = String(q.name || '').slice(0, 40); return true; }); },
 
   list: function (q) {
