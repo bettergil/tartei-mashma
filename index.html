@@ -71,6 +71,7 @@ body.solving #solver{display:flex}body.solving #home{display:none}
 .sbar .grow{min-width:0}.sbar #sT,.sbar #sM{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#uB2{flex:none}@media(max-width:560px){#uB2 span{display:none}#uB2{padding:0 9px}}
 .ibtn{width:44px;height:44px;border-radius:50%;border:0;background:none;display:grid;place-items:center;flex:none}
 .ibtn:active{background:var(--acc2)}
+.sitem small.sub{display:block;font-size:13px;color:var(--mute);margin-top:2px;line-height:1.35}
 body.solving #instBar{display:none!important}#instBar{display:flex;align-items:center;gap:10px;margin:10px 12px 0;padding:8px 8px 8px 14px;background:#eef4ff;border-radius:14px;font-size:15px}#instBar[hidden]{display:none}#instBar span{flex:1}
 #iBody{display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.55}#iBody ol{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:8px}#iBody .shr{display:inline-block;vertical-align:-4px;width:20px;height:20px}
 #iBody .where{background:#fff7d6;border-radius:12px;padding:10px 12px;font-size:15px}
@@ -238,6 +239,8 @@ body:not(.cal) .scw:has(#calp){display:none}
  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14l-5-5 5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+ <symbol id="i-inst" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/><path d="M10.5 18.5h3"/></symbol>
+ <symbol id="i-lkey" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></symbol>
  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
@@ -250,7 +253,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.56</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.57</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -348,8 +351,8 @@ body:not(.cal) .scw:has(#calp){display:none}
   </section>
   <section class="scard list">
    <button type="button" class="sitem upd" id="sReload" hidden><svg class="i"><use href="#i-sync"/></svg><span>יש גרסה חדשה – עדכון</span></button>
-   <button type="button" class="sitem" id="sInst"><svg class="i"><use href="#i-share"/></svg><span>התקנה במסך הבית</span></button>
-   <button type="button" class="sitem" id="sKey"><svg class="i"><use href="#i-share"/></svg><span>קישור אישי למכשיר אחר שלי<small>נכנס ישר בשם שלך, בלי קוד – לא להעביר לאחרים</small></span></button>
+   <button type="button" class="sitem" id="sInst"><svg class="i"><use href="#i-inst"/></svg><span>התקנה במסך הבית</span></button>
+   <button type="button" class="sitem" id="sKey"><svg class="i"><use href="#i-lkey"/></svg><span>קישור אישי למכשיר אחר שלי<small class="sub">נכנס ישר בשם שלך, בלי קוד – לא להעביר לאחרים</small></span></button>
    <button type="button" class="sitem" id="sShare"><svg class="i"><use href="#i-share"/></svg><span>שיתוף האפליקציה עם חברים</span></button>
    <button type="button" class="sitem" id="sDelMe" style="color:#e11d48"><svg class="i"><use href="#i-x"/></svg><span>מחיקת המשתמש וכל התשבצים שלו</span></button>
   </section>
@@ -406,7 +409,7 @@ body:not(.cal) .scw:has(#calp){display:none}
    <button type="button" class="btn pri" id="iDone" style="width:100%;margin-top:6px">סגירה</button>
  </div>
  <div id="dInst" hidden>
-  <div class="shead"><h2>התקנה במסך הבית</h2><span class="grow"></span><button type="button" class="ibtn" id="iClose" aria-label="סגירה"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="shead"><h2>התקנה במסך הבית</h2><span class="grow"></span><button type="button" class="ibtn" id="instClose" aria-label="סגירה"><svg class="i"><use href="#i-x"/></svg></button></div>
   <div id="iBody"></div>
  </div>
  <div id="dCode" hidden>
@@ -518,7 +521,7 @@ function render(){
  $('#fchip').hidden=!filtOn();$$('.seg button').forEach(b=>b.classList.toggle('f',b.dataset.g==='date'?!!filt.days:!!filt[b.dataset.g].length));if(filtOn())$('#fchip').innerHTML=chipText()+' <span aria-hidden="true">✕</span>';
  list.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(a.title||'').localeCompare(b.title||''));
  $('#cnt').textContent=puzzles.length?`${puzzles.length} תשבצים · ${puzzles.filter(p=>prog[p.id]?.done).length} נפתרו`:'תשבצי היגיון מהקבוצה';
- if(!list.length){$('#lib').innerHTML=`<p class="empty">${puzzles.length?'אין תשבצים שמתאימים לחיפוש או לסינון.':(syncing?'התשבצים בדרך…':'אין עדיין תשבצים. לחצו "הורד".')}</p>`;return}
+ if(!list.length){$('#lib').innerHTML=`<p class="empty">${puzzles.length?'אין תשבצים שמתאימים לחיפוש או לסינון.':(syncing||iconFirst?'⏳ מסנכרן את התשבצים…':'אין עדיין תשבצים. לחצו "הורד".')}</p>`;return}
  const key=p=>group==='author'?(p.author||'כותב לא ידוע'):group==='pub'?(pubL(p.pub)||'אחר'):p.date||'';
  const piles=new Map();list.forEach(p=>{const k=key(p);piles.has(k)||piles.set(k,[]);piles.get(k).push(p)});
  let keys=[...piles.keys()];if(group==='pub')paperSort(keys,k=>piles.get(k).length);else if(group!=='date')keys.sort((a,b)=>piles.get(b).length-piles.get(a).length||a.localeCompare(b,'he'));
@@ -1719,7 +1722,7 @@ function instDraw(){const P=plat(),B=$('#iBody'),link=new URL(keyUrl(),location.
  B.innerHTML=h;
  if($('#iGo'))$('#iGo').onclick=async()=>{try{instEvt.prompt();const r=await instEvt.userChoice;instEvt=null;if(r&&r.outcome==='accepted'){closeDlg();toast('האפליקציה הותקנה 👍')}}catch{}instDraw()};
  if($('#iCopy'))$('#iCopy').onclick=async()=>{try{await navigator.clipboard.writeText(link);toast('הקישור הועתק')}catch{prompt('העתק את הקישור:',link)}}}
-$('#instGo').onclick=$('#sInst').onclick=()=>{instDraw();dlg('dInst')};$('#iClose').onclick=()=>closeDlg();
+$('#instGo').onclick=$('#sInst').onclick=()=>{instDraw();dlg('dInst')};$('#instClose').onclick=()=>closeDlg();
 $('#instX').onclick=()=>{try{localStorage.setItem('tm-instoff','1')}catch{}$('#instBar').hidden=true};
 // the personal link: the user's own address – opened on another device of theirs, it signs in as them with no code
 $('#sKey').onclick=async()=>{if(!me?.reg)return;const url=new URL(keyUrl(),location.href).href;
@@ -1797,7 +1800,7 @@ $('#sShare').onclick=()=>$('#shareB').click();
 $('#sNow').onclick=syncNow;$('#sChange').onclick=()=>{$('#dName').value=me?.user||'';$('#dCur').hidden=false;$('#dCur').textContent='כרגע מחובר בשם: '+(me?.user||'');$('#dCancel').hidden=false;dlg('dWelcome');setTimeout(()=>{$('#dName').focus();$('#dName').select()},200)};
 $('#dCancel').onclick=()=>{$('#dCur').hidden=true;$('#dCancel').hidden=true;$('#sUser').textContent=me?.user||'';dlg('dSet')};
 // the first opening from a new home-screen icon (signed in from the address) looks for new puzzles at once
-let iconFirst=false;
+var iconFirst=false;
 async function start(){await load();netLine();await refresh();flushQ();if(iconFirst&&online()&&me&&me.reg){iconFirst=false;doSync(!puzzles.length)}}
 (async()=>{me=(await idb.get('kv','me'))||(()=>{try{return JSON.parse(localStorage.getItem('tm-me'))}catch{return null}})();
  if(!me||!me.user){const u=meFromUrl();if(u){try{localStorage.setItem('tm-dev',u.dev)}catch{}await setMe(u);iconFirst=true}}// opened from the home-screen icon
@@ -1816,7 +1819,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.56';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.57';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
