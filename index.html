@@ -247,7 +247,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.50</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.51</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -617,7 +617,7 @@ function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;kbTipDone=false
  const me=cur;if(!cur.hasImage){$('#noimg').hidden=false;return}
  toast('טוען תמונה…');getImg(cur.id).then(src=>{if(cur!==me)return;toast('');if(!src){$('#noimg').hidden=false;return}
   const im=$('#im');im.onload=async()=>{try{await im.decode()}catch{}if(cur!==me)return;$('#wrap').hidden=false;imgOK=true;
-   if(st.mode==='ink'){setMode('ink',true)}else{setMode('type',true);if(st.fresh)firstGrid(me,0)}layout();loadCuts();repaint();
+   if(st.mode==='ink'){setMode('ink',true)}else{setMode('type',true);if(st.fresh){pendGrid=me.id;firstGrid(me,0)}}layout();loadCuts();repaint();
     // (a big picture may still be decoding: nudge again once it is ready, and once more a little later)
     (im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{if(cur===me){repaint();setTimeout(()=>{if(cur===me)repaint()},1200)}})};im.src=src}).catch(()=>{toast(online()?'טעינת התמונה נכשלה':'התמונה של התשבץ הזה עוד לא נשמרה במכשיר');$('#noimg').hidden=false})}
 $('#back').onclick=()=>{if(cur&&st){st.opened=Date.now();save()}flush();flushInk();document.body.classList.remove('solving','inkmode');fitSolver();render()};
@@ -626,8 +626,13 @@ $('#back').onclick=()=>{if(cur&&st){st.opened=Date.now();save()}flush();flushInk
 // The picture is read twice, a moment apart, and the grid is looked for only once both reads agree: a picture still
 // being decoded reads part-empty, and the grid found in it comes out cut (a column or rows missing).
 const pxSig=P=>{let a=0;for(let i=0;i<P.L.length;i+=97)a=(a*31+P.L[i])>>>0;return a+':'+P.W+'x'+P.H};
-function firstGrid(me,n,sig){if(cur!==me||!st.fresh)return;const P=pixels(),g=P&&pxSig(P);
- if((!P||g!==sig)&&n<8){setTimeout(()=>firstGrid(me,n+1,g),350);return}st.fresh=false;gridBusy(()=>{autoGrid(true);drawGrid()})}
+let pendGrid=null;// the puzzle whose grid is still being looked for (a save meanwhile must not cancel it)
+function firstGrid(me,n,sig){if(cur!==me||pendGrid!==me.id)return;
+ // (a big picture goes on decoding after it "loaded": the grid is looked for only once it is decoded and reads the
+ //  same twice in a row – a half-drawn picture gave a wrong grid)
+ if(n===0&&!sig){const im=$('#im');(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>firstGrid(me,1,'-'));return}
+ const P=pixels(),g=P&&pxSig(P);
+ if((!P||g!==sig)&&n<20){setTimeout(()=>firstGrid(me,n+1,g),350);return}st.fresh=false;gridBusy(()=>{try{autoGrid(true);drawGrid()}finally{pendGrid=null}})}
 // iPad Safari sometimes leaves a just-shown picture unpainted (white) until the page is touched: nudge it to paint
 function repaint(){const S=$('#stage'),W=$('#wrap');requestAnimationFrame(()=>{W.style.transform='translateZ(0)';S.scrollTop+=1;
  requestAnimationFrame(()=>{W.style.transform='';S.scrollTop-=1;setTimeout(()=>{W.style.opacity='.999';requestAnimationFrame(()=>{W.style.opacity=''})},250)})})}
@@ -1352,6 +1357,9 @@ async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK)return;const id=cur.i
  if(cutsT||ocrBusy[id]||!online())return;ocrBusy[id]=true;
  // on the iPad a big picture can still be empty when it is first drawn (decoding goes on after it "loaded"): read
  // from such a blank, the clues came out empty and stayed so until "לקרוא מחדש". Wait until the picture really draws
+ // (the grid's place is whited out before the clues are read: while the grid of a new puzzle is still being looked
+ //  for, wait for it – read with the old place, the clues came out garbled until "זיהוי מחדש")
+ for(let n=0;n<60&&pendGrid===id&&cur?.id===id;n++)await new Promise(r=>setTimeout(r,300));
  {const im=$('#im');try{if(im.decode)await im.decode()}catch{}
   for(let n=0;n<20;n++){if(cur?.id!==id){ocrBusy[id]=false;return}const t=document.createElement('canvas');t.width=t.height=48;const g=t.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,48,48);
    const d=g.getImageData(0,0,48,48).data;t.width=t.height=0;let ink=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>0&&d[i]+d[i+1]+d[i+2]<600)ink++;if(ink>=3)break;await new Promise(r=>setTimeout(r,400))}}
@@ -1741,7 +1749,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.50';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.51';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
