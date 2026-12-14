@@ -247,7 +247,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.53</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.54</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1025,7 +1025,11 @@ function autoGrid(silent){const P=pixels();if(!P){silent||toast('הזיהוי ה
    iw=Math.min(a[2],b[2])-Math.max(a[0],b[0]),ih=Math.min(a[3],b[3])-Math.max(a[1],b[1]);if(iw<=0||ih<=0)return false;const I=iw*ih,U=(a[2]-a[0])*(a[3]-a[1])+tb[2]*tb[3]-I;return I/U>=.6};
   let g=null;try{if(silent&&tb){for(const f of[()=>gridLines(P,roi),()=>gridLines(P)]){const x=f();if(x&&okLines(x)&&near(x)){g=x;break}}
     if(!g){blacks(P);save();toast(`השלד לפי ${st.rows}×${st.cols} הקודם בסדרה`);return true}}
-   else if(silent)g=gridLines(P)||gridLines(P,roi);else{
+   else if(silent){g=gridLines(P)||gridLines(P,roi);
+    // (two grids on the page – the puzzle and last week's solution – can hide each other from a search of the whole
+    //  page: each half of the page is searched too, and the biggest grid found is the puzzle's)
+    if(!g||!okLines(g)){let ba=0;for(const r of[[0,0,W>>1,H],[W>>1,0,W,H],[0,0,W,H>>1],[0,H>>1,W,H]]){const x=gridLines(P,r);if(!x||!okLines(x))continue;
+      const a=(x.xs[x.xs.length-1]-x.xs[0])*(x.ys[x.ys.length-1]-x.ys[0]);if(a>ba&&a>=W*H*.08){ba=a;g=x}}}}else{
    // the marked frame may hold only part of the grid (a frame left from a failed try): a grid found on the whole
    // page that covers the middle of the frame is the one meant
    const gr=gridLines(P,roi),gf=gridLines(P),cx=(roi[0]+roi[2])/2,cy=(roi[1]+roi[3])/2,inF=gf&&okLines(gf)&&gf.xs[0]<=cx&&gf.xs[gf.xs.length-1]>=cx&&gf.ys[0]<=cy&&gf.ys[gf.ys.length-1]>=cy;
@@ -1766,7 +1770,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.53';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.54';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
