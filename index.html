@@ -1705,7 +1705,9 @@ let instEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();i
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function plat(){const ua=navigator.userAgent,ipad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),ios=ipad||/iPhone|iPod/.test(ua);
  return{ios,ipad,android:/Android/.test(ua),inApp:/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|GSA\//.test(ua)||(ios&&!/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua)),chrome:/CriOS/.test(ua)}}
-function instBarShow(){let off=false;try{off=localStorage.getItem('tm-instoff')==='1'}catch{}$('#instBar').hidden=off||standalone()||!me?.reg}
+// (only where someone signed in from this version on: whoever already uses the app – perhaps from an icon that opens in
+//  the browser – sees no bar; the settings item stays for everyone)
+function instBarShow(){let off=true;try{off=localStorage.getItem('tm-instoff')==='1'||localStorage.getItem('tm-instnew')!=='1'}catch{}$('#instBar').hidden=off||standalone()||!me?.reg}
 const SHR='<svg class="shr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
 function instDraw(){const P=plat(),B=$('#iBody'),link=new URL(keyUrl(),location.href).href;let h='';
  if(standalone())h='<p>האפליקציה כבר מותקנת ופתוחה מהאייקון 👍</p>';
@@ -1724,7 +1726,7 @@ $('#sKey').onclick=async()=>{if(!me?.reg)return;const url=new URL(keyUrl(),locat
  if(!await confirmOk('הקישור האישי מכניס בשם שלך בלי קוד.\nלשלוח אותו רק לעצמך (למכשיר אחר שלך) – לא לחברים.'))return;
  try{if(navigator.share){await navigator.share({title:'תרתי משמע – הקישור שלי',url});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(url);toast('הקישור האישי הועתק')}catch{prompt('הקישור האישי:',url)}};
-async function setMe(m){me=m;showMe();instBarShow();try{history.replaceState(null,'',keyUrl())}catch{}keyManifest();await idb.set('kv','me',m);try{localStorage.setItem('tm-me',JSON.stringify(m))}catch{}}
+async function setMe(m){if(m&&m.reg&&!me?.reg)try{localStorage.setItem('tm-instnew','1')}catch{}me=m;showMe();instBarShow();try{history.replaceState(null,'',keyUrl())}catch{}keyManifest();await idb.set('kv','me',m);try{localStorage.setItem('tm-me',JSON.stringify(m))}catch{}}
 // the library is kept under a key made from the user name, so the same name opens the same library on every device
 const normUser=u=>u.trim().toLowerCase().replace(/\s+/g,' ');
 async function codeFor(u){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tartei:'+normUser(u)));return 'u'+[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,23)}
