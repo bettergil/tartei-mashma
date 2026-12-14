@@ -247,7 +247,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.52</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.53</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -314,7 +314,7 @@ body:not(.cal) .scw:has(#calp){display:none}
  </div>
 </section>
 <div class="toast" id="toast" role="status"></div>
-<div id="gBusy" hidden><div><span class="hg">⏳</span>מזהה את שלד התשבץ…</div></div>
+<div id="gBusy" hidden><div><span class="hg">⏳</span><span class="bt">מזהה את שלד התשבץ…</span></div></div>
 <button type="button" id="upd" hidden>יש גרסה חדשה – לחצו לעדכון</button>
 <div id="dlg" class="dlg" role="dialog" aria-modal="true"><div class="box">
  <div id="dWelcome">
@@ -611,7 +611,7 @@ async function doSync(first){if(syncing)return;if(!online()){toast('אין חי�
 let cur=null,st=null,sel=-1,dir='h',zoom=1,cal=false,saveT=null,imgOK=false;
 const seriesKey=p=>(p.pub||p.title||'').replace(/\d+/g,'').trim()+'|'+(p.author||'');
 function blank(){const t=tpl[seriesKey(cur)];return{rows:t?.rows||13,cols:t?.cols||13,box:t?.box?[...t.box]:[.05,.05,.6,.6],...(t?.xs?{xs:[...t.xs],ys:[...t.ys]}:{}),black:'',letters:[],done:false,fresh:true}}
-function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;kbTipDone=false;showSol=false;sol=null;$('#solB').classList.remove('on');st=JSON.parse(JSON.stringify(prog[id]||blank()));lastSig=prog[id]?stSig(st):'';st.opened=Date.now();sel=-1;cal=false;zoom=1;
+function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;busyOff();kbTipDone=false;showSol=false;sol=null;$('#solB').classList.remove('on');st=JSON.parse(JSON.stringify(prog[id]||blank()));lastSig=prog[id]?stSig(st):'';st.opened=Date.now();sel=-1;cal=false;zoom=1;
  document.body.classList.add('solving');requestAnimationFrame(fitSolver);$('#sT').textContent=cur.title;$('#sM').textContent=[cur.author,pubL(cur.pub),cur.dateLabel||fmt(cur.date)].filter(Boolean).join(' · ');
  $('#dl').href=(cur.images||[]).map(safeUrl).find(Boolean)||safeUrl(cur.thread)||'#';
  $('#noimg').hidden=true;$('#wrap').hidden=true;$('#doneB').classList.toggle('on',!!st.done);$('#moreB').classList.toggle('on',!!st.done);imgOK=false;setCal(false);scrollTo(0,0);
@@ -621,7 +621,7 @@ function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;kbTipDone=false
    if(st.mode==='ink'){setMode('ink',true)}else{setMode('type',true);if(st.fresh){pendGrid=me.id;firstGrid(me,0)}}layout();loadCuts();repaint();
     // (a big picture may still be decoding: nudge again once it is ready, and once more a little later)
     (im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{if(cur===me){repaint();setTimeout(()=>{if(cur===me)repaint()},1200)}})};im.src=src}).catch(()=>{toast(online()?'טעינת התמונה נכשלה':'התמונה של התשבץ הזה עוד לא נשמרה במכשיר');$('#noimg').hidden=false})}
-$('#back').onclick=()=>{if(cur&&st){st.opened=Date.now();save()}flush();flushInk();document.body.classList.remove('solving','inkmode');fitSolver();render()};
+$('#back').onclick=()=>{busyOff();if(cur&&st){st.opened=Date.now();save()}flush();flushInk();document.body.classList.remove('solving','inkmode');fitSolver();render()};
 // the first look for the grid of a new puzzle; when the picture cannot be read yet (iPad, a big picture just loaded)
 // it tries again a little later instead of giving up
 // The picture is read twice, a moment apart, and the grid is looked for only once both reads agree: a picture still
@@ -631,9 +631,10 @@ let pendGrid=null;// the puzzle whose grid is still being looked for (a save mea
 function firstGrid(me,n,sig){if(cur!==me||pendGrid!==me.id)return;
  // (a big picture goes on decoding after it "loaded": the grid is looked for only once it is decoded and reads the
  //  same twice in a row – a half-drawn picture gave a wrong grid)
- if(n===0&&!sig){const im=$('#im');(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>firstGrid(me,1,'-'));return}
+ if(n===0&&!sig){busyOn('מזהה את שלד התשבץ…');const im=$('#im');(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>firstGrid(me,1,'-'));return}
  const P=pixels(),g=P&&pxSig(P);
  if((!P||g!==sig)&&n<20){setTimeout(()=>firstGrid(me,n+1,g),350);return}st.fresh=false;gridBusy(()=>{try{autoGrid(true);drawGrid()}finally{pendGrid=null}})}
+// (if the puzzle was left meanwhile, the cover goes with it)
 // iPad Safari sometimes leaves a just-shown picture unpainted (white) until the page is touched: nudge it to paint
 function repaint(){const S=$('#stage'),W=$('#wrap');requestAnimationFrame(()=>{W.style.transform='translateZ(0)';S.scrollTop+=1;
  requestAnimationFrame(()=>{W.style.transform='';S.scrollTop-=1;setTimeout(()=>{W.style.opacity='.999';requestAnimationFrame(()=>{W.style.opacity=''})},250)})})}
@@ -1052,7 +1053,12 @@ function blacks(P){P=P||pixels();if(!P)return;const R=st.rows,C=st.cols,m=[];for
 $('#autoB').onclick=()=>gridBusy(()=>{if(autoGrid(false))setCal(true,'cells')});
 // while the grid is looked for, the screen is covered (an hourglass and a line): a tap on the puzzle meanwhile
 // would land on a grid that is about to change. The cover is drawn first, then the work starts
-function gridBusy(f){const b=$('#gBusy');b.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{try{f()}finally{b.hidden=true}},20)))}
+function gridBusy(f){busyOn('מזהה את שלד התשבץ…');requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{try{f()}finally{busyOff()}},20)))}
+// the puzzle is covered (below the top bars, so "back" still works) while its grid is looked for and its clues are
+// read: typing meanwhile would land on a grid or clue that is about to change
+function busyOn(t){const b=$('#gBusy');b.querySelector('.bt').textContent=t;const r=$('#stage').getBoundingClientRect();b.style.top=Math.max(0,Math.round(r.top))+'px';
+ b.hidden=false;const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur()}
+function busyOff(){$('#gBusy').hidden=true}
 // the last good grid of a series is kept quietly as the starting point for its next puzzles (used when the first
 // look for the grid fails)
 function saveTpl(){if(!cur||!st)return;const k=seriesKey(cur),t={rows:st.rows,cols:st.cols,box:st.box,...(st.xs?{xs:st.xs,ys:st.ys}:{})};
@@ -1361,8 +1367,9 @@ async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK)return;const id=cur.i
  // (the grid's place is whited out before the clues are read: while the grid of a new puzzle is still being looked
  //  for, wait for it – read with the old place, the clues came out garbled until "זיהוי מחדש")
  for(let n=0;n<60&&pendGrid===id&&cur?.id===id;n++)await new Promise(r=>setTimeout(r,300));
+ if(cur?.id===id&&document.body.classList.contains('solving'))busyOn('קורא את ההגדרות…');
  {const im=$('#im');try{if(im.decode)await im.decode()}catch{}
-  for(let n=0;n<20;n++){if(cur?.id!==id){ocrBusy[id]=false;return}const t=document.createElement('canvas');t.width=t.height=48;const g=t.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,48,48);
+  for(let n=0;n<20;n++){if(cur?.id!==id){ocrBusy[id]=false;busyOff();return}const t=document.createElement('canvas');t.width=t.height=48;const g=t.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,48,48);
    const d=g.getImageData(0,0,48,48).data;t.width=t.height=0;let ink=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>0&&d[i]+d[i+1]+d[i+2]<600)ink++;if(ink>=3)break;await new Promise(r=>setTimeout(r,400))}}
  try{const im=$('#im'),k=Math.min(3,Math.max(1,2600/im.naturalWidth)),W=Math.round(im.naturalWidth*k),H=Math.round(im.naturalHeight*k),cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const g=cv.getContext('2d');g.drawImage(im,0,0,W,H);const[x,y,w,h]=st.box;g.fillStyle='#fff';g.fillRect((x-.01)*W,(y-.01)*H,(w+.02)*W,(h+.02)*H);// the grid's own numbers are not clues
@@ -1452,8 +1459,8 @@ async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK)return;const id=cur.i
      for(let x=0;x<ew;x++){if(lng&&(X0+x<w.x0+3||X0+x>w.x1-3))continue;let n=0;for(let y=0;y<eh;y++)if(dk(x,y))n++;if(n>eh*.85){bad.set(i,'vrule');return}}}});idb.get('ans','ow:'+id).then(d=>{if(d){d.drop=[...bad].map(([i,why])=>({i,why}));d.ver=APP_VER;idb.set('ans','ow:'+id,d)}}).catch(()=>{});for(let i=words.length-1;i>=0;i--)if(bad.has(i))words.splice(i,1)}
   const T=ocrTuples(words,null),fr=q=>[q[0]/W,q[1]/H,q[2]/W,q[3]/H],C=(T.clues||[]).map(c=>({num:c.num,raw:c.raw,wide:c.wide,sec:c.sec,col:c.col,r:c.r.map(q=>fr([q.x0,q.y0,q.x1,q.y1])),w:(c.w||[]).map(fr)}));// clue places as fractions of the picture
   await idb.set('ans','o58:'+id,{bx:boxSig(),T:T.map(t=>({n:[...t],num:t.num||0,sec:t.sec||0,col:t.col||0,ci:t.ci??-1,alt:t.alt?[...t.alt]:null})),C});
-  if(cur?.id===id){cutsT=T;cluesC=C;cutsKey='';noClues=T.length<3&&C.length<3;drawGrid();solVis()}}
- catch(e){console.warn('ocr',e)}finally{delete ocrBusy[id]}}
+  if(cur?.id===id){cutsT=T;cluesC=C;cutsKey='';noClues=T.length<3&&C.length<3;drawGrid();solVis();if(noClues&&st.box[2]*st.box[3]<=.6)toast('לא הצלחתי לקרוא את ההגדרות – אפשר לנסות "לקרוא מחדש"')}}
+ catch(e){console.warn('ocr',e);if(cur?.id===id)toast('קריאת ההגדרות נכשלה – אפשר לנסות "לקרוא מחדש"')}finally{delete ocrBusy[id];if(cur?.id===id)busyOff()}}
 function curCuts(){if(!cutsT||cutsFor!==cur?.id)return{};const key=st.rows+'|'+st.cols+'|'+st.black;if(key===cutsKey)return cuts;cutsKey=key;cuts={};
  const L=d=>wordsList(d).map(w=>({w,L:w.cells.length})),res=alignTuples(cutsT,L('h'),L('v'));
  clueOf={};const by={};res.pairs.forEach(([t,{w}])=>{if(t.ci>=0)clueOf[w.d+w.n]=t.ci;by[w.d+w.n]=t});
@@ -1759,7 +1766,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.52';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.53';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
