@@ -71,6 +71,9 @@ body.solving #solver{display:flex}body.solving #home{display:none}
 .sbar .grow{min-width:0}.sbar #sT,.sbar #sM{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#uB2{flex:none}@media(max-width:560px){#uB2 span{display:none}#uB2{padding:0 9px}}
 .ibtn{width:44px;height:44px;border-radius:50%;border:0;background:none;display:grid;place-items:center;flex:none}
 .ibtn:active{background:var(--acc2)}
+body.solving #instBar{display:none!important}#instBar{display:flex;align-items:center;gap:10px;margin:10px 12px 0;padding:8px 8px 8px 14px;background:#eef4ff;border-radius:14px;font-size:15px}#instBar[hidden]{display:none}#instBar span{flex:1}
+#iBody{display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.55}#iBody ol{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:8px}#iBody .shr{display:inline-block;vertical-align:-4px;width:20px;height:20px}
+#iBody .where{background:#fff7d6;border-radius:12px;padding:10px 12px;font-size:15px}
 #gBusy{position:fixed;inset:0;z-index:60;background:#0f172a33;display:grid;place-items:center}#gBusy[hidden]{display:none}#gBusy>div{background:#fff;color:#16181d;border-radius:16px;padding:16px 22px;font:600 17px Rubik,sans-serif;box-shadow:0 8px 30px #0003;display:flex;align-items:center;gap:10px}#gBusy .hg{font-size:26px;animation:hg 1.2s ease-in-out infinite}@keyframes hg{50%{transform:rotate(180deg)}}
 .mbell{position:relative}.mbadge{position:absolute;top:4px;inset-inline-end:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e11d48;color:#fff;font:700 11px/18px Rubik,sans-serif;text-align:center;pointer-events:none}
 #dMsg:not([hidden]){display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}.dlg .box:has(>#dMsg:not([hidden])){height:calc(100dvh - 40px);overflow:hidden}.mgTop{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px}.mgBot{flex:none;height:33%;box-sizing:border-box;min-height:170px}.mgBot textarea{flex:1;min-height:0;resize:none}#dMsg [hidden]{display:none}#dMsg .mbar{display:flex;align-items:center;gap:8px}#dMsg .mbar .grow{flex:1}#mgText,#ntText{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px;font:16px Rubik,sans-serif;resize:vertical;background:var(--card);color:inherit}
@@ -247,7 +250,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.55</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.56</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -264,6 +267,7 @@ body:not(.cal) .scw:has(#calp){display:none}
  </div>
 </header>
 <div id="syncMsg" hidden><svg class="i"><use href="#i-sync"/></svg><div><b id="smT">מוריד תשבצים…</b><span id="smS">זה יכול לקחת דקה-שתיים. אפשר להמשיך לפתור בינתיים.</span></div></div>
+<div id="instBar" hidden><span>📲 להתקין כאייקון במסך הבית</span><button type="button" class="btn pri" id="instGo">איך?</button><button type="button" class="ibtn" id="instX" aria-label="לא עכשיו"><svg class="i"><use href="#i-x"/></svg></button></div>
 <main id="lib"><p class="empty">טוען…</p></main>
 </div>
 
@@ -344,6 +348,8 @@ body:not(.cal) .scw:has(#calp){display:none}
   </section>
   <section class="scard list">
    <button type="button" class="sitem upd" id="sReload" hidden><svg class="i"><use href="#i-sync"/></svg><span>יש גרסה חדשה – עדכון</span></button>
+   <button type="button" class="sitem" id="sInst"><svg class="i"><use href="#i-share"/></svg><span>התקנה במסך הבית</span></button>
+   <button type="button" class="sitem" id="sKey"><svg class="i"><use href="#i-share"/></svg><span>קישור אישי למכשיר אחר שלי<small>נכנס ישר בשם שלך, בלי קוד – לא להעביר לאחרים</small></span></button>
    <button type="button" class="sitem" id="sShare"><svg class="i"><use href="#i-share"/></svg><span>שיתוף האפליקציה עם חברים</span></button>
    <button type="button" class="sitem" id="sDelMe" style="color:#e11d48"><svg class="i"><use href="#i-x"/></svg><span>מחיקת המשתמש וכל התשבצים שלו</span></button>
   </section>
@@ -398,6 +404,10 @@ body:not(.cal) .scw:has(#calp){display:none}
    <p>התשבצים שייכים לעיתונים ולכותבים שלהם. האפליקציה נועדה לשימוש אישי בלבד, לפתרון להנאתכם. <b>אין לעשות בה או בתשבצים שימוש מסחרי</b>, ואין להפיץ או לפרסם את התשבצים מחוץ לה.</p>
   </section>
    <button type="button" class="btn pri" id="iDone" style="width:100%;margin-top:6px">סגירה</button>
+ </div>
+ <div id="dInst" hidden>
+  <div class="shead"><h2>התקנה במסך הבית</h2><span class="grow"></span><button type="button" class="ibtn" id="iClose" aria-label="סגירה"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div id="iBody"></div>
  </div>
  <div id="dCode" hidden>
   <h2>השם הזה כבר קיים</h2>
@@ -1666,7 +1676,7 @@ let writing=false,again=false;async function flush(){clearTimeout(saveT);if(!cur
 
 /* ---------- user: name + private code ---------- */
 const newCode=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
-function dlg(which){$('#dlg').classList.add('show');['dWelcome','dSet','dInfo','dCode','dMsg'].forEach(x=>$('#'+x).hidden=x!==which)}
+function dlg(which){$('#dlg').classList.add('show');['dWelcome','dSet','dInfo','dCode','dMsg','dInst'].forEach(x=>$('#'+x).hidden=x!==which)}
 const closeDlg=()=>$('#dlg').classList.remove('show');
 function showMe(){const n=me&&me.name;$('#uB').hidden=$('#uB2').hidden=!n;$('#uName').textContent=$('#uName2').textContent=n||''}
 /* The icon on the iPad's home screen opens with storage of its own, apart from Safari. So the address carries
@@ -1688,7 +1698,33 @@ $('#sDelMe').onclick=async()=>{if(!me?.reg)return;
  for(const n of['kv','img','ink','ans','q'])for(const k of await idb.keys(n))await idb.del(n,k);
  try{['tm-me','tm-msgs','tm-msgread','tm-noteq'].forEach(k=>localStorage.removeItem(k))}catch{}
  location.replace(location.pathname)};
-async function setMe(m){me=m;showMe();try{history.replaceState(null,'',keyUrl())}catch{}keyManifest();await idb.set('kv','me',m);try{localStorage.setItem('tm-me',JSON.stringify(m))}catch{}}
+/* installing on the home screen. No link can install by itself on an iPhone/iPad: the dialog says how, for the device
+   and browser it is opened in; Android's Chrome offers a one-tap install. The icon then opens with the user's own
+   address (see keyManifest), so it is the same device and asks for no code */
+let instEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;instBarShow()});
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function plat(){const ua=navigator.userAgent,ipad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),ios=ipad||/iPhone|iPod/.test(ua);
+ return{ios,ipad,android:/Android/.test(ua),inApp:/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|GSA\//.test(ua)||(ios&&!/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua)),chrome:/CriOS/.test(ua)}}
+function instBarShow(){let off=false;try{off=localStorage.getItem('tm-instoff')==='1'}catch{}$('#instBar').hidden=off||standalone()||!me?.reg}
+const SHR='<svg class="shr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+function instDraw(){const P=plat(),B=$('#iBody'),link=new URL(keyUrl(),location.href).href;let h='';
+ if(standalone())h='<p>האפליקציה כבר מותקנת ופתוחה מהאייקון 👍</p>';
+ else if(instEvt)h='<p>לחיצה אחת – והאפליקציה תופיע כאייקון במסך הבית.</p><button type="button" class="btn pri wide" id="iGo">התקנה</button>';
+ else if(P.inApp)h=`<p>הקישור נפתח בתוך אפליקציה אחרת (וואטסאפ, מייל…), ומשם אי אפשר להוסיף למסך הבית.</p><ol><li>מעתיקים את הקישור:</li></ol><button type="button" class="btn pri wide" id="iCopy">העתקת הקישור</button><ol start="2"><li>פותחים את ${P.ios?'ספארי':'כרום'}, מדביקים בשורת הכתובת ונכנסים.</li><li>שם יופיע הפס "להתקין כאייקון במסך הבית" – ממשיכים ממנו.</li></ol>`;
+ else if(P.ios)h=`<ol><li>לוחצים על כפתור השיתוף ${SHR}</li><li>בוחרים <b>"הוספה למסך הבית"</b> (אם לא רואים – גוללים מטה ברשימה)</li><li>לוחצים <b>"הוסף"</b></li></ol><p class="where">${P.chrome?'בכרום: כפתור השיתוף נמצא בשורת הכתובת, למעלה.':P.ipad?'באייפד: כפתור השיתוף נמצא למעלה מימין, ליד שורת הכתובת.':'באייפון: כפתור השיתוף נמצא בסרגל התחתון של ספארי (אם הסרגל לא מוצג – נוגעים בתחתית המסך).'}</p><p>האייקון ייפתח כבר מחובר בשם שלך, בלי קוד.</p>`;
+ else if(P.android)h='<ol><li>פותחים את תפריט הדפדפן ⋮</li><li>בוחרים <b>"הוספה למסך הבית"</b> או <b>"התקנת אפליקציה"</b></li></ol><p>האייקון ייפתח כבר מחובר בשם שלך, בלי קוד.</p>';
+ else h='<p>בדפדפן במחשב: בשורת הכתובת יש סמל התקנה (מסך עם חץ) – או בתפריט הדפדפן "התקנת האפליקציה".</p>';
+ B.innerHTML=h;
+ if($('#iGo'))$('#iGo').onclick=async()=>{try{instEvt.prompt();const r=await instEvt.userChoice;instEvt=null;if(r&&r.outcome==='accepted'){closeDlg();toast('האפליקציה הותקנה 👍')}}catch{}instDraw()};
+ if($('#iCopy'))$('#iCopy').onclick=async()=>{try{await navigator.clipboard.writeText(link);toast('הקישור הועתק')}catch{prompt('העתק את הקישור:',link)}}}
+$('#instGo').onclick=$('#sInst').onclick=()=>{instDraw();dlg('dInst')};$('#iClose').onclick=()=>closeDlg();
+$('#instX').onclick=()=>{try{localStorage.setItem('tm-instoff','1')}catch{}$('#instBar').hidden=true};
+// the personal link: the user's own address – opened on another device of theirs, it signs in as them with no code
+$('#sKey').onclick=async()=>{if(!me?.reg)return;const url=new URL(keyUrl(),location.href).href;
+ if(!await confirmOk('הקישור האישי מכניס בשם שלך בלי קוד.\nלשלוח אותו רק לעצמך (למכשיר אחר שלך) – לא לחברים.'))return;
+ try{if(navigator.share){await navigator.share({title:'תרתי משמע – הקישור שלי',url});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(url);toast('הקישור האישי הועתק')}catch{prompt('הקישור האישי:',url)}};
+async function setMe(m){me=m;showMe();instBarShow();try{history.replaceState(null,'',keyUrl())}catch{}keyManifest();await idb.set('kv','me',m);try{localStorage.setItem('tm-me',JSON.stringify(m))}catch{}}
 // the library is kept under a key made from the user name, so the same name opens the same library on every device
 const normUser=u=>u.trim().toLowerCase().replace(/\s+/g,' ');
 async function codeFor(u){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tartei:'+normUser(u)));return 'u'+[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,23)}
@@ -1766,7 +1802,7 @@ async function start(){await load();netLine();await refresh();flushQ();if(iconFi
  // the page's own address must carry the user (?me=…): "add to home screen" keeps the address the page was opened with,
  // and an icon without it opens as a new device that asks for the code. Opened without it, the page loads once more with it
  if(me&&me.reg&&!new URLSearchParams(location.search).get('me')){try{location.replace(keyUrl());return}catch{}}
- if(me&&me.reg)try{history.replaceState(null,'',keyUrl())}catch{}keyManifest();showMe();
+ if(me&&me.reg)try{history.replaceState(null,'',keyUrl())}catch{}keyManifest();showMe();instBarShow();
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
@@ -1778,7 +1814,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.55';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.56';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
