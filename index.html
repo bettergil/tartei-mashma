@@ -247,7 +247,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.54</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.55</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1671,6 +1671,11 @@ const closeDlg=()=>$('#dlg').classList.remove('show');
 function showMe(){const n=me&&me.name;$('#uB').hidden=$('#uB2').hidden=!n;$('#uName').textContent=$('#uName2').textContent=n||''}
 /* The icon on the iPad's home screen opens with storage of its own, apart from Safari. So the address carries
    who is signed in on this device (?me=…): an icon added after signing in opens already signed in. */
+// the home-screen icon opens the manifest's start address: it is the user's own address (with ?me=…), so the icon is
+// the same device and asks for no code
+let manURL='';function keyManifest(){if(!me?.reg)return;try{const l=document.querySelector('link[rel=manifest]');fetch('manifest.webmanifest').then(r=>r.json()).then(j=>{
+ j.start_url=new URL(keyUrl(),location.href).href;j.scope=new URL('./',location.href).href;j.icons=(j.icons||[]).map(i=>({...i,src:new URL(i.src,location.href).href}));
+ if(manURL)URL.revokeObjectURL(manURL);manURL=URL.createObjectURL(new Blob([JSON.stringify(j)],{type:'application/manifest+json'}));l.href=manURL}).catch(()=>{})}catch{}}
 function keyUrl(){let q='';if(me&&me.reg&&me.code&&me.dev)q='?me='+btoa(unescape(encodeURIComponent(JSON.stringify({c:me.code,u:me.user,d:me.dev})))).replace(/=+$/,'');return location.pathname+q+location.hash}
 function meFromUrl(){try{const k=new URLSearchParams(location.search).get('me');if(!k)return null;const o=JSON.parse(decodeURIComponent(escape(atob(k))));
  return o&&o.c&&o.u&&o.d?{code:o.c,name:o.u,user:o.u,dev:o.d,reg:true}:null}catch{return null}}
@@ -1683,7 +1688,7 @@ $('#sDelMe').onclick=async()=>{if(!me?.reg)return;
  for(const n of['kv','img','ink','ans','q'])for(const k of await idb.keys(n))await idb.del(n,k);
  try{['tm-me','tm-msgs','tm-msgread','tm-noteq'].forEach(k=>localStorage.removeItem(k))}catch{}
  location.replace(location.pathname)};
-async function setMe(m){me=m;showMe();try{history.replaceState(null,'',keyUrl())}catch{}await idb.set('kv','me',m);try{localStorage.setItem('tm-me',JSON.stringify(m))}catch{}}
+async function setMe(m){me=m;showMe();try{history.replaceState(null,'',keyUrl())}catch{}keyManifest();await idb.set('kv','me',m);try{localStorage.setItem('tm-me',JSON.stringify(m))}catch{}}
 // the library is kept under a key made from the user name, so the same name opens the same library on every device
 const normUser=u=>u.trim().toLowerCase().replace(/\s+/g,' ');
 async function codeFor(u){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tartei:'+normUser(u)));return 'u'+[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,23)}
@@ -1758,7 +1763,10 @@ let iconFirst=false;
 async function start(){await load();netLine();await refresh();flushQ();if(iconFirst&&online()&&me&&me.reg){iconFirst=false;doSync(!puzzles.length)}}
 (async()=>{me=(await idb.get('kv','me'))||(()=>{try{return JSON.parse(localStorage.getItem('tm-me'))}catch{return null}})();
  if(!me||!me.user){const u=meFromUrl();if(u){try{localStorage.setItem('tm-dev',u.dev)}catch{}await setMe(u);iconFirst=true}}// opened from the home-screen icon
- if(me&&me.reg)try{history.replaceState(null,'',keyUrl())}catch{}showMe();
+ // the page's own address must carry the user (?me=…): "add to home screen" keeps the address the page was opened with,
+ // and an icon without it opens as a new device that asks for the code. Opened without it, the page loads once more with it
+ if(me&&me.reg&&!new URLSearchParams(location.search).get('me')){try{location.replace(keyUrl());return}catch{}}
+ if(me&&me.reg)try{history.replaceState(null,'',keyUrl())}catch{}keyManifest();showMe();
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
  if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
@@ -1770,7 +1778,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.54';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.55';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
