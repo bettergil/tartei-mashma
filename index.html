@@ -521,7 +521,7 @@ function render(){
  $('#fchip').hidden=!filtOn();$$('.seg button').forEach(b=>b.classList.toggle('f',b.dataset.g==='date'?!!filt.days:!!filt[b.dataset.g].length));if(filtOn())$('#fchip').innerHTML=chipText()+' <span aria-hidden="true">✕</span>';
  list.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(a.title||'').localeCompare(b.title||''));
  $('#cnt').textContent=puzzles.length?`${puzzles.length} תשבצים · ${puzzles.filter(p=>prog[p.id]?.done).length} נפתרו`:'תשבצי היגיון מהקבוצה';
- if(!list.length){$('#lib').innerHTML=`<p class="empty">${puzzles.length?'אין תשבצים שמתאימים לחיפוש או לסינון.':(syncing||iconFirst?'⏳ מסנכרן את התשבצים…':'אין עדיין תשבצים. לחצו "הורד".')}</p>`;return}
+ if(!list.length){$('#lib').innerHTML=`<p class="empty">${puzzles.length?'אין תשבצים שמתאימים לחיפוש או לסינון.':(syncing?'התשבצים בדרך…':iconFirst?'⏳ מסנכרן את התשבצים…':'אין עדיין תשבצים. לחצו "הורד".')}</p>`;return}
  const key=p=>group==='author'?(p.author||'כותב לא ידוע'):group==='pub'?(pubL(p.pub)||'אחר'):p.date||'';
  const piles=new Map();list.forEach(p=>{const k=key(p);piles.has(k)||piles.set(k,[]);piles.get(k).push(p)});
  let keys=[...piles.keys()];if(group==='pub')paperSort(keys,k=>piles.get(k).length);else if(group!=='date')keys.sort((a,b)=>piles.get(b).length-piles.get(a).length||a.localeCompare(b,'he'));
