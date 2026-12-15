@@ -253,7 +253,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.57</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.58</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1212,7 +1212,11 @@ function ocrTuples(words,skip){
  for(let gi=gaps.length-1;gi>=0;gi--){const x=gaps[gi],near=ws.filter(w=>w.x1>x-lh*3&&w.x0<x+lh*3&&w.y0>yTop),bands=[];
   near.forEach(w=>{const cy=(w.y0+w.y1)/2;let b=bands.find(b=>Math.abs(b.cy-cy)<lh*.5);if(!b)bands.push(b={cy,l:0,r:0,c:0,lx:-Infinity,rx:Infinity});if(w.x0<x&&w.x1>x)b.c=1;else if(w.x1<=x){b.l=1;b.lx=Math.max(b.lx,w.x1)}else{b.r=1;b.rx=Math.min(b.rx,w.x0)}});
   // (and between two columns the space is wider than a space between words: "וגל" | "רן" is only half a line high)
-  const both=bands.filter(b=>b.c||b.l&&b.r),cross=both.filter(b=>b.c).length,clear=Math.min(...both.filter(b=>!b.c).map(b=>b.rx-b.lx),Infinity);
+  // (a line across it above or below the columns on both sides of it – a page footer, last week's solution grid
+  // under the clues – does not count)
+  const L=bands.filter(b=>!b.c&&b.l).map(b=>b.cy),Rr=bands.filter(b=>!b.c&&b.r).map(b=>b.cy),
+   ok=L.length>=3&&Rr.length>=3,sLo=ok?Math.max(Math.min(...L),Math.min(...Rr)):-Infinity,sHi=ok?Math.min(Math.max(...L),Math.max(...Rr)):Infinity;
+  const both=bands.filter(b=>b.c?b.cy>sLo&&b.cy<sHi:b.l&&b.r),cross=both.filter(b=>b.c).length,clear=Math.min(...both.filter(b=>!b.c).map(b=>b.rx-b.lx),Infinity);
   if(both.length>=2&&(cross>=both.length*.5||clear<lh*.8))gaps.splice(gi,1)}
  const cols=[...Array(gaps.length+1)].map(()=>[]);
  ws.forEach(w=>{const cx=(w.x0+w.x1)/2;let k=0;while(k<gaps.length&&cx>gaps[k])k++;cols[k].push(w)});
@@ -1244,14 +1248,14 @@ function ocrTuples(words,skip){
    if(lines[1].cy-L.cy>lh*2.5&&(tt.length<=2||tt.some(t=>(t.match(/[[\]|]/g)||[]).length>=3))&&!tt.some(t=>/^\.?\d{1,2}\.$/.test(t)))lines.shift();else break}
   const cR=lines.map(L=>Math.max(...L.w.map(w=>w.x1))).sort((a,b)=>a-b)[lines.length>>1];// the column's right edge (most lines start there, and so do clue numbers)
   // lines above the heading of this column (a title over the lists) belong to no clue
-  const hdI=lines.findIndex(L=>{const f=[...L.w].sort((a,b)=>b.x1-a.x1)[0];return f&&/^[:\s]*((מאו|מוא|אמו|אום|ומא|ואם|ואו)[נז][ךכןו]?|או?פקי|אפוקי|אוקפי|אנכי)[:;.\s]*$/.test(f.s.map(q=>q.t).join(''))});
+  const hdI=lines.findIndex(L=>{const f=[...L.w].sort((a,b)=>b.x1-a.x1)[0];return f&&/^[:\s]*((מאו|מוא|אמו|אום|ומא|ואם|ואו)[נז][ךכןו]?|מאוא|או?פקי|אפוקי|אוקפי|אנכי)[:;.\s]*$/.test(f.s.map(q=>q.t).join(''))});
   // (above the heading: a title, or scraps of the grid's edge – short bits, no numbered clue)
-  const pre=lines.slice(0,Math.max(0,hdI)).flatMap(L=>L.w.map(w=>w.s.map(q=>q.t).join(''))),preHd=hdI>0&&(hdI<=2||!pre.some(t=>/^\.?\d{1,2}\.$/.test(t))&&pre.reduce((a,t)=>a+(t.match(/\p{L}/gu)||[]).length,0)/pre.length<2.5);
+  const pre=lines.slice(0,Math.max(0,hdI)).flatMap(L=>L.w.map(w=>w.s.map(q=>q.t).join(''))),preHd=hdI>0&&(hdI<=2||!pre.some(t=>/^\.?\d{1,2}\.$/.test(t))&&(pre.reduce((a,t)=>a+(t.match(/\p{L}/gu)||[]).length,0)/pre.length<2.5||hdI>=4));// (or a whole paragraph – the puzzle's title and its intro)
   lines.forEach((L,li)=>{if(preHd&&li<hdI)return;const sy=[];L.w.sort((a,b)=>b.x1-a.x1);
    const md=a=>[...a].sort((x,y)=>x-y)[a.length>>1],m0=md(L.w.map(w=>w.y0)),m1=md(L.w.map(w=>w.y1));// a word read with a box far off its line does not stretch the line
    const lb={x0:Math.min(...L.w.map(w=>w.x0)),x1:Math.max(...L.w.map(w=>w.x1)),y0:Math.min(...L.w.map(w=>w.y0).filter(y=>y>m0-lh*.4)),y1:Math.max(...L.w.map(w=>w.y1).filter(y=>y<m1+lh*.4))};
    // a "מאוזן:" / "מאונך:" heading – alone on its line, or followed by the first clue ("מאונך: 1. …")
-   {const h=[...(L.w[0]?.s||[])].sort((a,b)=>b.x1-a.x1).map(q=>q.t).join('');if(/^[:\s]*((מאו|מוא|אמו|אום|ומא|ואם|ואו)[נז][ךכןו]?|או?פקי|אפוקי|אוקפי|אנכי)[:;.\s]*$/.test(h)){if(/(מאו|מוא|אמו|אום|ומא|ואם|ואו)נ|אנכי/.test(h))down=1;cc=null;afterHd=1;L.w.shift();L.hd=1;if(!L.w.length)return;
+   {const h=[...(L.w[0]?.s||[])].sort((a,b)=>b.x1-a.x1).map(q=>q.t).join('');if(/^[:\s]*((מאו|מוא|אמו|אום|ומא|ואם|ואו)[נז][ךכןו]?|מאוא|או?פקי|אפוקי|אוקפי|אנכי)[:;.\s]*$/.test(h)){if(/(מאו|מוא|אמו|אום|ומא|ואם|ואו)נ|אנכי/.test(h))down=1;cc=null;afterHd=1;L.w.shift();L.hd=1;if(!L.w.length)return;
      lb.x1=Math.max(...L.w.map(w=>w.x1))}}
    if(cc)cc.r.push({...lb});
    L.w.forEach((w,k)=>{const tx=w.s.map(s=>s.t).join('');if(!tx.trim())return;
@@ -1819,7 +1823,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.57';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.58';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
