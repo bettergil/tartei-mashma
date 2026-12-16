@@ -254,7 +254,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.64</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.65</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1878,6 +1878,9 @@ async function inviteIn(sid,v){if(!v||invSeen.has(sid))return;invSeen.add(sid);c
  const p=pick(m.a+' מזמין אותך לפתור יחד את "'+(m.meta&&m.meta.title||v.title||'')+'"',[{t:'להצטרף'}],'לא עכשיו');$('#mText').dataset.inv=sid;const k=await p;
  sr.off('value',gone);clearTimeout(left);delete $('#mText').dataset.inv;ref.remove();
  if(k!==0){mr.child('st').transaction(x=>x==null||x==='wait'?'no':undefined);return}
+ // (the board is the inviter's, as it is: what this side already wrote in that puzzle gives way – asked first)
+ const had=prog[m.pid]&&(prog[m.pid].letters||[]).some(Boolean);
+ if(had&&!await confirmOk('כבר כתבת אותיות בתשבץ הזה. בהצטרפות הן יוחלפו בלוח של '+m.a+'. להמשיך?')){mr.child('st').transaction(x=>x==null||x==='wait'?'no':undefined);return}
  // (a transaction runs first on what this device holds – often nothing yet – then on the real value: nothing must not end it)
  const res=await mr.child('st').transaction(x=>x==null||x==='wait'?'ok':undefined);if(!res.committed){toast('ההזמנה כבר לא בתוקף');return}
  // the puzzle: from this library, or downloaded now
@@ -1886,8 +1889,8 @@ async function inviteIn(sid,v){if(!v||invSeen.has(sid))return;invSeen.add(sid);c
   busyOn('מוריד את התשבץ…');try{await api('addLib',{id:m.pid});await refresh(true)}catch(e){busyOff();toast(/unknown action/.test(String(e&&e.message||e))?'צריך לעדכן את קוד השרת':'ההורדה נכשלה',1);mr.child('st').set('end');return}busyOff();
   if(!puzzles.find(q=>q.id===m.pid)){toast('ההורדה נכשלה',1);mr.child('st').set('end');return}}
  // the inviter's calibration, so the cells are the same cells on both screens
- const c=m.cal||{},o=prog[m.pid],same=o&&o.rows===c.rows&&o.cols===c.cols;
- prog[m.pid]={...(o||{letters:[],done:false}),rows:c.rows,cols:c.cols,box:c.box,black:c.black||'',mode:'type',...(c.xs?{xs:c.xs,ys:c.ys}:{}),...(same?{}:{letters:[],rev:{},by:{}})};
+ const c=m.cal||{},o=prog[m.pid];
+ prog[m.pid]={...(o||{done:false}),rows:c.rows,cols:c.cols,box:c.box,black:c.black||'',mode:'type',...(c.xs?{xs:c.xs,ys:c.ys}:{}),letters:[],rev:{},by:{}};
  if(!c.xs){delete prog[m.pid].xs;delete prog[m.pid].ys}delete prog[m.pid].fresh;prog[m.pid].updated=Date.now();
  if(document.body.classList.contains('solving')&&cur){if(cur.id!==m.pid){st.opened=Date.now();save();flush()}}
  openP(m.pid);coopStart(sid,m.pid,m.a,true);save();toast('פותרים יחד עם '+m.a+' – האותיות שלך בכחול, שלו באדום',1)}
@@ -1901,7 +1904,7 @@ async function coopStart(sid,pid,other,fresh){const db=await fb();if(coop)coopSt
  const c=coop.ref.child('c'),on=s=>{const v=s.val();if(!v||v.by===me.user)return;coopPend[+s.key]=v;clearTimeout(coopApply.t);coopApply.t=setTimeout(coopApply,60)};
  c.on('child_added',on);c.on('child_changed',on);const R=coop.ref;coop.off=()=>{c.off('child_added',on);c.off('child_changed',on);R.child('m/st').off()};
  coop.ref.child('m/st').on('value',s=>{const v=s.val();if(coop&&coop.sid===sid&&v&&v!=='ok'&&v!=='wait'){coopStop(false);toast(other+' סיים את הפתרון המשותף',1)}});
- if(cur&&cur.id===pid){coopPush();if(imgOK)drawGrid()}coopUI()}
+ coop.ini=fresh;if(cur&&cur.id===pid){coopPush();if(imgOK)drawGrid()}coopUI()}
 // the "יחד" button: invite, cancel the invitation, or end the session; the partner's name under the title
 $('#coopB').onclick=async()=>{if(coopOn()){if(await confirmOk('להפסיק לפתור יחד עם '+coop.other+'? כל אחד שומר את מה שנכתב עד עכשיו.')){coopStop(true);toast('הפתרון המשותף הסתיים')}}
  else if(invOut){if(await confirmOk('לבטל את ההזמנה ל'+invOut.other+'?'))inviteEnd('cancel')}else inviteSend()};
@@ -1909,8 +1912,8 @@ function coopUI(){const on=coopOn(),w=!!(invOut&&cur&&invOut.pid===cur.id);$('#s
 setInterval(coopUI,1000);
 function coopStop(tell){if(!coop)return;const c=coop;coop=null;coopSave();coopUI();try{c.off&&c.off();if(tell)c.ref.child('m/st').set('end')}catch{}if(cur&&imgOK)drawGrid()}
 // this side's changes go out cell by cell
-function coopPush(){if(!coopOn())return;const R=st.rows,C=st.cols,up={};
- for(let i=0;i<R*C;i++){const l=st.letters[i]||'',rv=!!(st.rev&&st.rev[i]),k=l+(rv?'!':'');if((coopSent[i]||'')===k)continue;coopSent[i]=k;up[i]={l,by:me.user,rv:rv?1:0,t:firebase.database.ServerValue.TIMESTAMP}}
+function coopPush(){if(!coopOn())return;const R=st.rows,C=st.cols,up={},init=coop.ini;coop.ini=false;
+ for(let i=0;i<R*C;i++){const l=st.letters[i]||'',rv=!!(st.rev&&st.rev[i]),k=l+(rv?'!':'');if((coopSent[i]||'')===k)continue;coopSent[i]=k;up[i]={l,by:me.user,rv:rv?1:0,...(init===true?{i:1}:{}),t:firebase.database.ServerValue.TIMESTAMP}}
  if(Object.keys(up).length)coop.ref.child('c').update(up).catch(e=>console.warn('coop push',e))}
 // the other side's letters show once they make a whole word (letters from the solution at once, in green)
 function coopApply(){if(!coopOn())return;const T=st;T.rev=T.rev||{};T.by=T.by||{};let ch=false,rv=false;
@@ -1918,6 +1921,7 @@ function coopApply(){if(!coopOn())return;const T=st;T.rev=T.rev||{};T.by=T.by||{
  for(const k of Object.keys(coopPend)){const i=+k,v=coopPend[k];if(!v)continue;if(i>=T.rows*T.cols||isB(i)){delete coopPend[k];continue}
   if(v.rv){if(v.l&&(T.letters[i]!==v.l||!T.rev[i])){T.letters[i]=v.l;T.rev[i]=1;delete T.by[i];ch=rv=true}delete coopPend[k];continue}
   if(!v.l){if(T.by[i]&&!T.rev[i]){T.letters[i]='';delete T.by[i];ch=true}delete coopPend[k];continue}
+  if(v.i){if(T.letters[i]!==v.l&&!T.rev[i]){T.letters[i]=v.l;T.by[i]=1;ch=true}delete coopPend[k];continue}
   const full=['h','v'].some(d=>{const w=wordOf(i,d);return w.length>1&&w.every(j=>val(j))});if(!full)continue;
   for(const d of['h','v']){const w=wordOf(i,d);if(w.length<2||!w.every(j=>val(j)))continue;
    w.forEach(j=>{const p=coopPend[j];if(!p||p.rv||!p.l)return;if(T.letters[j]!==p.l&&!T.rev[j]){T.letters[j]=p.l;T.by[j]=1;ch=true}delete coopPend[j]})}}
@@ -1949,7 +1953,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.64';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.65';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
