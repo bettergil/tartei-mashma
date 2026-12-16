@@ -254,7 +254,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.66</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.67</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1945,7 +1945,7 @@ function askText(text,ph){return new Promise(res=>{$('#mText').textContent=text;
  if(me&&me.reg&&!new URLSearchParams(location.search).get('me')){try{location.replace(keyUrl());return}catch{}}
  if(me&&me.reg)try{history.replaceState(null,'',keyUrl())}catch{}keyManifest();showMe();instBarShow();
  if(!me||!me.user){if(me)start().catch(()=>{});else $('#lib').innerHTML='';dlg('dWelcome');setTimeout(()=>$('#dName').focus(),300);return}
- if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
+ if(!me.reg){await load();netLine();if(online())await signIn(me.code,me.user,'');return}start().then(()=>{let id=null;try{id=localStorage.getItem('tm-reopen');localStorage.removeItem('tm-reopen')}catch{}if(id&&puzzles.some(p=>p.id===id))openP(id)}).catch(()=>{$('#lib').innerHTML='<p class="empty">הטעינה נכשלה. רעננו את הדף.</p>'})})();
 /* updates: the app checks for a newer version whenever it is opened or comes back to the screen */
 $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('aria-label',b.textContent.trim())});
 // a row that scrolls sideways (on a phone) shows a small arrow on each side that has more buttons
@@ -1955,7 +1955,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.66';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.67';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
@@ -1965,6 +1965,8 @@ async function hardReload(){if(hardReload.on)return;hardReload.on=true;
  const go=()=>{const k=keyUrl();location.replace(k.replace(/(\?[^#]*)?(#.*)?$/,(m,q,h)=>(q?q+'&':'?')+'u='+Date.now()+(h||'')))};
  try{await Promise.race([Promise.all(['./','index.html','version.json'].map(f=>fetch(f+'?fresh='+Date.now(),{cache:'reload'}).then(r=>r.text()).catch(()=>{}))),new Promise(r=>setTimeout(r,30000))])}catch{}
  try{const r=await caches.open((await caches.keys()).find(k=>k.startsWith('tartei-'))||'tartei');const res=await fetch('index.html?x='+Date.now(),{cache:'no-store'});if(res.ok)await r.put('index.html',res.clone())}catch{}
+ // (the puzzle on the screen opens again after the update)
+ try{if(cur&&st&&document.body.classList.contains('solving')){st.opened=Date.now();save();await flush();localStorage.setItem('tm-reopen',cur.id)}}catch{}
  go()}
 $('#sReload').onclick=hardReload;$('#upd').onclick=hardReload;
 
