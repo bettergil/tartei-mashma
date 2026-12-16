@@ -345,6 +345,11 @@ body:not(.cal) .scw:has(#calp){display:none}
    <small>במכשיר השני נכנסים עם אותו שם, ובפעם הראשונה מקלידים את הקוד הזה.</small>
   </section>
   <section class="scard">
+   <h3>קוד לפתרון משותף</h3>
+   <div class="srow"><div class="joincode" id="sCoop">…</div><button type="button" class="chipbtn" id="sCopyC">העתקה</button></div>
+   <small>נותנים את הקוד הזה לחבר כדי שיוכל להזמין אתכם לפתור יחד. הוא לא מאפשר להיכנס לחשבון שלכם.</small>
+  </section>
+  <section class="scard">
    <h3>עזרה בפתרון</h3>
    <label class="hopt"><input type="checkbox" id="helpAll"><span>להציג את כפתור "עזרה" שמתחת לחלון ההגדרה</span></label>
    <small class="hnote">כפתור "עזרה" שבסרגל נשאר תמיד. פירוט האפשרויות – בכפתור ⓘ שליד ההגדרות.</small>
@@ -1800,7 +1805,7 @@ $('#msgB').onclick=$('#msgB2').onclick=()=>{msgDraw();dlg('dMsg');loadMsgs()};$(
 $('#mgSend').onclick=async()=>{const ta=$('#mgText'),t=ta.value.trim();if(!t){ta.focus();return}const b=$('#mgSend');b.disabled=true;
  try{msgs.list=await api('msgAdd',{t});ta.value='';const last=msgs.list[msgs.list.length-1];if(last)markRead([last.id]);else msgDraw();toast('ההודעה פורסמה')}catch{toast('הפרסום נכשל')}finally{b.disabled=false}};
 msgBadge();setTimeout(loadMsgs,1500);$('#iClose').onclick=$('#iDone').onclick=()=>closeDlg();
-$('#sCopyJ').onclick=async()=>{try{await navigator.clipboard.writeText(me.join||'');toast('הקוד הועתק')}catch{toast(me.join||'')}};
+$('#sCopyC').onclick=()=>{if(!coopCode)return;try{navigator.clipboard.writeText(coopCode);toast('הקוד הועתק')}catch{toast(coopCode)}};$('#sCopyJ').onclick=async()=>{try{await navigator.clipboard.writeText(me.join||'');toast('הקוד הועתק')}catch{toast(me.join||'')}};
 $('#sShare').onclick=()=>$('#shareB').click();
 $('#sNow').onclick=syncNow;$('#sChange').onclick=()=>{$('#dName').value=me?.user||'';$('#dCur').hidden=false;$('#dCur').textContent='כרגע מחובר בשם: '+(me?.user||'');$('#dCancel').hidden=false;dlg('dWelcome');setTimeout(()=>{$('#dName').focus();$('#dName').select()},200)};
 $('#dCancel').onclick=()=>{$('#dCur').hidden=true;$('#dCancel').hidden=true;$('#sUser').textContent=me?.user||'';dlg('dSet')};
@@ -1814,7 +1819,7 @@ async function start(){await load();netLine();await refresh();flushQ();if(iconFi
    s/<sid>/c/<cell>    – each cell's letter, who wrote it, and whether it came from the solution */
 const FB_CFG={apiKey:"AIzaSyBEByHdORwfmy37OMupUAoingvaI3cfElA",authDomain:"tartei-mashma.firebaseapp.com",databaseURL:"https://tartei-mashma-default-rtdb.europe-west1.firebasedatabase.app",projectId:"tartei-mashma",storageBucket:"tartei-mashma.firebasestorage.app",messagingSenderId:"747849178091",appId:"1:747849178091:web:46623bc88ffb07633cd7ae"};
 const INV_MS=120000;// an invitation not answered within 2 minutes is gone
-let fbP=null,coop=null,coopL=false,coopSent={},coopPend={},coopOff=0,invOut=null;
+let coopCode='',fbP=null,coop=null,coopL=false,coopSent={},coopPend={},coopOff=0,invOut=null;
 function fb(){return fbP||(fbP=(async()=>{const V='10.12.5',L=s=>new Promise((res,rej)=>{const e=document.createElement('script');e.src='https://www.gstatic.com/firebasejs/'+V+'/'+s;e.onload=res;e.onerror=rej;document.head.appendChild(e)});
  await L('firebase-app-compat.js');await L('firebase-auth-compat.js');await L('firebase-database-compat.js');
  if(!firebase.apps.length)firebase.initializeApp(FB_CFG);await firebase.auth().signInAnonymously();const db=firebase.database();
@@ -1825,18 +1830,23 @@ const now2=()=>Date.now()+coopOff;
 function coopSave(){try{coop?localStorage.setItem('tm-coop',JSON.stringify({sid:coop.sid,pid:coop.pid,other:coop.other})):localStorage.removeItem('tm-coop')}catch{}}
 // listen for invitations once the user is known (and pick up a session left open before the app was closed)
 async function coopListen(){if(coopL||!me||!me.reg||!me.user||!online())return;coopL=true;
- try{const db=await fb();db.ref('s/u-'+nk(me.user)).set({t:firebase.database.ServerValue.TIMESTAMP});
+ try{const db=await fb();db.ref('s/u-'+nk(me.user)+'/t').set(firebase.database.ServerValue.TIMESTAMP);
   db.ref('s/i-'+nk(me.user)).on('child_added',s=>inviteIn(s.key,s.val()));
+  // (the code others use to invite this user: not the sync code – it does not open the account)
+  let kc=(await db.ref('s/u-'+nk(me.user)+'/k').once('value')).val();
+  for(let n=0;!kc&&n<20;n++){const c=String(10000+Math.floor(Math.random()*90000));const r=await db.ref('s/k-'+c).transaction(x=>x?undefined:{u:me.user});if(r.committed){kc=c;await db.ref('s/u-'+nk(me.user)+'/k').set(c)}}
+  coopCode=kc||'';$('#sCoop').textContent=coopCode||'…';
   let old=null;try{old=JSON.parse(localStorage.getItem('tm-coop'))}catch{}
   if(old&&old.sid){const m=(await db.ref('s/'+old.sid+'/m').once('value')).val();if(m&&m.st==='ok')coopStart(old.sid,old.pid,old.other,false);else{coop=null;coopSave()}}}
  catch(e){console.warn('coop',e);coopL=false}}
 setTimeout(()=>coopListen(),3000);setInterval(()=>{if(!coopL&&!document.hidden)coopListen()},30000);
 // ---- the inviter
 async function inviteSend(){if(!cur||!st)return;if(st.mode==='ink'){toast('פתרון משותף עובד רק במצב הקלדה');return}if(!online()){toast('אין חיבור לאינטרנט');return}
- const name=await askText('שם המשתמש של מי שמזמינים (כמו שהוא נכנס לאפליקציה):','שם משתמש');if(!name)return;
- if(name.trim()===me.user){toast('זה השם שלך 🙂');return}
+ const code=(await askText('קוד הפתרון המשותף של מי שמזמינים (הוא מופיע אצלו ב⚙️ הגדרות):','קוד (5 ספרות)')).replace(/\D/g,'');if(!code)return;
+ if(code===coopCode){toast('זה הקוד שלך 🙂');return}
  let db;try{db=await fb()}catch{toast('אין חיבור לשרת השיתוף');return}
- if(!(await db.ref('s/u-'+nk(name)).once('value')).exists()){toast('המשתמש "'+name.trim()+'" לא נמצא (או שעוד לא פתח את הגרסה החדשה)',1);return}
+ const kv=(await db.ref('s/k-'+code).once('value')).val(),name=kv&&kv.u;
+ if(!name){toast('הקוד '+code+' לא נמצא',1);return}if(name===me.user){toast('זה הקוד שלך 🙂');return}
  const sid=db.ref('s').push().key,g=JSON.parse(JSON.stringify({rows:st.rows,cols:st.cols,box:st.box,xs:st.xs,ys:st.ys,black:st.black||''}));
  const meta=JSON.parse(JSON.stringify({title:cur.title||'',author:cur.author||'',pub:cur.pub||'',date:cur.date||''}));
  await db.ref('s/'+sid+'/m').set({a:me.user,b:name.trim(),pid:cur.id,st:'wait',t:firebase.database.ServerValue.TIMESTAMP,cal:g,meta});
@@ -1871,10 +1881,12 @@ async function inviteIn(sid,v){if(!v||invSeen.has(sid))return;invSeen.add(sid);c
  if(document.body.classList.contains('solving')&&cur){if(cur.id!==m.pid){st.opened=Date.now();save();flush()}}
  openP(m.pid);coopStart(sid,m.pid,m.a,true);save();toast('פותרים יחד עם '+m.a+' – האותיות שלך בכחול, שלו באדום',1)}
 // ---- the session
-async function coopStart(sid,pid,other,fresh){const db=await fb();if(coop)coopStop(false);
+async function coopStart(sid,pid,other,fresh){const db=await fb();if(coop)coopStop(coop.sid!==sid);
  coop={sid,pid,other,on:true,ref:db.ref('s/'+sid)};coopSave();coopPend={};coopSent={};
  // (what is already filled in goes to the other side; a session picked up again sends only what changed)
- const L=(cur&&cur.id===pid?st:prog[pid]||{}).letters||[];if(!fresh)L.forEach((l,i)=>{coopSent[i]=(l||'')+((cur&&cur.id===pid?st:prog[pid]).rev?.[i]?'!':'')});
+ const S=cur&&cur.id===pid?st:prog[pid]||{},L=S.letters||[];
+ if(!fresh){const sv=(await coop.ref.child('c').once('value')).val()||{};L.forEach((l,i)=>{coopSent[i]=(l||'')+(S.rev?.[i]?'!':'')});
+  for(const k in sv){const v=sv[k];if(v&&v.by===me.user)coopSent[k]=(v.l||'')+(v.rv?'!':'')}}
  const c=coop.ref.child('c'),on=s=>{const v=s.val();if(!v||v.by===me.user)return;coopPend[+s.key]=v;clearTimeout(coopApply.t);coopApply.t=setTimeout(coopApply,60)};
  c.on('child_added',on);c.on('child_changed',on);const R=coop.ref;coop.off=()=>{c.off('child_added',on);c.off('child_changed',on);R.child('m/st').off()};
  coop.ref.child('m/st').on('value',s=>{const v=s.val();if(coop&&coop.sid===sid&&v&&v!=='ok'&&v!=='wait'){coopStop(false);toast(other+' סיים את הפתרון המשותף',1)}});
