@@ -676,6 +676,8 @@ function repaint(){const S=$('#stage'),W=$('#wrap');requestAnimationFrame(()=>{c
  requestAnimationFrame(()=>{W.style.transform='';S.scrollTop-=d;W.style.width=w0;setTimeout(()=>{W.style.opacity='.999';requestAnimationFrame(()=>{W.style.opacity=''})},250)})})}
 // (on iPad and iPhone the nudge is repeated a few times while the picture settles)
 const iOSlike=/iP(ad|hone|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+// (and again whenever the app comes back on screen with a puzzle open – the picture can go white in the background too)
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!cur||!document.body.classList.contains('solving'))return;repaint();if(iOSlike)for(const t of[400,1200,2500])setTimeout(()=>{if(cur&&document.body.classList.contains('solving'))repaint()},t)});
 function layout(){const w=$('#stage').clientWidth-24;$('#wrap').style.width=Math.round(w*zoom)+'px';fontSize();if(!pinch)drawGrid();sizeInk()}
 function fontSize(){if(!st)return;$('#ov').style.fontSize=Math.max(5,$('#wrap').clientWidth*st.box[2]/st.cols*.6)+'px'}
 new ResizeObserver(()=>{if(cur)layout()}).observe($('#stage'));
