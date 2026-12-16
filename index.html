@@ -1842,6 +1842,8 @@ function fb(){return fbP||(fbP=(async()=>{const V='10.12.5',L=s=>new Promise((re
  if(!firebase.apps.length)firebase.initializeApp(FB_CFG);await firebase.auth().signInAnonymously();const db=firebase.database();
  db.ref('.info/serverTimeOffset').on('value',s=>{coopOff=s.val()||0});return db})().catch(e=>{fbP=null;throw e}))}
 const nk=s=>encodeURIComponent(String(s||'').trim()).replace(/\./g,'%2E');
+// (each letter carries the device that wrote it: the same name on two devices is still two sides)
+const coopMe=()=>(me&&me.user||'')+'|'+devId();
 const coopOn=()=>!!(coop&&coop.on&&cur&&cur.id===coop.pid);
 const now2=()=>Date.now()+coopOff;
 function coopSave(){try{coop?localStorage.setItem('tm-coop',JSON.stringify({sid:coop.sid,pid:coop.pid,other:coop.other})):localStorage.removeItem('tm-coop')}catch{}}
@@ -1913,8 +1915,8 @@ async function coopStart(sid,pid,other,fresh){const db=await fb();if(coop)coopSt
  // (what is already filled in goes to the other side; a session picked up again sends only what changed)
  const S=cur&&cur.id===pid?st:prog[pid]||{},L=S.letters||[];
  if(!fresh){const sv=(await coop.ref.child('c').once('value')).val()||{};L.forEach((l,i)=>{coopSent[i]=(l||'')+(S.rev?.[i]?'!':'')});
-  for(const k in sv){const v=sv[k];if(v&&v.by===me.user)coopSent[k]=(v.l||'')+(v.rv?'!':'')}}
- const c=coop.ref.child('c'),on=s=>{const v=s.val();if(!v||v.by===me.user)return;coopPend[+s.key]=v;clearTimeout(coopApply.t);coopApply.t=setTimeout(coopApply,60)};
+  for(const k in sv){const v=sv[k];if(v&&v.by===coopMe())coopSent[k]=(v.l||'')+(v.rv?'!':'')}}
+ const c=coop.ref.child('c'),on=s=>{const v=s.val();if(!v||v.by===coopMe())return;coopPend[+s.key]=v;clearTimeout(coopApply.t);coopApply.t=setTimeout(coopApply,60)};
  c.on('child_added',on);c.on('child_changed',on);const R=coop.ref;coop.off=()=>{c.off('child_added',on);c.off('child_changed',on);R.child('m/st').off()};
  coop.ref.child('m/st').on('value',s=>{const v=s.val();if(coop&&coop.sid===sid&&v&&v!=='ok'&&v!=='wait'){coopStop(false);toast(other+' סיים את הפתרון המשותף',1)}});
  coop.ini=fresh;if(cur&&cur.id===pid){coopPush();if(imgOK)drawGrid()}coopUI()}
@@ -1929,7 +1931,7 @@ function coopStop(tell){if(!coop)return;const c=coop;coop=null;coopSave();coopUI
  if(cur&&cur.id===c.pid&&st){st.by={};save()}else if(prog[c.pid]){prog[c.pid].by={};idb.set('kv','prog',prog).catch(()=>{})}try{c.off&&c.off();if(tell)c.ref.child('m/st').set('end')}catch{}if(cur&&imgOK)drawGrid()}
 // this side's changes go out cell by cell
 function coopPush(){if(!coopOn())return;const R=st.rows,C=st.cols,up={},init=coop.ini;coop.ini=false;
- for(let i=0;i<R*C;i++){const l=st.letters[i]||'',rv=!!(st.rev&&st.rev[i]),k=l+(rv?'!':'');if((coopSent[i]||'')===k)continue;coopSent[i]=k;up[i]={l,by:me.user,rv:rv?1:0,...(init===true?{i:1}:{}),t:firebase.database.ServerValue.TIMESTAMP}}
+ for(let i=0;i<R*C;i++){const l=st.letters[i]||'',rv=!!(st.rev&&st.rev[i]),k=l+(rv?'!':'');if((coopSent[i]||'')===k)continue;coopSent[i]=k;up[i]={l,by:coopMe(),rv:rv?1:0,...(init===true?{i:1}:{}),t:firebase.database.ServerValue.TIMESTAMP}}
  if(Object.keys(up).length)coop.ref.child('c').update(up).catch(e=>console.warn('coop push',e))}
 // the other side's letters show at once (letters from the solution in green)
 function coopApply(){if(!coopOn())return;const T=st;T.rev=T.rev||{};T.by=T.by||{};let ch=false,rv=false;
