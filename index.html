@@ -526,7 +526,7 @@ function render(){
  $('#fchip').hidden=!filtOn();$$('.seg button').forEach(b=>b.classList.toggle('f',b.dataset.g==='date'?!!filt.days:!!filt[b.dataset.g].length));if(filtOn())$('#fchip').innerHTML=chipText()+' <span aria-hidden="true">✕</span>';
  list.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(a.title||'').localeCompare(b.title||''));
  $('#cnt').textContent=puzzles.length?`${puzzles.length} תשבצים · ${puzzles.filter(p=>prog[p.id]?.done).length} נפתרו`:'תשבצי היגיון מהקבוצה';
- if(!list.length){$('#lib').innerHTML=`<p class="empty">${puzzles.length?'אין תשבצים שמתאימים לחיפוש או לסינון.':(syncing?'התשבצים בדרך…':iconFirst?'⏳ מסנכרן את התשבצים…':'אין עדיין תשבצים. לחצו "הורד".')}</p>`;return}
+ if(!list.length){$('#lib').innerHTML=`<p class="empty">${puzzles.length?'אין תשבצים שמתאימים לחיפוש או לסינון.':(syncing?'התשבצים בדרך…':iconFirst||libLoading?'⏳ מסנכרן את התשבצים…':'אין עדיין תשבצים. לחצו "הורד".')}</p>`;return}
  const key=p=>group==='author'?(p.author||'כותב לא ידוע'):group==='pub'?(pubL(p.pub)||'אחר'):p.date||'';
  const piles=new Map();list.forEach(p=>{const k=key(p);piles.has(k)||piles.set(k,[]);piles.get(k).push(p)});
  let keys=[...piles.keys()];if(group==='pub')paperSort(keys,k=>piles.get(k).length);else if(group!=='date')keys.sort((a,b)=>piles.get(b).length-piles.get(a).length||a.localeCompare(b,'he'));
@@ -1761,7 +1761,9 @@ async function signIn2(code,u,join){const dev=devId();let r;
   for(const s of ['kv','ink','ans','q'])for(const k of await idb.keys(s))if(!(s==='kv'&&k==='me'))await idb.del(s,k);puzzles=[];prog={};tpl={};thumbs={}}
  const prevUser=me&&me.user;await setMe({code,name:u,user:u,dev,reg:true});
  if(old&&old!==code&&!prevUser)await enqueue('merge:'+old,'merge',{from:old});   // a library from before user names moves to the user name
- closeDlg();toast('נכנסת כ-'+u);await load();netLine();await flushQ();await refresh(true);if(!puzzles.length)doSync(true)}
+ // (until the library of the name is in, the empty library says it is on its way)
+ closeDlg();toast('נכנסת כ-'+u);libLoading=true;try{await load();netLine();await flushQ();await refresh(true)}finally{libLoading=false}if(!puzzles.length)doSync(true);else render()}
+var libLoading=false;
 const JOIN_MSG='אם זה אתם ממכשיר אחר – הקלידו את <b>קוד הסנכרון</b> שמופיע ב⚙️ הגדרות במכשיר השני. אם לא – לחצו "אני משתמש חדש" ובחרו שם אחר.';
 function needJoin(){if(!me||!me.user)return;pending={code:me.code,u:me.user};dlg('dCode');$('#cMsg').innerHTML=JOIN_MSG;$('#cCode').value=''}
 $('#cGo').onclick=()=>{const j=$('#cCode').value.replace(/\D/g,'');if(j.length!==6){toast('קוד הסנכרון הוא 6 ספרות');return}if(pending)signIn(pending.code,pending.u,j)};
