@@ -1844,7 +1844,10 @@ async function coopListen(){if(coopL||!me||!me.reg||!me.user||!online())return;c
   let old=null;try{old=JSON.parse(localStorage.getItem('tm-coop'))}catch{}
   if(old&&old.sid){const m=(await db.ref('s/'+old.sid+'/m').once('value')).val();if(m&&m.st==='ok')coopStart(old.sid,old.pid,old.other,false);else{coop=null;coopSave()}}}
  catch(e){console.warn('coop',e);coopL=false}}
-setTimeout(()=>coopListen(),3000);setInterval(()=>{if(document.hidden)return;if(!coopL)coopListen();else coopUser()},30000);
+// (started a moment after the app opens; tried again soon if that failed, and at once when the app comes back on
+//  screen – a phone puts it to sleep in the background)
+setTimeout(()=>coopListen(),1500);setInterval(()=>{if(document.hidden)return;if(!coopL)coopListen();else coopUser()},5000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!coopL)coopListen();else{coopUser();try{firebase.database().goOnline()}catch{}}});
 // ---- the inviter
 async function inviteSend(){if(!cur||!st)return;if(st.mode==='ink'){toast('פתרון משותף עובד רק במצב הקלדה');return}if(!online()){toast('אין חיבור לאינטרנט');return}
  const code=(await askText('קוד הפתרון המשותף של מי שמזמינים (הוא מופיע אצלו ב⚙️ הגדרות):','קוד (5 ספרות)')).replace(/\D/g,'');if(!code)return;
