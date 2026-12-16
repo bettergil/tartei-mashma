@@ -253,7 +253,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.60</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.61</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1739,7 +1739,7 @@ $('#sKey').onclick=async()=>{if(!me?.reg)return;const url=new URL(keyUrl(),locat
  if(!await confirmOk('הקישור האישי מכניס בשם שלך בלי קוד.\nלשלוח אותו רק לעצמך (למכשיר אחר שלך) – לא לחברים.'))return;
  try{if(navigator.share){await navigator.share({title:'תרתי משמע – הקישור שלי',url});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(url);toast('הקישור האישי הועתק')}catch{prompt('הקישור האישי:',url)}};
-async function setMe(m){if(m&&m.reg&&!me?.reg)try{localStorage.setItem('tm-instnew','1')}catch{}me=m;showMe();instBarShow();try{history.replaceState(null,'',keyUrl())}catch{}keyManifest();await idb.set('kv','me',m);try{localStorage.setItem('tm-me',JSON.stringify(m))}catch{}}
+async function setMe(m){setTimeout(()=>{try{coopUser()}catch{}},500);if(m&&m.reg&&!me?.reg)try{localStorage.setItem('tm-instnew','1')}catch{}me=m;showMe();instBarShow();try{history.replaceState(null,'',keyUrl())}catch{}keyManifest();await idb.set('kv','me',m);try{localStorage.setItem('tm-me',JSON.stringify(m))}catch{}}
 // the library is kept under a key made from the user name, so the same name opens the same library on every device
 const normUser=u=>u.trim().toLowerCase().replace(/\s+/g,' ');
 async function codeFor(u){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tartei:'+normUser(u)));return 'u'+[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,23)}
@@ -1829,9 +1829,12 @@ const coopOn=()=>!!(coop&&coop.on&&cur&&cur.id===coop.pid);
 const now2=()=>Date.now()+coopOff;
 function coopSave(){try{coop?localStorage.setItem('tm-coop',JSON.stringify({sid:coop.sid,pid:coop.pid,other:coop.other})):localStorage.removeItem('tm-coop')}catch{}}
 // listen for invitations once the user is known (and pick up a session left open before the app was closed)
-async function coopListen(){if(coopL||!me||!me.reg||!me.user||!online())return;coopL=true;
+// (another name on this device: its own code and its own invitations)
+let coopFor='',coopInv=null;
+function coopUser(){if(!coopL||me?.user===coopFor)return;try{coopInv&&coopInv.off()}catch{}coopInv=null;coopL=false;coopCode='';$('#sCoop').textContent='…';invSeen=new Set();if(coop)coopStop(false);coopListen()}
+async function coopListen(){if(coopL||!me||!me.reg||!me.user||!online())return;coopL=true;coopFor=me.user;
  try{const db=await fb();db.ref('s/u-'+nk(me.user)+'/t').set(firebase.database.ServerValue.TIMESTAMP);
-  db.ref('s/i-'+nk(me.user)).on('child_added',s=>inviteIn(s.key,s.val()));
+  coopInv=db.ref('s/i-'+nk(me.user));coopInv.on('child_added',s=>inviteIn(s.key,s.val()));
   // (the code others use to invite this user: not the sync code – it does not open the account)
   let kc=(await db.ref('s/u-'+nk(me.user)+'/k').once('value')).val();
   for(let n=0;!kc&&n<20;n++){const c=String(10000+Math.floor(Math.random()*90000));const r=await db.ref('s/k-'+c).transaction(x=>x?undefined:{u:me.user});if(r.committed){kc=c;await db.ref('s/u-'+nk(me.user)+'/k').set(c)}}
@@ -1839,7 +1842,7 @@ async function coopListen(){if(coopL||!me||!me.reg||!me.user||!online())return;c
   let old=null;try{old=JSON.parse(localStorage.getItem('tm-coop'))}catch{}
   if(old&&old.sid){const m=(await db.ref('s/'+old.sid+'/m').once('value')).val();if(m&&m.st==='ok')coopStart(old.sid,old.pid,old.other,false);else{coop=null;coopSave()}}}
  catch(e){console.warn('coop',e);coopL=false}}
-setTimeout(()=>coopListen(),3000);setInterval(()=>{if(!coopL&&!document.hidden)coopListen()},30000);
+setTimeout(()=>coopListen(),3000);setInterval(()=>{if(document.hidden)return;if(!coopL)coopListen();else coopUser()},30000);
 // ---- the inviter
 async function inviteSend(){if(!cur||!st)return;if(st.mode==='ink'){toast('פתרון משותף עובד רק במצב הקלדה');return}if(!online()){toast('אין חיבור לאינטרנט');return}
  const code=(await askText('קוד הפתרון המשותף של מי שמזמינים (הוא מופיע אצלו ב⚙️ הגדרות):','קוד (5 ספרות)')).replace(/\D/g,'');if(!code)return;
@@ -1858,7 +1861,7 @@ async function inviteSend(){if(!cur||!st)return;if(st.mode==='ink'){toast('פת�
   else if(v==='no')toast(other+' לא אישר את ההזמנה',1);else if(v==='exp')toast('ההזמנה ל'+other+' פגה – לא אושרה תוך 2 דקות',1);else if(v==='cancel')toast('ההזמנה בוטלה')})}
 async function inviteEnd(v){if(!invOut)return;const o=invOut;try{const db=await fb();await db.ref('s/'+o.sid+'/m/st').transaction(x=>x==='wait'?v:undefined)}catch{}}
 // ---- the one invited
-let invSeen=new Set();
+var invSeen=new Set();
 async function inviteIn(sid,v){if(!v||invSeen.has(sid))return;invSeen.add(sid);const db=await fb(),ref=db.ref('s/i-'+nk(me.user)+'/'+sid);
  if(!v.t||now2()-v.t>INV_MS){ref.remove();return}
  const mr=db.ref('s/'+sid+'/m'),m=(await mr.once('value')).val();if(!m||m.st!=='wait'){ref.remove();return}
@@ -1933,7 +1936,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.60';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.61';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
