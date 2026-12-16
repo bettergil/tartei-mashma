@@ -1,11 +1,11 @@
 // Offline support: the app files are kept on the device; the page itself is refreshed from the network when possible.
-const CACHE = 'tartei-v5.59';
+const CACHE = 'tartei-v5.60';
 const SHELL = ['./', 'index.html', 'version.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
-  if (r.method !== 'GET' || /script\.google(usercontent)?\.com$/.test(u.hostname)) return;   // API calls go straight to the network
+  if (r.method !== 'GET' || /script\.google(usercontent)?\.com$|firebase(io)?\.com$|firebasedatabase\.app$|googleapis\.com$/.test(u.hostname)) return;   // API calls go straight to the network
   if (r.mode === 'navigate' || u.origin === location.origin) {
     // network first, so updates arrive; the saved copy is used offline
     // (no HTTP cache, so a new version shows at once; after 5 seconds without an answer the saved copy is used)

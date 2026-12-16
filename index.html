@@ -161,7 +161,7 @@ body.cal #calp{display:flex}
 .off{color:#c2410c!important}
 .c{position:relative;min-width:0;min-height:0}#ov{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.c.ch::before,.c.cv::after{content:'';position:absolute;background:#e11d48;border-radius:3px;box-shadow:0 0 0 1px #fff}
 .c.ch::before{left:-2.5px;top:18%;bottom:18%;width:4px}.c.cv::after{bottom:-2.5px;left:18%;right:18%;height:4px}
-.c.r{color:#15803d}.c.sol{color:#15803d}
+.c.r{color:#15803d}.c.me{color:#1d4ed8}.c.pt{color:#dc2626}.c.sol{color:#15803d}
 #qB{position:absolute;z-index:5;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:2px solid #fff;background:#dbeafe;color:#1d4ed8;font:800 17px/1 system-ui,sans-serif;box-shadow:0 2px 8px #0003;display:none;padding:0;place-items:center;cursor:pointer;transition:transform .12s}#qB:active{transform:scale(.9)}
 @media(min-width:700px){#qB{width:32px;height:32px;font-size:19px}}
 #qB svg{width:17px;height:17px;stroke-width:2.4}@media(min-width:700px){#qB svg{width:19px;height:19px}}
@@ -253,7 +253,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.59</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.60</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -624,7 +624,7 @@ async function doSync(first){if(syncing)return;if(!online()){toast('אין חי�
 let cur=null,st=null,sel=-1,dir='h',zoom=1,cal=false,saveT=null,imgOK=false;
 const seriesKey=p=>(p.pub||p.title||'').replace(/\d+/g,'').trim()+'|'+(p.author||'');
 function blank(){const t=tpl[seriesKey(cur)];return{rows:t?.rows||13,cols:t?.cols||13,box:t?.box?[...t.box]:[.05,.05,.6,.6],...(t?.xs?{xs:[...t.xs],ys:[...t.ys]}:{}),black:'',letters:[],done:false,fresh:true}}
-function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;busyOff();kbTipDone=false;showSol=false;sol=null;$('#solB').classList.remove('on');st=JSON.parse(JSON.stringify(prog[id]||blank()));lastSig=prog[id]?stSig(st):'';st.opened=Date.now();sel=-1;cal=false;zoom=1;
+function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;busyOff();kbTipDone=false;showSol=false;sol=null;$('#solB').classList.remove('on');st=JSON.parse(JSON.stringify(prog[id]||blank()));lastSig=prog[id]?stSig(st):'';st.opened=Date.now();sel=-1;cal=false;zoom=1;setTimeout(()=>{if(coopOn())coopApply()},0);
  document.body.classList.add('solving');requestAnimationFrame(fitSolver);$('#sT').textContent=cur.title;$('#sM').textContent=[cur.author,pubL(cur.pub),cur.dateLabel||fmt(cur.date)].filter(Boolean).join(' · ');
  $('#dl').href=(cur.images||[]).map(safeUrl).find(Boolean)||safeUrl(cur.thread)||'#';
  $('#noimg').hidden=true;$('#wrap').hidden=true;$('#doneB').classList.toggle('on',!!st.done);$('#moreB').classList.toggle('on',!!st.done);imgOK=false;setCal(false);scrollTo(0,0);
@@ -670,7 +670,7 @@ S.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZoom(zoom*Mat
 const isB=i=>st.black[i]==='1';
 function drawGrid(){if(!st)return;const ov=$('#ov'),[x,y,w,h]=st.box,R=st.rows,C=st.cols;
  Object.assign(ov.style,{left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%',gridTemplateColumns:(E=>E.slice(1).map((v,i)=>'minmax(0,'+(Math.max(.001,v-E[i])/(E.at(-1)-E[0])*100).toFixed(3)+'fr)').join(' '))(gx()),gridTemplateRows:(E=>E.slice(1).map((v,i)=>'minmax(0,'+(Math.max(.001,v-E[i])/(E.at(-1)-E[0])*100).toFixed(3)+'fr)').join(' '))(gy())});
- fontSize();const word=wordOf(sel,dir),cutMap=cal?{}:allCuts();let html='';for(let i=0;i<R*C;i++){const cl=['c'];if(isB(i))cl.push('b');if(i===sel)cl.push('s');else if(word.includes(i))cl.push('w');{const k=cutMap[i];if(k){if(k.includes('h'))cl.push('ch');if(k.includes('v'))cl.push('cv')}}let L=st.letters[i]||'';if(showSol&&sol&&sol[i]){L=sol[i];cl.push('sol')}else if(L&&st.rev&&st.rev[i])cl.push('r');html+=`<div class="${cl.join(' ')}" data-i="${i}">${esc(L)}</div>`}
+ fontSize();const word=wordOf(sel,dir),cutMap=cal?{}:allCuts();let html='';for(let i=0;i<R*C;i++){const cl=['c'];if(isB(i))cl.push('b');if(i===sel)cl.push('s');else if(word.includes(i))cl.push('w');{const k=cutMap[i];if(k){if(k.includes('h'))cl.push('ch');if(k.includes('v'))cl.push('cv')}}let L=st.letters[i]||'';if(showSol&&sol&&sol[i]){L=sol[i];cl.push('sol')}else if(L&&st.rev&&st.rev[i])cl.push('r');else if(L&&coopOn())cl.push(st.by&&st.by[i]?'pt':'me');html+=`<div class="${cl.join(' ')}" data-i="${i}">${esc(L)}</div>`}
  ov.innerHTML=html;$('#wrap').classList.toggle('cal',cal);showClue();
  const pos={tl:[x,y],tr:[x+w,y],bl:[x,y+h],br:[x+w,y+h]};$$('.h').forEach(e=>{const[a,b]=pos[e.dataset.k];e.style.left=a*100+'%';e.style.top=b*100+'%'});
  $('#dirB').innerHTML=dir==='h'?icon('h')+'<span>מאוזן</span>':icon('v')+'<span>מאונך</span>';placeKey();placeQ(word)}
@@ -723,8 +723,8 @@ function step(i,back){const C=st.cols,R=st.rows;let r=Math.floor(i/C),c=i%C;
  if(r<0||r>=R||c<0||c>=C||isB(r*C+c))return i;return r*C+c}
 // final letters are not used in the grid: ך ם ן ף ץ become כ מ נ פ צ
 const noFin=ch=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[ch]||ch);
-function typeCh(ch){if(sel<0||cal)return;ch=noFin(ch);if(showSol){toast('הסתירו את הפתרון כדי להמשיך לכתוב');return}if(!/^[א-תa-zA-Z0-9?]$/.test(ch))return;if(st.rev)delete st.rev[sel];st.letters[sel]=ch;sel=step(sel,false);save();drawGrid()}
-function bksp(){if(sel<0||cal||showSol)return;if(st.letters[sel])st.letters[sel]='';else{sel=step(sel,true);st.letters[sel]=''}if(st.rev)delete st.rev[sel];save();drawGrid()}
+function typeCh(ch){if(sel<0||cal)return;ch=noFin(ch);if(showSol){toast('הסתירו את הפתרון כדי להמשיך לכתוב');return}if(!/^[א-תa-zA-Z0-9?]$/.test(ch))return;if(coopOn()&&st.rev&&st.rev[sel]){sel=step(sel,false);drawGrid();return}if(st.by)delete st.by[sel];if(st.rev)delete st.rev[sel];st.letters[sel]=ch;sel=step(sel,false);save();drawGrid()}
+function bksp(){if(sel<0||cal||showSol)return;if(coopOn()&&st.rev&&st.rev[sel]){sel=step(sel,true);drawGrid();return}if(st.by)delete st.by[sel];if(st.letters[sel])st.letters[sel]='';else{sel=step(sel,true);st.letters[sel]=''}if(st.rev)delete st.rev[sel];save();drawGrid()}
 function move(dr,dc){const C=st.cols;let r=Math.floor(sel/C)+dr,c=sel%C+dc;while(r>=0&&r<st.rows&&c>=0&&c<C){if(!isB(r*C+c)){sel=r*C+c;autoDir(sel);break}r+=dr;c+=dc}drawGrid()}
 const key=$('#key');
 key.addEventListener('beforeinput',e=>{e.preventDefault();if(e.inputType==='insertText'&&e.data)[...e.data].forEach(typeCh);else if(e.inputType.startsWith('delete'))bksp()});
@@ -735,7 +735,7 @@ $('#clrB').onclick=async()=>{if(!await confirmOk('להתחיל מחדש? כל מ
  if(inkFor!==cur.id){ink={s:[]};inkUndo=[];inkFor=cur.id}else if(ink.s.length)pushUndo();ink.s=[];drawInk();saveInk();st.letters=[];st.rev={};st.done=false;$('#moreB').classList.remove('on');$('#doneB').classList.remove('on');save();drawGrid()};
 $('#doneB').onclick=()=>{st.done=!st.done;$('#doneB').classList.toggle('on',st.done);$('#moreB').classList.toggle('on',st.done);save();if(st.done)toast('כל הכבוד!')};
 // נפתר, ניקוי and מחיקה live in one menu
-$('#moreB').onclick=()=>{if($('#pop')){closePop();return}popMenu($('#moreB'),[{t:st.done?'✓ סיימתי לפתור (לביטול)':'סיימתי לפתור',f:()=>$('#doneB').click()},{t:'התחל מחדש',f:()=>$('#clrB').click()},{t:'הסר מהמאגר',x:1,f:()=>$('#delB').click()}])};
+$('#moreB').onclick=()=>{if($('#pop')){closePop();return}popMenu($('#moreB'),[{t:st.done?'✓ סיימתי לפתור (לביטול)':'סיימתי לפתור',f:()=>$('#doneB').click()},...(st.mode==='ink'?[]:coopOn()?[{t:'👥 הפסקת הפתרון המשותף עם '+coop.other,f:async()=>{if(await confirmOk('להפסיק לפתור יחד עם '+coop.other+'? כל אחד שומר את מה שנכתב עד עכשיו.')){coopStop(true);toast('הפתרון המשותף הסתיים')}}}]:invOut?[{t:'ביטול ההזמנה ל'+invOut.other,f:()=>inviteEnd('cancel')}]:[{t:'👥 לפתור יחד…',f:inviteSend}]),{t:'התחל מחדש',f:()=>$('#clrB').click()},{t:'הסר מהמאגר',x:1,f:()=>$('#delB').click()}])};
 
 /* calibration */
 let calMode='cells';
@@ -1678,7 +1678,7 @@ let inkBusy=false;async function flushInk(){clearTimeout(inkT);if(!inkFor||inkBu
 // would win over the letters written on the iPad
 const VIEWK=['mode','scrollTop','opened','clueZ','clueAt','mcutKey','mcut','updated','fresh'],stSig=o=>JSON.stringify(o,function(k,v){return this===o&&VIEWK.includes(k)?undefined:v});let lastSig='';
 const boxSig=()=>(st.box||[]).map(v=>Math.round(v*200)).join(',');
-function save(){if(!cur)return;delete st.fresh;const g=stSig(st);if(g!==lastSig){st.updated=Date.now();lastSig=g}prog[cur.id]=JSON.parse(JSON.stringify(st));clearTimeout(saveT);saveT=setTimeout(flush,1500)}
+function save(){if(!cur)return;delete st.fresh;const g=stSig(st);if(g!==lastSig){st.updated=Date.now();lastSig=g}prog[cur.id]=JSON.parse(JSON.stringify(st));if(coopOn())coopPush();clearTimeout(saveT);saveT=setTimeout(flush,1500)}
 let writing=false,again=false;async function flush(){clearTimeout(saveT);if(!cur)return;if(writing){again=true;return}writing=true;const id=cur.id,body=JSON.parse(JSON.stringify(prog[id]||{}));
  try{await run('saveProgress',id,body)}catch(e){toast('השמירה נכשלה – בדקו חיבור')}writing=false;if(again){again=false;flush()}}
 
@@ -1807,6 +1807,103 @@ $('#dCancel').onclick=()=>{$('#dCur').hidden=true;$('#dCancel').hidden=true;$('#
 // the first opening from a new home-screen icon (signed in from the address) looks for new puzzles at once
 var iconFirst=false;
 async function start(){await load();netLine();await refresh();flushQ();if(iconFirst&&online()&&me&&me.reg){iconFirst=false;doSync(!puzzles.length)}}
+/* solving together: two users on one puzzle, letters kept in step through Firebase (Realtime Database).
+   s/u-<name>          – who has the app (an invitation goes only to a name that is there)
+   s/i-<name>/<sid>    – invitations waiting for <name>
+   s/<sid>/m           – the session: who, which puzzle, the inviter's calibration, state wait|ok|no|exp|end
+   s/<sid>/c/<cell>    – each cell's letter, who wrote it, and whether it came from the solution */
+const FB_CFG={apiKey:"AIzaSyBEByHdORwfmy37OMupUAoingvaI3cfElA",authDomain:"tartei-mashma.firebaseapp.com",databaseURL:"https://tartei-mashma-default-rtdb.europe-west1.firebasedatabase.app",projectId:"tartei-mashma",storageBucket:"tartei-mashma.firebasestorage.app",messagingSenderId:"747849178091",appId:"1:747849178091:web:46623bc88ffb07633cd7ae"};
+const INV_MS=120000;// an invitation not answered within 2 minutes is gone
+let fbP=null,coop=null,coopL=false,coopSent={},coopPend={},coopOff=0,invOut=null;
+function fb(){return fbP||(fbP=(async()=>{const V='10.12.5',L=s=>new Promise((res,rej)=>{const e=document.createElement('script');e.src='https://www.gstatic.com/firebasejs/'+V+'/'+s;e.onload=res;e.onerror=rej;document.head.appendChild(e)});
+ await L('firebase-app-compat.js');await L('firebase-auth-compat.js');await L('firebase-database-compat.js');
+ if(!firebase.apps.length)firebase.initializeApp(FB_CFG);await firebase.auth().signInAnonymously();const db=firebase.database();
+ db.ref('.info/serverTimeOffset').on('value',s=>{coopOff=s.val()||0});return db})().catch(e=>{fbP=null;throw e}))}
+const nk=s=>encodeURIComponent(String(s||'').trim()).replace(/\./g,'%2E');
+const coopOn=()=>!!(coop&&coop.on&&cur&&cur.id===coop.pid);
+const now2=()=>Date.now()+coopOff;
+function coopSave(){try{coop?localStorage.setItem('tm-coop',JSON.stringify({sid:coop.sid,pid:coop.pid,other:coop.other})):localStorage.removeItem('tm-coop')}catch{}}
+// listen for invitations once the user is known (and pick up a session left open before the app was closed)
+async function coopListen(){if(coopL||!me||!me.reg||!me.user||!online())return;coopL=true;
+ try{const db=await fb();db.ref('s/u-'+nk(me.user)).set({t:firebase.database.ServerValue.TIMESTAMP});
+  db.ref('s/i-'+nk(me.user)).on('child_added',s=>inviteIn(s.key,s.val()));
+  let old=null;try{old=JSON.parse(localStorage.getItem('tm-coop'))}catch{}
+  if(old&&old.sid){const m=(await db.ref('s/'+old.sid+'/m').once('value')).val();if(m&&m.st==='ok')coopStart(old.sid,old.pid,old.other,false);else{coop=null;coopSave()}}}
+ catch(e){console.warn('coop',e);coopL=false}}
+setTimeout(()=>coopListen(),3000);setInterval(()=>{if(!coopL&&!document.hidden)coopListen()},30000);
+// ---- the inviter
+async function inviteSend(){if(!cur||!st)return;if(st.mode==='ink'){toast('פתרון משותף עובד רק במצב הקלדה');return}if(!online()){toast('אין חיבור לאינטרנט');return}
+ const name=await askText('שם המשתמש של מי שמזמינים (כמו שהוא נכנס לאפליקציה):','שם משתמש');if(!name)return;
+ if(name.trim()===me.user){toast('זה השם שלך 🙂');return}
+ let db;try{db=await fb()}catch{toast('אין חיבור לשרת השיתוף');return}
+ if(!(await db.ref('s/u-'+nk(name)).once('value')).exists()){toast('המשתמש "'+name.trim()+'" לא נמצא (או שעוד לא פתח את הגרסה החדשה)',1);return}
+ const sid=db.ref('s').push().key,g=JSON.parse(JSON.stringify({rows:st.rows,cols:st.cols,box:st.box,xs:st.xs,ys:st.ys,black:st.black||''}));
+ const meta=JSON.parse(JSON.stringify({title:cur.title||'',author:cur.author||'',pub:cur.pub||'',date:cur.date||''}));
+ await db.ref('s/'+sid+'/m').set({a:me.user,b:name.trim(),pid:cur.id,st:'wait',t:firebase.database.ServerValue.TIMESTAMP,cal:g,meta});
+ await db.ref('s/i-'+nk(name)+'/'+sid).set({from:me.user,pid:cur.id,title:cur.title||'',t:firebase.database.ServerValue.TIMESTAMP});
+ const pid=cur.id,other=name.trim(),r=db.ref('s/'+sid+'/m/st');invOut={sid,other,r};toast('ההזמנה נשלחה ל'+other+' – ממתין לאישור (עד 2 דקות)',1);
+ const tm=setTimeout(()=>{if(invOut&&invOut.sid===sid)inviteEnd('exp')},INV_MS);
+ r.on('value',s=>{const v=s.val();if(v==='wait')return;r.off();clearTimeout(tm);db.ref('s/i-'+nk(other)+'/'+sid).remove();if(invOut&&invOut.sid===sid)invOut=null;
+  if(v==='ok'){coopStart(sid,pid,other,true);toast(other+' הצטרף! האותיות שלך בכחול, שלו באדום',1)}
+  else if(v==='no')toast(other+' לא אישר את ההזמנה',1);else if(v==='exp')toast('ההזמנה ל'+other+' פגה – לא אושרה תוך 2 דקות',1);else if(v==='cancel')toast('ההזמנה בוטלה')})}
+async function inviteEnd(v){if(!invOut)return;const o=invOut;try{const db=await fb();await db.ref('s/'+o.sid+'/m/st').transaction(x=>x==='wait'?v:undefined)}catch{}}
+// ---- the one invited
+let invSeen=new Set();
+async function inviteIn(sid,v){if(!v||invSeen.has(sid))return;invSeen.add(sid);const db=await fb(),ref=db.ref('s/i-'+nk(me.user)+'/'+sid);
+ if(!v.t||now2()-v.t>INV_MS){ref.remove();return}
+ const mr=db.ref('s/'+sid+'/m'),m=(await mr.once('value')).val();if(!m||m.st!=='wait'){ref.remove();return}
+ // (the invitation is withdrawn – cancelled, or timed out – while it is on the screen: it goes away)
+ const sr=mr.child('st'),gone=s=>{if(s.val()!=='wait'){sr.off('value',gone);if($('#modal').classList.contains('show')&&$('#mText').dataset.inv===sid){$('#modal').classList.remove('show');toast('ההזמנה של '+m.a+' כבר לא בתוקף')}}};
+ sr.on('value',gone);const left=setTimeout(()=>inviteEnd2(),Math.max(0,INV_MS-(now2()-v.t)));function inviteEnd2(){mr.child('st').transaction(x=>x==='wait'?'exp':undefined)}
+ const p=pick(m.a+' מזמין אותך לפתור יחד את "'+(m.meta&&m.meta.title||v.title||'')+'"',[{t:'להצטרף'}],'לא עכשיו');$('#mText').dataset.inv=sid;const k=await p;
+ sr.off('value',gone);clearTimeout(left);delete $('#mText').dataset.inv;ref.remove();
+ if(k!==0){mr.child('st').transaction(x=>x==='wait'?'no':undefined);return}
+ const res=await mr.child('st').transaction(x=>x==='wait'?'ok':undefined);if(!res.committed){toast('ההזמנה כבר לא בתוקף');return}
+ // the puzzle: from this library, or downloaded now
+ if(!puzzles.find(q=>q.id===m.pid)){
+  if(!await confirmOk('התשבץ "'+(m.meta&&m.meta.title||'')+'" לא נמצא במאגר שלך. להוריד אותו?')){mr.child('st').set('end');return}
+  busyOn('מוריד את התשבץ…');try{await api('addLib',{id:m.pid});await refresh(true)}catch(e){busyOff();toast(/unknown action/.test(String(e&&e.message||e))?'צריך לעדכן את קוד השרת':'ההורדה נכשלה',1);mr.child('st').set('end');return}busyOff();
+  if(!puzzles.find(q=>q.id===m.pid)){toast('ההורדה נכשלה',1);mr.child('st').set('end');return}}
+ // the inviter's calibration, so the cells are the same cells on both screens
+ const c=m.cal||{},o=prog[m.pid],same=o&&o.rows===c.rows&&o.cols===c.cols;
+ prog[m.pid]={...(o||{letters:[],done:false}),rows:c.rows,cols:c.cols,box:c.box,black:c.black||'',mode:'type',...(c.xs?{xs:c.xs,ys:c.ys}:{}),...(same?{}:{letters:[],rev:{},by:{}})};
+ if(!c.xs){delete prog[m.pid].xs;delete prog[m.pid].ys}delete prog[m.pid].fresh;prog[m.pid].updated=Date.now();
+ if(document.body.classList.contains('solving')&&cur){if(cur.id!==m.pid){st.opened=Date.now();save();flush()}}
+ openP(m.pid);coopStart(sid,m.pid,m.a,true);save();toast('פותרים יחד עם '+m.a+' – האותיות שלך בכחול, שלו באדום',1)}
+// ---- the session
+async function coopStart(sid,pid,other,fresh){const db=await fb();if(coop)coopStop(false);
+ coop={sid,pid,other,on:true,ref:db.ref('s/'+sid)};coopSave();coopPend={};coopSent={};
+ // (what is already filled in goes to the other side; a session picked up again sends only what changed)
+ const L=(cur&&cur.id===pid?st:prog[pid]||{}).letters||[];if(!fresh)L.forEach((l,i)=>{coopSent[i]=(l||'')+((cur&&cur.id===pid?st:prog[pid]).rev?.[i]?'!':'')});
+ const c=coop.ref.child('c'),on=s=>{const v=s.val();if(!v||v.by===me.user)return;coopPend[+s.key]=v;clearTimeout(coopApply.t);coopApply.t=setTimeout(coopApply,60)};
+ c.on('child_added',on);c.on('child_changed',on);const R=coop.ref;coop.off=()=>{c.off('child_added',on);c.off('child_changed',on);R.child('m/st').off()};
+ coop.ref.child('m/st').on('value',s=>{const v=s.val();if(coop&&coop.sid===sid&&v&&v!=='ok'&&v!=='wait'){coopStop(false);toast(other+' סיים את הפתרון המשותף',1)}});
+ if(cur&&cur.id===pid){coopPush();if(imgOK)drawGrid()}}
+function coopStop(tell){if(!coop)return;const c=coop;coop=null;coopSave();try{c.off&&c.off();if(tell)c.ref.child('m/st').set('end')}catch{}if(cur&&imgOK)drawGrid()}
+// this side's changes go out cell by cell
+function coopPush(){if(!coopOn())return;const R=st.rows,C=st.cols,up={};
+ for(let i=0;i<R*C;i++){const l=st.letters[i]||'',rv=!!(st.rev&&st.rev[i]),k=l+(rv?'!':'');if((coopSent[i]||'')===k)continue;coopSent[i]=k;up[i]={l,by:me.user,rv:rv?1:0,t:firebase.database.ServerValue.TIMESTAMP}}
+ if(Object.keys(up).length)coop.ref.child('c').update(up).catch(e=>console.warn('coop push',e))}
+// the other side's letters show once they make a whole word (letters from the solution at once, in green)
+function coopApply(){if(!coopOn())return;const T=st;T.rev=T.rev||{};T.by=T.by||{};let ch=false,rv=false;
+ const val=j=>coopPend[j]&&coopPend[j].l||T.letters[j];
+ for(const k of Object.keys(coopPend)){const i=+k,v=coopPend[k];if(!v)continue;if(i>=T.rows*T.cols||isB(i)){delete coopPend[k];continue}
+  if(v.rv){if(v.l&&(T.letters[i]!==v.l||!T.rev[i])){T.letters[i]=v.l;T.rev[i]=1;delete T.by[i];ch=rv=true}delete coopPend[k];continue}
+  if(!v.l){if(T.by[i]&&!T.rev[i]){T.letters[i]='';delete T.by[i];ch=true}delete coopPend[k];continue}
+  const full=['h','v'].some(d=>{const w=wordOf(i,d);return w.length>1&&w.every(j=>val(j))});if(!full)continue;
+  for(const d of['h','v']){const w=wordOf(i,d);if(w.length<2||!w.every(j=>val(j)))continue;
+   w.forEach(j=>{const p=coopPend[j];if(!p||p.rv||!p.l)return;if(T.letters[j]!==p.l&&!T.rev[j]){T.letters[j]=p.l;T.by[j]=1;ch=true}delete coopPend[j]})}}
+ // (what came in is not sent back)
+ for(let i=0;i<T.rows*T.cols;i++)coopSent[i]=(T.letters[i]||'')+(T.rev[i]?'!':'');
+ if(ch){save();if(imgOK)drawGrid();if(rv)toast(coop.other+' חשף אותיות מהפתרון')}}
+// a line of text from the user (a name)
+function askText(text,ph){return new Promise(res=>{$('#mText').textContent=text;const row=$('#mRow');row.innerHTML='';row.classList.remove('col');
+ const inp=document.createElement('input');inp.placeholder=ph||'';inp.autocomplete='off';inp.style.cssText='width:100%;font-size:17px;padding:8px;margin-bottom:8px;box-sizing:border-box';
+ const done=v=>{$('#modal').classList.remove('show');row.innerHTML='';res(v)};
+ const ok=document.createElement('button');ok.type='button';ok.className='btn pri';ok.textContent='שליחת הזמנה';ok.onclick=()=>{const v=inp.value.trim();if(v)done(v)};
+ const no=document.createElement('button');no.type='button';no.className='btn';no.textContent='ביטול';no.onclick=()=>done('');
+ inp.onkeydown=e=>{if(e.key==='Enter')ok.click()};const w=document.createElement('div');w.style.cssText='display:flex;flex-direction:column;gap:6px;width:100%';w.append(inp,ok,no);row.appendChild(w);
+ $('#modal').classList.add('show');setTimeout(()=>inp.focus(),50)})}
 (async()=>{me=(await idb.get('kv','me'))||(()=>{try{return JSON.parse(localStorage.getItem('tm-me'))}catch{return null}})();
  if(!me||!me.user){const u=meFromUrl();if(u){try{localStorage.setItem('tm-dev',u.dev)}catch{}await setMe(u);iconFirst=true}}// opened from the home-screen icon
  // the page's own address must carry the user (?me=…): "add to home screen" keeps the address the page was opened with,
@@ -1824,7 +1921,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.59';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.60';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;

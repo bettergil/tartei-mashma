@@ -573,6 +573,18 @@ var API_ = {
     return { added: added, failed: failed, errors: errors.slice(0, 5) };
   },
 
+  /** a puzzle that is in the shared cache but not in this user's library (solving together: the partner's puzzle) */
+  addLib: function (q) {
+    var d = load_(), p = d.puzzles[q.id];
+    if (!p) throw new Error('not found');
+    return withUser_(q.code, function (u) {
+      u.lib[q.id] = { id: q.id, title: p.title, pub: p.pub, author: p.author, date: p.date, dateLabel: p.dateLabel || '', kind: p.kind, thread: p.thread, images: p.images, pdf: p.pdf || '' };
+      u.deleted = u.deleted.filter(function (x) { return x !== q.id; });
+      if (u.seen.indexOf(q.id) < 0) u.seen.push(q.id);
+      return true;
+    });
+  },
+
   image: function (q) { return getImage(q.id); },
   answers: function (q) { return getAnswers(q.id, !!q.force); },
 
