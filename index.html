@@ -414,7 +414,7 @@ body:not(.cal) .scw:has(#calp){display:none}
    <h3>פתרון משותף</h3>
    <ul class="hlist">
     <li><b>הזמנה</b> – בתשבץ פתוח לוחצים <b>יחד</b> בסרגל ומקלידים את <b>קוד הפתרון המשותף</b> של החבר (5 ספרות; הוא מופיע אצלו ב⚙️ הגדרות). הקוד הזה לא מאפשר להיכנס לחשבון.</li>
-    <li><b>אישור</b> – אצל החבר קופצת הזמנה. אם לא אישר תוך 2 דקות היא פגה. אם התשבץ לא אצלו – הוא יכול להוריד אותו. אם כבר כתב בו – הלוח שלו מוחלף בלוח של המזמין (אחרי אישור).</li>
+    <li><b>אישור</b> – אצל החבר קופצת הזמנה. אם לא אישר תוך 5 דקות היא פגה. אם התשבץ לא אצלו – הוא יכול להוריד אותו. אם כבר כתב בו – הלוח שלו מוחלף בלוח של המזמין (אחרי אישור).</li>
     <li><b>צבעים</b> – האותיות שלך בכחול, של השותף באדום ומופיעות אצלך מיד. אותיות מהפתרון – בירוק אצל שניכם. כל אחד יכול לכתוב על כל אות או למחוק אותה, והשינוי מופיע גם אצל השני. הקלדה של אותה אות על אות אדומה לא משנה את הצבע.</li>
     <li><b>סיום</b> – לחיצה על <b>יחד</b> מפסיקה את השיתוף בכל שלב; כל אחד שומר את מה שנכתב, וכל האותיות הופכות לכחולות. השיתוף נשאר פעיל גם אם סוגרים את האפליקציה, והתשבץ מופיע ראשון בספרייה.</li>
     <li>שיתוף אחד בכל פעם, על תשבץ אחד, במצב הקלדה. שם השותף מופיע מתחת לכותרת התשבץ.</li>
@@ -447,7 +447,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let toastT;const toast=(m,strong)=>{const t=$('#toast');t.textContent=m;t.classList.toggle('strong',!!strong);clearTimeout(toastT);if(m)toastT=setTimeout(()=>{t.textContent='';t.classList.remove('strong')},strong?6500:3500)};
+let toastT;const toast=(m,strong)=>{const t=$('#toast');t.textContent=m;t.classList.toggle('strong',!!strong);clearTimeout(toastT);if(m)toastT=setTimeout(()=>{t.textContent='';t.classList.remove('strong')},strong>1?strong:strong?6500:3500)};// (a number above 1: how long it stays, in ms)
 /* ---------- storage: everything lives on the device (works offline) and syncs to the Google script when online ---------- */
 const API_URL='https://script.google.com/macros/s/AKfycbwJOYnYlXjuOZt3NFBVJWNp7RCw2-LP0iu8XAY_CmcxS9vPl97A-mc2T-EQOMezGs3T/exec';
 const idb=(()=>{let p;const mem={};const db=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('tartei',1);r.onupgradeneeded=()=>{['kv','img','ink','ans','q'].forEach(n=>r.result.createObjectStore(n))};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
@@ -1837,7 +1837,7 @@ async function start(){await load();netLine();await refresh();flushQ();if(iconFi
    s/<sid>/m           – the session: who, which puzzle, the inviter's calibration, state wait|ok|no|exp|end
    s/<sid>/c/<cell>    – each cell's letter, who wrote it, and whether it came from the solution */
 const FB_CFG={apiKey:"AIzaSyBEByHdORwfmy37OMupUAoingvaI3cfElA",authDomain:"tartei-mashma.firebaseapp.com",databaseURL:"https://tartei-mashma-default-rtdb.europe-west1.firebasedatabase.app",projectId:"tartei-mashma",storageBucket:"tartei-mashma.firebasestorage.app",messagingSenderId:"747849178091",appId:"1:747849178091:web:46623bc88ffb07633cd7ae"};
-const INV_MS=120000;// an invitation not answered within 2 minutes is gone
+const INV_MS=300000;// an invitation not answered within 5 minutes is gone
 let coopNet=false,coopDbg={in:0,out:0,poll:0,at:0},coopCode='',fbP=null,coop=null,coopL=false,coopSent={},coopPend={},coopOff=0,invOut=null;
 function fb(){return fbP||(fbP=(async()=>{const V='10.12.5',L=s=>new Promise((res,rej)=>{const e=document.createElement('script');e.src='https://www.gstatic.com/firebasejs/'+V+'/'+s;e.onload=res;e.onerror=rej;document.head.appendChild(e)});
  await L('firebase-app-compat.js');await L('firebase-auth-compat.js');await L('firebase-database-compat.js');
@@ -1878,11 +1878,11 @@ async function inviteSend(){if(!cur||!st)return;if(st.mode==='ink'){toast('פת�
  const meta=JSON.parse(JSON.stringify({title:cur.title||'',author:cur.author||'',pub:cur.pub||'',date:cur.date||''}));
  await db.ref('s/'+sid+'/m').set({a:me.user,b:name.trim(),pid:cur.id,st:'wait',t:firebase.database.ServerValue.TIMESTAMP,cal:g,meta});
  await db.ref('s/i-'+nk(name)+'/'+sid).set({from:me.user,pid:cur.id,title:cur.title||'',t:firebase.database.ServerValue.TIMESTAMP});
- const pid=cur.id,other=name.trim(),r=db.ref('s/'+sid+'/m/st');invOut={sid,other,r,pid};coopUI();toast('ההזמנה נשלחה ל'+other+' – ממתין לאישור (עד 2 דקות)',1);
+ const pid=cur.id,other=name.trim(),r=db.ref('s/'+sid+'/m/st');invOut={sid,other,r,pid};coopUI();toast('ההזמנה נשלחה ל'+other+' – ממתין לאישור (עד 5 דקות)',1);
  const tm=setTimeout(()=>{if(invOut&&invOut.sid===sid)inviteEnd('exp')},INV_MS);
  r.on('value',s=>{const v=s.val();if(v==='wait')return;r.off();clearTimeout(tm);db.ref('s/i-'+nk(other)+'/'+sid).remove();if(invOut&&invOut.sid===sid)invOut=null;coopUI();
   if(v==='ok'){coopStart(sid,pid,other,true);toast(other+' הצטרף! האותיות שלך בכחול, שלו באדום',1)}
-  else if(v==='no')toast(other+' לא אישר את ההזמנה',1);else if(v==='exp')toast('ההזמנה ל'+other+' פגה – לא אושרה תוך 2 דקות',1);else if(v==='cancel')toast('ההזמנה בוטלה')})}
+  else if(v==='no')toast(other+' לא אישר את ההזמנה',1);else if(v==='exp')toast('ההזמנה ל'+other+' פגה – לא אושרה תוך 5 דקות',1);else if(v==='cancel')toast('ההזמנה בוטלה')})}
 async function inviteEnd(v){if(!invOut)return;const o=invOut;try{const db=await fb();await db.ref('s/'+o.sid+'/m/st').transaction(x=>x==null||x==='wait'?v:undefined)}catch{}}
 // ---- the one invited
 var invSeen=new Set();
@@ -1951,7 +1951,7 @@ function coopApply(){if(!coopOn())return;const T=st;T.rev=T.rev||{};T.by=T.by||{
   if(T.letters[i]!==v.l||T.rev[i]){T.letters[i]=v.l;T.by[i]=1;delete T.rev[i];ch=true}delete coopPend[k]}
  // (what came in is not sent back)
  for(let i=0;i<T.rows*T.cols;i++)coopSent[i]=(T.letters[i]||'')+(T.rev[i]?'!':'');
- if(ch){save();if(imgOK)drawGrid();if(rv)toast(coop.other+' חשף אותיות מהפתרון')}}
+ if(ch){save();if(imgOK)drawGrid();if(rv)toast('💡 '+coop.other+' חשף אותיות מהפתרון (בירוק)',15000)}}
 // a line of text from the user (a name)
 function askText(text,ph){return new Promise(res=>{$('#mText').textContent=text;const row=$('#mRow');row.innerHTML='';row.classList.remove('col');
  const inp=document.createElement('input');inp.placeholder=ph||'';inp.autocomplete='off';inp.style.cssText='width:100%;font-size:17px;padding:8px;margin-bottom:8px;box-sizing:border-box';
