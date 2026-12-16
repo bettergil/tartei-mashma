@@ -651,7 +651,7 @@ function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;busyOff();kbTip
  const me=cur;if(!cur.hasImage){$('#noimg').hidden=false;return}
  toast('טוען תמונה…');getImg(cur.id).then(src=>{if(cur!==me)return;toast('');if(!src){$('#noimg').hidden=false;return}
   const im=$('#im');im.onload=async()=>{try{await im.decode()}catch{}if(cur!==me)return;$('#wrap').hidden=false;imgOK=true;
-   // (the picture is nudged into view first – on iPad/iPhone a few times – and only then are the grid and the clues
+   // (the picture is nudged into view first – once – and only then are the grid and the clues
    //  read: both wait for nudgeP)
    nudgeP=nudge(me);if(st.fresh)pendGrid=me.id;
    if(st.mode==='ink'){setMode('ink',true)}else{setMode('type',true);if(st.fresh)firstGrid(me,0)}layout();loadCuts()};im.src=src}).catch(()=>{toast(online()?'טעינת התמונה נכשלה':'התמונה של התשבץ הזה עוד לא נשמרה במכשיר');$('#noimg').hidden=false})}
@@ -679,8 +679,7 @@ function repaint(){const S=$('#stage'),W=$('#wrap');requestAnimationFrame(()=>{c
 const iOSlike=/iP(ad|hone|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 let nudgeP=Promise.resolve();
 async function nudge(me){const w=ms=>new Promise(r=>setTimeout(r,ms));
- for(const t of iOSlike?[0,250,500,700]:[0]){await w(t);if(cur!==me)return;repaint();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}
- await w(300)}
+ if(cur!==me)return;repaint();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}
 // (and again whenever the app comes back on screen with a puzzle open – the picture can go white in the background too)
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!cur||!document.body.classList.contains('solving'))return;repaint();if(iOSlike)for(const t of[400,1200,2500])setTimeout(()=>{if(cur&&document.body.classList.contains('solving'))repaint()},t)});
 function layout(){const w=$('#stage').clientWidth-24;$('#wrap').style.width=Math.round(w*zoom)+'px';fontSize();if(!pinch)drawGrid();sizeInk()}
