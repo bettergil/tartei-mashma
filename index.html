@@ -253,7 +253,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.62</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.63</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -728,7 +728,7 @@ function step(i,back){const C=st.cols,R=st.rows;let r=Math.floor(i/C),c=i%C;
  if(r<0||r>=R||c<0||c>=C||isB(r*C+c))return i;return r*C+c}
 // final letters are not used in the grid: ך ם ן ף ץ become כ מ נ פ צ
 const noFin=ch=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[ch]||ch);
-function typeCh(ch){if(sel<0||cal)return;ch=noFin(ch);if(showSol){toast('הסתירו את הפתרון כדי להמשיך לכתוב');return}if(!/^[א-תa-zA-Z0-9?]$/.test(ch))return;if(coopOn()&&st.rev&&st.rev[sel]){sel=step(sel,false);drawGrid();return}if(st.by)delete st.by[sel];if(st.rev)delete st.rev[sel];st.letters[sel]=ch;sel=step(sel,false);save();drawGrid()}
+function typeCh(ch){if(sel<0||cal)return;ch=noFin(ch);if(showSol){toast('הסתירו את הפתרון כדי להמשיך לכתוב');return}if(!/^[א-תa-zA-Z0-9?]$/.test(ch))return;if(coopOn()&&st.rev&&st.rev[sel]){sel=step(sel,false);drawGrid();return}if(st.by&&st.letters[sel]!==ch)delete st.by[sel];if(st.rev)delete st.rev[sel];st.letters[sel]=ch;sel=step(sel,false);save();drawGrid()}
 function bksp(){if(sel<0||cal||showSol)return;if(coopOn()&&st.rev&&st.rev[sel]){sel=step(sel,true);drawGrid();return}if(st.by)delete st.by[sel];if(st.letters[sel])st.letters[sel]='';else{sel=step(sel,true);st.letters[sel]=''}if(st.rev)delete st.rev[sel];save();drawGrid()}
 function move(dr,dc){const C=st.cols;let r=Math.floor(sel/C)+dr,c=sel%C+dc;while(r>=0&&r<st.rows&&c>=0&&c<C){if(!isB(r*C+c)){sel=r*C+c;autoDir(sel);break}r+=dr;c+=dc}drawGrid()}
 const key=$('#key');
@@ -1942,7 +1942,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.62';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.63';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
