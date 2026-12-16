@@ -254,7 +254,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.68</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.69</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -391,6 +391,7 @@ body:not(.cal) .scw:has(#calp){display:none}
     <li><b>עזרה</b> – הנורה בסרגל, או הכפתור "עזרה" שמתחת לחלון ההגדרה, פותחים תפריט עזרה (פירוט למטה). אותיות מהפתרון מופיעות בירוק.</li>
     <li><b>הגדרה</b> – כשבוחרים מילה בשלד, ההגדרה שלה מופיעה למעלה בחלון קטן, בדיוק כמו בעיתון. אפשר לגרור אותו למקום אחר, ולהגדיל או להקטין אותו בידית שבפינה השמאלית התחתונה; המקום והגודל נשמרים לכל תשבץ. ✕ מעלים אותו; בחירת מילה אחרת מציגה את ההגדרה שלה. הכפתור "עזרה" שמתחת לחלון פותח את תפריט העזרה למילה (בדיקה, רמז, פתרון).</li>
     <li>קו אדום קטן בין משבצות אומר שהתשובה היא כמה מילים, כמו (3,4). חסר קו או שהוא במקום הלא נכון? לחיצה ארוכה על משבצת מוסיפה קו אחריה (בכיוון ההקלדה), ולחיצה ארוכה נוספת מורידה אותו.</li>
+    <li><b>יחד</b> – פותרים תשבץ יחד עם חבר, כל אחד מהמכשיר שלו (פירוט למטה).</li>
     <li><b>עוד</b> – <b>סיימתי לפתור</b> (סימון התשבץ כפתור), <b>התחל מחדש</b> (מחיקת כל מה שכתבתם) ו<b>הסר מהמאגר</b>.</li>
    </ol>
   </section>
@@ -408,6 +409,16 @@ body:not(.cal) .scw:has(#calp){display:none}
   <section class="scard info">
    <h3>כמה מכשירים</h3>
    <p>נכנסים עם אותו שם. בפעם הראשונה במכשיר חדש מקלידים את קוד הסנכרון שמופיע בהגדרות במכשיר הראשון. ההתקדמות נשמרת גם בלי אינטרנט ומתעדכנת כשהחיבור חוזר.</p>
+  </section>
+  <section class="scard info">
+   <h3>פתרון משותף</h3>
+   <ul class="hlist">
+    <li><b>הזמנה</b> – בתשבץ פתוח לוחצים <b>יחד</b> בסרגל ומקלידים את <b>קוד הפתרון המשותף</b> של החבר (5 ספרות; הוא מופיע אצלו ב⚙️ הגדרות). הקוד הזה לא מאפשר להיכנס לחשבון.</li>
+    <li><b>אישור</b> – אצל החבר קופצת הזמנה. אם לא אישר תוך 2 דקות היא פגה. אם התשבץ לא אצלו – הוא יכול להוריד אותו. אם כבר כתב בו – הלוח שלו מוחלף בלוח של המזמין (אחרי אישור).</li>
+    <li><b>צבעים</b> – האותיות שלך בכחול, של השותף באדום ומופיעות אצלך מיד. אותיות מהפתרון – בירוק אצל שניכם, ונעולות. הקלדה של אותה אות על אות אדומה לא משנה את הצבע.</li>
+    <li><b>סיום</b> – לחיצה על <b>יחד</b> מפסיקה את השיתוף בכל שלב; כל אחד שומר את מה שנכתב, וכל האותיות הופכות לכחולות. השיתוף נשאר פעיל גם אם סוגרים את האפליקציה, והתשבץ מופיע ראשון בספרייה.</li>
+    <li>שיתוף אחד בכל פעם, על תשבץ אחד, במצב הקלדה. שם השותף מופיע מתחת לכותרת התשבץ.</li>
+   </ul>
   </section>
   <section class="scard info warn">
    <h3>זכויות יוצרים</h3>
@@ -533,11 +544,13 @@ function render(){
  const piles=new Map();list.forEach(p=>{const k=key(p);piles.has(k)||piles.set(k,[]);piles.get(k).push(p)});
  let keys=[...piles.keys()];if(group==='pub')paperSort(keys,k=>piles.get(k).length);else if(group!=='date')keys.sort((a,b)=>piles.get(b).length-piles.get(a).length||a.localeCompare(b,'he'));
  // the puzzle opened last (on any device) and not finished yet comes first, under "להמשיך"
- const lastId=Object.keys(prog).filter(id=>prog[id]?.opened&&!prog[id]?.done&&puzzles.some(p=>p.id===id)).sort((a,b)=>prog[b].opened-prog[a].opened)[0];
+ // (a puzzle solved together with someone right now comes first)
+ let coopId=null;try{coopId=(JSON.parse(localStorage.getItem('tm-coop'))||{}).pid}catch{}
+ const lastId=coopId&&puzzles.some(p=>p.id===coopId)&&!prog[coopId]?.done?coopId:Object.keys(prog).filter(id=>prog[id]?.opened&&!prog[id]?.done&&puzzles.some(p=>p.id===id)).sort((a,b)=>prog[b].opened-prog[a].opened)[0];
  const cardH=p=>{const g=progress(p);const t=thumbs[p.id];return `<div class="card${g.done?' done':''}" role="button" tabindex="0" data-id="${esc(p.id)}"><div class="thumb" data-t="${esc(p.id)}" ${t?`style="background-image:url('${t}')"`:''}>${t?'':p.hasImage?'':'אין תמונה'}</div><button type="button" class="del" data-del="${esc(p.id)}" aria-label="מחיקה">${icon('trash')}</button><div class="cb"><b>${esc(p.title)}</b><div class="m">${esc(group==='author'?(pubL(p.pub)||''):p.author||'')} · ${esc(p.dateLabel||fmt(p.date))}</div><div class="prog"><span class="bar"><i style="width:${g.pct}%"></i></span><span>${g.txt}</span></div></div></div>`};
  let hide='';try{hide=localStorage.getItem('tm-nolast')||''}catch{}
- const lastP=lastId&&!q&&hide!==lastId+':'+prog[lastId].opened&&puzzles.find(p=>p.id===lastId);
- $('#lib').innerHTML=(lastP?`<section class="pile last"><h2>להמשיך מאיפה שהפסקתם<button type="button" class="nolast" data-nolast="${esc(lastP.id)}">לא מעוניין</button></h2><div class="cards">${cardH(lastP)}</div></section>`:'')+keys.map(k=>{const ps=piles.get(k);return `<section class="pile"><h2>${esc(group==='date'?dayName(k):k)}<span class="chip">${ps.length}</span></h2><div class="cards">${ps.map(cardH).join('')}</div></section>`}).join(''); loadThumbs(list)}
+ const lastP=lastId&&!q&&(lastId===coopId||hide!==lastId+':'+(prog[lastId]?.opened||''))&&puzzles.find(p=>p.id===lastId);
+ $('#lib').innerHTML=(lastP?`<section class="pile last"><h2>${lastP.id===coopId?'👥 פותרים יחד':'להמשיך מאיפה שהפסקתם'}<button type="button" class="nolast" data-nolast="${esc(lastP.id)}">לא מעוניין</button></h2><div class="cards">${cardH(lastP)}</div></section>`:'')+keys.map(k=>{const ps=piles.get(k);return `<section class="pile"><h2>${esc(group==='date'?dayName(k):k)}<span class="chip">${ps.length}</span></h2><div class="cards">${ps.map(cardH).join('')}</div></section>`}).join(''); loadThumbs(list)}
 let thumbBusy=false;async function loadThumbs(list){if(thumbBusy)return;const need=list.filter(p=>!(p.id in thumbs)).map(p=>p.id);if(!need.length)return;thumbBusy=true;
  for(let i=0;i<need.length;i+=6){const part=need.slice(i,i+6);try{const r=await run('getThumbs',part);part.forEach(id=>{thumbs[id]=r[id]||'';const el=$(`.thumb[data-t="${CSS.escape(id)}"]`);if(el&&r[id])el.style.backgroundImage=`url('${r[id]}')`})}catch{break}}
  thumbBusy=false}
@@ -1908,7 +1921,8 @@ async function coopStart(sid,pid,other,fresh){const db=await fb();if(coop)coopSt
 // the "יחד" button: invite, cancel the invitation, or end the session; the partner's name under the title
 $('#coopB').onclick=async()=>{if(coopOn()){if(await confirmOk('להפסיק לפתור יחד עם '+coop.other+'? כל אחד שומר את מה שנכתב עד עכשיו.')){coopStop(true);toast('הפתרון המשותף הסתיים')}}
  else if(invOut){if(await confirmOk('לבטל את ההזמנה ל'+invOut.other+'?'))inviteEnd('cancel')}else inviteSend()};
-function coopUI(){const on=coopOn(),w=!!(invOut&&cur&&invOut.pid===cur.id);$('#sCo').hidden=!on&&!w;$('#sCo').textContent=on?'👥 פותרים יחד עם '+coop.other:w?'⏳ ממתין לאישור של '+invOut.other+'…':'';$('#coopB').classList.toggle('on',on||w)}
+function coopUI(){if(coopUI.k!==(coop&&coop.pid)){coopUI.k=coop&&coop.pid;if(!document.body.classList.contains('solving'))try{render()}catch{}}
+ const on=coopOn(),w=!!(invOut&&cur&&invOut.pid===cur.id);$('#sCo').hidden=!on&&!w;$('#sCo').textContent=on?'👥 פותרים יחד עם '+coop.other:w?'⏳ ממתין לאישור של '+invOut.other+'…':'';$('#coopB').classList.toggle('on',on||w)}
 setInterval(coopUI,1000);
 function coopStop(tell){if(!coop)return;const c=coop;coop=null;coopSave();coopUI();
  // (once it is over, every letter on the board is this side's own: the partner's red ones turn blue, for good)
@@ -1952,7 +1966,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.68';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.69';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
