@@ -254,7 +254,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.67</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.68</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1917,16 +1917,13 @@ function coopStop(tell){if(!coop)return;const c=coop;coop=null;coopSave();coopUI
 function coopPush(){if(!coopOn())return;const R=st.rows,C=st.cols,up={},init=coop.ini;coop.ini=false;
  for(let i=0;i<R*C;i++){const l=st.letters[i]||'',rv=!!(st.rev&&st.rev[i]),k=l+(rv?'!':'');if((coopSent[i]||'')===k)continue;coopSent[i]=k;up[i]={l,by:me.user,rv:rv?1:0,...(init===true?{i:1}:{}),t:firebase.database.ServerValue.TIMESTAMP}}
  if(Object.keys(up).length)coop.ref.child('c').update(up).catch(e=>console.warn('coop push',e))}
-// the other side's letters show once they make a whole word (letters from the solution at once, in green)
+// the other side's letters show at once (letters from the solution in green)
 function coopApply(){if(!coopOn())return;const T=st;T.rev=T.rev||{};T.by=T.by||{};let ch=false,rv=false;
- const val=j=>coopPend[j]&&coopPend[j].l||T.letters[j];
  for(const k of Object.keys(coopPend)){const i=+k,v=coopPend[k];if(!v)continue;if(i>=T.rows*T.cols||isB(i)){delete coopPend[k];continue}
   if(v.rv){if(v.l&&(T.letters[i]!==v.l||!T.rev[i])){T.letters[i]=v.l;T.rev[i]=1;delete T.by[i];ch=rv=true}delete coopPend[k];continue}
   if(!v.l){if(T.by[i]&&!T.rev[i]){T.letters[i]='';delete T.by[i];ch=true}delete coopPend[k];continue}
-  if(v.i){if(T.letters[i]!==v.l&&!T.rev[i]){T.letters[i]=v.l;T.by[i]=1;ch=true}delete coopPend[k];continue}
-  const full=['h','v'].some(d=>{const w=wordOf(i,d);return w.length>1&&w.every(j=>val(j))});if(!full)continue;
-  for(const d of['h','v']){const w=wordOf(i,d);if(w.length<2||!w.every(j=>val(j)))continue;
-   w.forEach(j=>{const p=coopPend[j];if(!p||p.rv||!p.l)return;if(T.letters[j]!==p.l&&!T.rev[j]){T.letters[j]=p.l;T.by[j]=1;ch=true}delete coopPend[j]})}}
+  // (every letter shows as soon as it is written – the whole-word wait was dropped)
+  if(T.letters[i]!==v.l&&!T.rev[i]){T.letters[i]=v.l;T.by[i]=1;ch=true}delete coopPend[k]}
  // (what came in is not sent back)
  for(let i=0;i<T.rows*T.cols;i++)coopSent[i]=(T.letters[i]||'')+(T.rev[i]?'!':'');
  if(ch){save();if(imgOK)drawGrid();if(rv)toast(coop.other+' חשף אותיות מהפתרון')}}
@@ -1955,7 +1952,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.67';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.68';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
