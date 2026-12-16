@@ -653,7 +653,7 @@ function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;busyOff();kbTip
   const im=$('#im');im.onload=async()=>{try{await im.decode()}catch{}if(cur!==me)return;$('#wrap').hidden=false;imgOK=true;
    if(st.mode==='ink'){setMode('ink',true)}else{setMode('type',true);if(st.fresh){pendGrid=me.id;firstGrid(me,0)}}layout();loadCuts();repaint();
     // (a big picture may still be decoding: nudge again once it is ready, and once more a little later)
-    (im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{if(cur===me){repaint();setTimeout(()=>{if(cur===me)repaint()},1200)}})};im.src=src}).catch(()=>{toast(online()?'טעינת התמונה נכשלה':'התמונה של התשבץ הזה עוד לא נשמרה במכשיר');$('#noimg').hidden=false})}
+    (im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{if(cur===me){repaint();for(const t of iOSlike?[400,1200,2500,4000]:[1200])setTimeout(()=>{if(cur===me&&document.body.classList.contains('solving'))repaint()},t)}})};im.src=src}).catch(()=>{toast(online()?'טעינת התמונה נכשלה':'התמונה של התשבץ הזה עוד לא נשמרה במכשיר');$('#noimg').hidden=false})}
 $('#back').onclick=()=>{busyOff();if(cur&&st){st.opened=Date.now();save()}flush();flushInk();document.body.classList.remove('solving','inkmode');fitSolver();render()};
 // the first look for the grid of a new puzzle; when the picture cannot be read yet (iPad, a big picture just loaded)
 // it tries again a little later instead of giving up
@@ -669,8 +669,13 @@ function firstGrid(me,n,sig){if(cur!==me||pendGrid!==me.id)return;
  if((!P||g!==sig)&&n<20){setTimeout(()=>firstGrid(me,n+1,g),350);return}st.fresh=false;gridBusy(()=>{try{autoGrid(true);drawGrid()}finally{pendGrid=null}})}
 // (if the puzzle was left meanwhile, the cover goes with it)
 // iPad Safari sometimes leaves a just-shown picture unpainted (white) until the page is touched: nudge it to paint
-function repaint(){const S=$('#stage'),W=$('#wrap');requestAnimationFrame(()=>{W.style.transform='translateZ(0)';S.scrollTop+=1;
- requestAnimationFrame(()=>{W.style.transform='';S.scrollTop-=1;setTimeout(()=>{W.style.opacity='.999';requestAnimationFrame(()=>{W.style.opacity=''})},250)})})}
+// – the way a finger does it: a 1-pixel scroll (up when the page is at its very bottom, where down does nothing) and a
+// 1-pixel change of size (what a zoom does), undone in the next frame; too small to be seen
+function repaint(){const S=$('#stage'),W=$('#wrap');requestAnimationFrame(()=>{const end=S.scrollTop+S.clientHeight>=S.scrollHeight-2,d=end?-1:1,w0=W.style.width;
+ W.style.transform='translateZ(0)';S.scrollTop+=d;W.style.width=(W.getBoundingClientRect().width+1)+'px';
+ requestAnimationFrame(()=>{W.style.transform='';S.scrollTop-=d;W.style.width=w0;setTimeout(()=>{W.style.opacity='.999';requestAnimationFrame(()=>{W.style.opacity=''})},250)})})}
+// (on iPad and iPhone the nudge is repeated a few times while the picture settles)
+const iOSlike=/iP(ad|hone|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 function layout(){const w=$('#stage').clientWidth-24;$('#wrap').style.width=Math.round(w*zoom)+'px';fontSize();if(!pinch)drawGrid();sizeInk()}
 function fontSize(){if(!st)return;$('#ov').style.fontSize=Math.max(5,$('#wrap').clientWidth*st.box[2]/st.cols*.6)+'px'}
 new ResizeObserver(()=>{if(cur)layout()}).observe($('#stage'));
@@ -1951,7 +1956,7 @@ function coopApply(){if(!coopOn())return;const T=st;T.rev=T.rev||{};T.by=T.by||{
   if(T.letters[i]!==v.l||T.rev[i]){T.letters[i]=v.l;T.by[i]=1;delete T.rev[i];ch=true}delete coopPend[k]}
  // (what came in is not sent back)
  for(let i=0;i<T.rows*T.cols;i++)coopSent[i]=(T.letters[i]||'')+(T.rev[i]?'!':'');
- if(ch){save();if(imgOK)drawGrid();if(rv)toast('💡 '+coop.other+' חשף אותיות מהפתרון (בירוק)',15000)}}
+ if(ch){save();if(imgOK)drawGrid();if(rv)toast('💡 '+coop.other+' חשף אותיות מהפתרון (בירוק)',10000)}}
 // a line of text from the user (a name)
 function askText(text,ph){return new Promise(res=>{$('#mText').textContent=text;const row=$('#mRow');row.innerHTML='';row.classList.remove('col');
  const inp=document.createElement('input');inp.placeholder=ph||'';inp.autocomplete='off';inp.style.cssText='width:100%;font-size:17px;padding:8px;margin-bottom:8px;box-sizing:border-box';
