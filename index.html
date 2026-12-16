@@ -254,7 +254,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.65</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.66</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1910,7 +1910,9 @@ $('#coopB').onclick=async()=>{if(coopOn()){if(await confirmOk('להפסיק לפ
  else if(invOut){if(await confirmOk('לבטל את ההזמנה ל'+invOut.other+'?'))inviteEnd('cancel')}else inviteSend()};
 function coopUI(){const on=coopOn(),w=!!(invOut&&cur&&invOut.pid===cur.id);$('#sCo').hidden=!on&&!w;$('#sCo').textContent=on?'👥 פותרים יחד עם '+coop.other:w?'⏳ ממתין לאישור של '+invOut.other+'…':'';$('#coopB').classList.toggle('on',on||w)}
 setInterval(coopUI,1000);
-function coopStop(tell){if(!coop)return;const c=coop;coop=null;coopSave();coopUI();try{c.off&&c.off();if(tell)c.ref.child('m/st').set('end')}catch{}if(cur&&imgOK)drawGrid()}
+function coopStop(tell){if(!coop)return;const c=coop;coop=null;coopSave();coopUI();
+ // (once it is over, every letter on the board is this side's own: the partner's red ones turn blue, for good)
+ if(cur&&cur.id===c.pid&&st){st.by={};save()}else if(prog[c.pid]){prog[c.pid].by={};idb.set('kv','prog',prog).catch(()=>{})}try{c.off&&c.off();if(tell)c.ref.child('m/st').set('end')}catch{}if(cur&&imgOK)drawGrid()}
 // this side's changes go out cell by cell
 function coopPush(){if(!coopOn())return;const R=st.rows,C=st.cols,up={},init=coop.ini;coop.ini=false;
  for(let i=0;i<R*C;i++){const l=st.letters[i]||'',rv=!!(st.rev&&st.rev[i]),k=l+(rv?'!':'');if((coopSent[i]||'')===k)continue;coopSent[i]=k;up[i]={l,by:me.user,rv:rv?1:0,...(init===true?{i:1}:{}),t:firebase.database.ServerValue.TIMESTAMP}}
@@ -1953,7 +1955,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.65';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.66';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
