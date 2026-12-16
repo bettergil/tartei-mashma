@@ -254,7 +254,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.69</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.70</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -415,7 +415,7 @@ body:not(.cal) .scw:has(#calp){display:none}
    <ul class="hlist">
     <li><b>הזמנה</b> – בתשבץ פתוח לוחצים <b>יחד</b> בסרגל ומקלידים את <b>קוד הפתרון המשותף</b> של החבר (5 ספרות; הוא מופיע אצלו ב⚙️ הגדרות). הקוד הזה לא מאפשר להיכנס לחשבון.</li>
     <li><b>אישור</b> – אצל החבר קופצת הזמנה. אם לא אישר תוך 2 דקות היא פגה. אם התשבץ לא אצלו – הוא יכול להוריד אותו. אם כבר כתב בו – הלוח שלו מוחלף בלוח של המזמין (אחרי אישור).</li>
-    <li><b>צבעים</b> – האותיות שלך בכחול, של השותף באדום ומופיעות אצלך מיד. אותיות מהפתרון – בירוק אצל שניכם, ונעולות. הקלדה של אותה אות על אות אדומה לא משנה את הצבע.</li>
+    <li><b>צבעים</b> – האותיות שלך בכחול, של השותף באדום ומופיעות אצלך מיד. אותיות מהפתרון – בירוק אצל שניכם. כל אחד יכול לכתוב על כל אות או למחוק אותה, והשינוי מופיע גם אצל השני. הקלדה של אותה אות על אות אדומה לא משנה את הצבע.</li>
     <li><b>סיום</b> – לחיצה על <b>יחד</b> מפסיקה את השיתוף בכל שלב; כל אחד שומר את מה שנכתב, וכל האותיות הופכות לכחולות. השיתוף נשאר פעיל גם אם סוגרים את האפליקציה, והתשבץ מופיע ראשון בספרייה.</li>
     <li>שיתוף אחד בכל פעם, על תשבץ אחד, במצב הקלדה. שם השותף מופיע מתחת לכותרת התשבץ.</li>
    </ul>
@@ -743,8 +743,8 @@ function step(i,back){const C=st.cols,R=st.rows;let r=Math.floor(i/C),c=i%C;
  if(r<0||r>=R||c<0||c>=C||isB(r*C+c))return i;return r*C+c}
 // final letters are not used in the grid: ך ם ן ף ץ become כ מ נ פ צ
 const noFin=ch=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[ch]||ch);
-function typeCh(ch){if(sel<0||cal)return;ch=noFin(ch);if(showSol){toast('הסתירו את הפתרון כדי להמשיך לכתוב');return}if(!/^[א-תa-zA-Z0-9?]$/.test(ch))return;if(coopOn()&&st.rev&&st.rev[sel]){sel=step(sel,false);drawGrid();return}if(st.by&&st.letters[sel]!==ch)delete st.by[sel];if(st.rev)delete st.rev[sel];st.letters[sel]=ch;sel=step(sel,false);save();drawGrid()}
-function bksp(){if(sel<0||cal||showSol)return;if(coopOn()&&st.rev&&st.rev[sel]){sel=step(sel,true);drawGrid();return}if(st.by)delete st.by[sel];if(st.letters[sel])st.letters[sel]='';else{sel=step(sel,true);st.letters[sel]=''}if(st.rev)delete st.rev[sel];save();drawGrid()}
+function typeCh(ch){if(sel<0||cal)return;ch=noFin(ch);if(showSol){toast('הסתירו את הפתרון כדי להמשיך לכתוב');return}if(!/^[א-תa-zA-Z0-9?]$/.test(ch))return;if(st.by&&st.letters[sel]!==ch)delete st.by[sel];if(st.rev)delete st.rev[sel];st.letters[sel]=ch;sel=step(sel,false);save();drawGrid()}
+function bksp(){if(sel<0||cal||showSol)return;if(st.by)delete st.by[sel];if(st.letters[sel])st.letters[sel]='';else{sel=step(sel,true);st.letters[sel]=''}if(st.rev)delete st.rev[sel];save();drawGrid()}
 function move(dr,dc){const C=st.cols;let r=Math.floor(sel/C)+dr,c=sel%C+dc;while(r>=0&&r<st.rows&&c>=0&&c<C){if(!isB(r*C+c)){sel=r*C+c;autoDir(sel);break}r+=dr;c+=dc}drawGrid()}
 const key=$('#key');
 key.addEventListener('beforeinput',e=>{e.preventDefault();if(e.inputType==='insertText'&&e.data)[...e.data].forEach(typeCh);else if(e.inputType.startsWith('delete'))bksp()});
@@ -1926,7 +1926,7 @@ $('#coopB').onclick=async()=>{if(coopOn()){if(await confirmOk('להפסיק לפ
 // (a safety net: every few seconds the board is read again, and what the other side wrote that is not here yet is
 //  shown – a missed update does not wait for the next time the puzzle is opened)
 setInterval(async()=>{if(!coopOn()||document.hidden||coopPoll)return;const sid=coop.sid;coopPoll=1;try{const sv=(await coop.ref.child('c').once('value')).val()||{};if(!coopOn()||coop.sid!==sid)return;coopDbg.poll++;
- let n=0;for(const k in sv){const v=sv[k];if(!v||v.by===coopMe())continue;const l=st.letters[+k]||'';if(v.rv?(l!==v.l||!st.rev?.[+k]):l!==(v.l||'')){coopPend[+k]=v;n++}}if(n)coopApply()}catch(e){console.warn('coop poll',e)}finally{coopPoll=0}},4000);let coopPoll=0;
+ let n=0;for(const k in sv){const v=sv[k];if(!v||v.by===coopMe())continue;const l=st.letters[+k]||'';if(v.rv?(l!==v.l||!st.rev?.[+k]):(l!==(v.l||'')||(v.l&&st.rev?.[+k]))){coopPend[+k]=v;n++}}if(n)coopApply()}catch(e){console.warn('coop poll',e)}finally{coopPoll=0}},4000);let coopPoll=0;
 // (a tap on the partner's line shows how the connection is doing)
 $('#sCo').onclick=()=>{if(!coop)return;toast(`חיבור: ${coopNet?'מחובר':'מנותק'} · התקבלו ${coopDbg.in} · נשלחו ${coopDbg.out} · בדיקות ${coopDbg.poll}`+(coopDbg.at?` · אחרון לפני ${Math.round((Date.now()-coopDbg.at)/1000)} ש'`:''),1)};
 function coopUI(){if(coopUI.k!==(coop&&coop.pid)){coopUI.k=coop&&coop.pid;if(!document.body.classList.contains('solving'))try{render()}catch{}}
@@ -1943,9 +1943,10 @@ function coopPush(){if(!coopOn())return;const R=st.rows,C=st.cols,up={},init=coo
 function coopApply(){if(!coopOn())return;const T=st;T.rev=T.rev||{};T.by=T.by||{};let ch=false,rv=false;
  for(const k of Object.keys(coopPend)){const i=+k,v=coopPend[k];if(!v)continue;if(i>=T.rows*T.cols||isB(i)){delete coopPend[k];continue}
   if(v.rv){if(v.l&&(T.letters[i]!==v.l||!T.rev[i])){T.letters[i]=v.l;T.rev[i]=1;delete T.by[i];ch=rv=true}delete coopPend[k];continue}
-  if(!v.l){if(T.by[i]&&!T.rev[i]){T.letters[i]='';delete T.by[i];ch=true}delete coopPend[k];continue}
+  // (a letter the other side deleted – theirs, this side's or one from the solution – goes here too)
+  if(!v.l){if(T.letters[i]){T.letters[i]='';delete T.by[i];delete T.rev[i];ch=true}delete coopPend[k];continue}
   // (every letter shows as soon as it is written – the whole-word wait was dropped)
-  if(T.letters[i]!==v.l&&!T.rev[i]){T.letters[i]=v.l;T.by[i]=1;ch=true}delete coopPend[k]}
+  if(T.letters[i]!==v.l||T.rev[i]){T.letters[i]=v.l;T.by[i]=1;delete T.rev[i];ch=true}delete coopPend[k]}
  // (what came in is not sent back)
  for(let i=0;i<T.rows*T.cols;i++)coopSent[i]=(T.letters[i]||'')+(T.rev[i]?'!':'');
  if(ch){save();if(imgOK)drawGrid();if(rv)toast(coop.other+' חשף אותיות מהפתרון')}}
@@ -1974,7 +1975,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.69';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.70';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
