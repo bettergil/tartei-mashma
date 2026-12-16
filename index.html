@@ -1836,11 +1836,11 @@ async function start(){await load();netLine();await refresh();flushQ();if(iconFi
    s/<sid>/c/<cell>    – each cell's letter, who wrote it, and whether it came from the solution */
 const FB_CFG={apiKey:"AIzaSyBEByHdORwfmy37OMupUAoingvaI3cfElA",authDomain:"tartei-mashma.firebaseapp.com",databaseURL:"https://tartei-mashma-default-rtdb.europe-west1.firebasedatabase.app",projectId:"tartei-mashma",storageBucket:"tartei-mashma.firebasestorage.app",messagingSenderId:"747849178091",appId:"1:747849178091:web:46623bc88ffb07633cd7ae"};
 const INV_MS=120000;// an invitation not answered within 2 minutes is gone
-let coopCode='',fbP=null,coop=null,coopL=false,coopSent={},coopPend={},coopOff=0,invOut=null;
+let coopNet=false,coopDbg={in:0,out:0,poll:0,at:0},coopCode='',fbP=null,coop=null,coopL=false,coopSent={},coopPend={},coopOff=0,invOut=null;
 function fb(){return fbP||(fbP=(async()=>{const V='10.12.5',L=s=>new Promise((res,rej)=>{const e=document.createElement('script');e.src='https://www.gstatic.com/firebasejs/'+V+'/'+s;e.onload=res;e.onerror=rej;document.head.appendChild(e)});
  await L('firebase-app-compat.js');await L('firebase-auth-compat.js');await L('firebase-database-compat.js');
  if(!firebase.apps.length)firebase.initializeApp(FB_CFG);await firebase.auth().signInAnonymously();const db=firebase.database();
- db.ref('.info/serverTimeOffset').on('value',s=>{coopOff=s.val()||0});return db})().catch(e=>{fbP=null;throw e}))}
+ db.ref('.info/serverTimeOffset').on('value',s=>{coopOff=s.val()||0});db.ref('.info/connected').on('value',s=>{coopNet=!!s.val()});return db})().catch(e=>{fbP=null;throw e}))}
 const nk=s=>encodeURIComponent(String(s||'').trim()).replace(/\./g,'%2E');
 // (each letter carries the device that wrote it: the same name on two devices is still two sides)
 const coopMe=()=>(me&&me.user||'')+'|'+devId();
@@ -1864,7 +1864,7 @@ async function coopListen(){if(coopL||!me||!me.reg||!me.user||!online())return;c
 // (started a moment after the app opens; tried again soon if that failed, and at once when the app comes back on
 //  screen – a phone puts it to sleep in the background)
 setTimeout(()=>coopListen(),1500);setInterval(()=>{if(document.hidden)return;if(!coopL)coopListen();else coopUser()},5000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!coopL)coopListen();else{coopUser();try{firebase.database().goOnline()}catch{}}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!coopL)coopListen();else{coopUser();try{const d=firebase.database();d.goOffline();d.goOnline()}catch{}}});
 // ---- the inviter
 async function inviteSend(){if(!cur||!st)return;if(st.mode==='ink'){toast('פתרון משותף עובד רק במצב הקלדה');return}if(!online()){toast('אין חיבור לאינטרנט');return}
  const code=(await askText('קוד הפתרון המשותף של מי שמזמינים (הוא מופיע אצלו ב⚙️ הגדרות):','קוד (5 ספרות)')).replace(/\D/g,'');if(!code)return;
@@ -1916,15 +1916,21 @@ async function coopStart(sid,pid,other,fresh){const db=await fb();if(coop)coopSt
  const S=cur&&cur.id===pid?st:prog[pid]||{},L=S.letters||[];
  if(!fresh){const sv=(await coop.ref.child('c').once('value')).val()||{};L.forEach((l,i)=>{coopSent[i]=(l||'')+(S.rev?.[i]?'!':'')});
   for(const k in sv){const v=sv[k];if(v&&v.by===coopMe())coopSent[k]=(v.l||'')+(v.rv?'!':'')}}
- const c=coop.ref.child('c'),on=s=>{const v=s.val();if(!v||v.by===coopMe())return;coopPend[+s.key]=v;clearTimeout(coopApply.t);coopApply.t=setTimeout(coopApply,60)};
+ const c=coop.ref.child('c'),on=s=>{const v=s.val();coopDbg.in++;coopDbg.at=Date.now();if(!v||v.by===coopMe())return;coopPend[+s.key]=v;clearTimeout(coopApply.t);coopApply.t=setTimeout(coopApply,60)};
  c.on('child_added',on);c.on('child_changed',on);const R=coop.ref;coop.off=()=>{c.off('child_added',on);c.off('child_changed',on);R.child('m/st').off()};
  coop.ref.child('m/st').on('value',s=>{const v=s.val();if(coop&&coop.sid===sid&&v&&v!=='ok'&&v!=='wait'){coopStop(false);toast(other+' סיים את הפתרון המשותף',1)}});
  coop.ini=fresh;if(cur&&cur.id===pid){coopPush();if(imgOK)drawGrid()}coopUI()}
 // the "יחד" button: invite, cancel the invitation, or end the session; the partner's name under the title
 $('#coopB').onclick=async()=>{if(coopOn()){if(await confirmOk('להפסיק לפתור יחד עם '+coop.other+'? כל אחד שומר את מה שנכתב עד עכשיו.')){coopStop(true);toast('הפתרון המשותף הסתיים')}}
  else if(invOut){if(await confirmOk('לבטל את ההזמנה ל'+invOut.other+'?'))inviteEnd('cancel')}else inviteSend()};
+// (a safety net: every few seconds the board is read again, and what the other side wrote that is not here yet is
+//  shown – a missed update does not wait for the next time the puzzle is opened)
+setInterval(async()=>{if(!coopOn()||document.hidden||coopPoll)return;const sid=coop.sid;coopPoll=1;try{const sv=(await coop.ref.child('c').once('value')).val()||{};if(!coopOn()||coop.sid!==sid)return;coopDbg.poll++;
+ let n=0;for(const k in sv){const v=sv[k];if(!v||v.by===coopMe())continue;const l=st.letters[+k]||'';if(v.rv?(l!==v.l||!st.rev?.[+k]):l!==(v.l||'')){coopPend[+k]=v;n++}}if(n)coopApply()}catch(e){console.warn('coop poll',e)}finally{coopPoll=0}},4000);let coopPoll=0;
+// (a tap on the partner's line shows how the connection is doing)
+$('#sCo').onclick=()=>{if(!coop)return;toast(`חיבור: ${coopNet?'מחובר':'מנותק'} · התקבלו ${coopDbg.in} · נשלחו ${coopDbg.out} · בדיקות ${coopDbg.poll}`+(coopDbg.at?` · אחרון לפני ${Math.round((Date.now()-coopDbg.at)/1000)} ש'`:''),1)};
 function coopUI(){if(coopUI.k!==(coop&&coop.pid)){coopUI.k=coop&&coop.pid;if(!document.body.classList.contains('solving'))try{render()}catch{}}
- const on=coopOn(),w=!!(invOut&&cur&&invOut.pid===cur.id);$('#sCo').hidden=!on&&!w;$('#sCo').textContent=on?'👥 פותרים יחד עם '+coop.other:w?'⏳ ממתין לאישור של '+invOut.other+'…':'';$('#coopB').classList.toggle('on',on||w)}
+ const on=coopOn(),w=!!(invOut&&cur&&invOut.pid===cur.id);$('#sCo').hidden=!on&&!w;$('#sCo').textContent=on?'👥 פותרים יחד עם '+coop.other+(coopNet?'':' · ⚠️ אין חיבור'):w?'⏳ ממתין לאישור של '+invOut.other+'…':'';$('#coopB').classList.toggle('on',on||w)}
 setInterval(coopUI,1000);
 function coopStop(tell){if(!coop)return;const c=coop;coop=null;coopSave();coopUI();
  // (once it is over, every letter on the board is this side's own: the partner's red ones turn blue, for good)
@@ -1932,7 +1938,7 @@ function coopStop(tell){if(!coop)return;const c=coop;coop=null;coopSave();coopUI
 // this side's changes go out cell by cell
 function coopPush(){if(!coopOn())return;const R=st.rows,C=st.cols,up={},init=coop.ini;coop.ini=false;
  for(let i=0;i<R*C;i++){const l=st.letters[i]||'',rv=!!(st.rev&&st.rev[i]),k=l+(rv?'!':'');if((coopSent[i]||'')===k)continue;coopSent[i]=k;up[i]={l,by:coopMe(),rv:rv?1:0,...(init===true?{i:1}:{}),t:firebase.database.ServerValue.TIMESTAMP}}
- if(Object.keys(up).length)coop.ref.child('c').update(up).catch(e=>console.warn('coop push',e))}
+ if(Object.keys(up).length){coopDbg.out++;coop.ref.child('c').update(up).catch(e=>console.warn('coop push',e))}}
 // the other side's letters show at once (letters from the solution in green)
 function coopApply(){if(!coopOn())return;const T=st;T.rev=T.rev||{};T.by=T.by||{};let ch=false,rv=false;
  for(const k of Object.keys(coopPend)){const i=+k,v=coopPend[k];if(!v)continue;if(i>=T.rows*T.cols||isB(i)){delete coopPend[k];continue}
