@@ -751,7 +751,9 @@ key.addEventListener('beforeinput',e=>{e.preventDefault();if(e.inputType==='inse
 key.addEventListener('input',()=>{const v=key.value;key.value='';[...v].forEach(typeCh)});
 key.addEventListener('keydown',e=>{const m={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];
  if(m){e.preventDefault();move(...m)}else if(e.key==='Backspace'&&!e.isComposing&&!key.value){e.preventDefault();bksp()}else if(e.key===' '){e.preventDefault();dir=dir==='h'?'v':'h';drawGrid()}});
-$('#clrB').onclick=async()=>{if(!await confirmOk('להתחיל מחדש? כל מה שכתבת בתשבץ הזה יימחק.'))return;showSol=false;$('#solB').classList.remove('on');// everything goes, in both modes: the pen strokes and the typed or revealed letters
+$('#clrB').onclick=async()=>{// (not while solving together: the board would be wiped on one side only)
+ if(coopOn()){toast('אי אפשר להתחיל מחדש בזמן פתרון משותף. קודם מפסיקים את השיתוף בכפתור "יחד".',1);return}
+ if(!await confirmOk('להתחיל מחדש? כל מה שכתבת בתשבץ הזה יימחק.'))return;showSol=false;$('#solB').classList.remove('on');// everything goes, in both modes: the pen strokes and the typed or revealed letters
  if(inkFor!==cur.id){ink={s:[]};inkUndo=[];inkFor=cur.id}else if(ink.s.length)pushUndo();ink.s=[];drawInk();saveInk();st.letters=[];st.rev={};st.done=false;$('#moreB').classList.remove('on');$('#doneB').classList.remove('on');save();drawGrid()};
 $('#doneB').onclick=()=>{st.done=!st.done;$('#doneB').classList.toggle('on',st.done);$('#moreB').classList.toggle('on',st.done);save();if(st.done)toast('כל הכבוד!')};
 // נפתר, ניקוי and מחיקה live in one menu
