@@ -253,7 +253,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.61</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.62</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1861,7 +1861,7 @@ async function inviteSend(){if(!cur||!st)return;if(st.mode==='ink'){toast('פת�
  r.on('value',s=>{const v=s.val();if(v==='wait')return;r.off();clearTimeout(tm);db.ref('s/i-'+nk(other)+'/'+sid).remove();if(invOut&&invOut.sid===sid)invOut=null;
   if(v==='ok'){coopStart(sid,pid,other,true);toast(other+' הצטרף! האותיות שלך בכחול, שלו באדום',1)}
   else if(v==='no')toast(other+' לא אישר את ההזמנה',1);else if(v==='exp')toast('ההזמנה ל'+other+' פגה – לא אושרה תוך 2 דקות',1);else if(v==='cancel')toast('ההזמנה בוטלה')})}
-async function inviteEnd(v){if(!invOut)return;const o=invOut;try{const db=await fb();await db.ref('s/'+o.sid+'/m/st').transaction(x=>x==='wait'?v:undefined)}catch{}}
+async function inviteEnd(v){if(!invOut)return;const o=invOut;try{const db=await fb();await db.ref('s/'+o.sid+'/m/st').transaction(x=>x==null||x==='wait'?v:undefined)}catch{}}
 // ---- the one invited
 var invSeen=new Set();
 async function inviteIn(sid,v){if(!v||invSeen.has(sid))return;invSeen.add(sid);const db=await fb(),ref=db.ref('s/i-'+nk(me.user)+'/'+sid);
@@ -1869,11 +1869,12 @@ async function inviteIn(sid,v){if(!v||invSeen.has(sid))return;invSeen.add(sid);c
  const mr=db.ref('s/'+sid+'/m'),m=(await mr.once('value')).val();if(!m||m.st!=='wait'){ref.remove();return}
  // (the invitation is withdrawn – cancelled, or timed out – while it is on the screen: it goes away)
  const sr=mr.child('st'),gone=s=>{if(s.val()!=='wait'){sr.off('value',gone);if($('#modal').classList.contains('show')&&$('#mText').dataset.inv===sid){$('#modal').classList.remove('show');toast('ההזמנה של '+m.a+' כבר לא בתוקף')}}};
- sr.on('value',gone);const left=setTimeout(()=>inviteEnd2(),Math.max(0,INV_MS-(now2()-v.t)));function inviteEnd2(){mr.child('st').transaction(x=>x==='wait'?'exp':undefined)}
+ sr.on('value',gone);const left=setTimeout(()=>inviteEnd2(),Math.max(0,INV_MS-(now2()-v.t)));function inviteEnd2(){mr.child('st').transaction(x=>x==null||x==='wait'?'exp':undefined)}
  const p=pick(m.a+' מזמין אותך לפתור יחד את "'+(m.meta&&m.meta.title||v.title||'')+'"',[{t:'להצטרף'}],'לא עכשיו');$('#mText').dataset.inv=sid;const k=await p;
  sr.off('value',gone);clearTimeout(left);delete $('#mText').dataset.inv;ref.remove();
- if(k!==0){mr.child('st').transaction(x=>x==='wait'?'no':undefined);return}
- const res=await mr.child('st').transaction(x=>x==='wait'?'ok':undefined);if(!res.committed){toast('ההזמנה כבר לא בתוקף');return}
+ if(k!==0){mr.child('st').transaction(x=>x==null||x==='wait'?'no':undefined);return}
+ // (a transaction runs first on what this device holds – often nothing yet – then on the real value: nothing must not end it)
+ const res=await mr.child('st').transaction(x=>x==null||x==='wait'?'ok':undefined);if(!res.committed){toast('ההזמנה כבר לא בתוקף');return}
  // the puzzle: from this library, or downloaded now
  if(!puzzles.find(q=>q.id===m.pid)){
   if(!await confirmOk('התשבץ "'+(m.meta&&m.meta.title||'')+'" לא נמצא במאגר שלך. להוריד אותו?')){mr.child('st').set('end');return}
@@ -1938,7 +1939,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.61';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.62';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
