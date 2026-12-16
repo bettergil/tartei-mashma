@@ -651,9 +651,10 @@ function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;busyOff();kbTip
  const me=cur;if(!cur.hasImage){$('#noimg').hidden=false;return}
  toast('טוען תמונה…');getImg(cur.id).then(src=>{if(cur!==me)return;toast('');if(!src){$('#noimg').hidden=false;return}
   const im=$('#im');im.onload=async()=>{try{await im.decode()}catch{}if(cur!==me)return;$('#wrap').hidden=false;imgOK=true;
-   if(st.mode==='ink'){setMode('ink',true)}else{setMode('type',true);if(st.fresh){pendGrid=me.id;firstGrid(me,0)}}layout();loadCuts();repaint();
-    // (a big picture may still be decoding: nudge again once it is ready, and once more a little later)
-    (im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{if(cur===me){repaint();for(const t of iOSlike?[400,1200,2500,4000]:[1200])setTimeout(()=>{if(cur===me&&document.body.classList.contains('solving'))repaint()},t)}})};im.src=src}).catch(()=>{toast(online()?'טעינת התמונה נכשלה':'התמונה של התשבץ הזה עוד לא נשמרה במכשיר');$('#noimg').hidden=false})}
+   // (the picture is nudged into view first – on iPad/iPhone a few times – and only then are the grid and the clues
+   //  read: both wait for nudgeP)
+   nudgeP=nudge(me);if(st.fresh)pendGrid=me.id;
+   if(st.mode==='ink'){setMode('ink',true)}else{setMode('type',true);if(st.fresh)firstGrid(me,0)}layout();loadCuts()};im.src=src}).catch(()=>{toast(online()?'טעינת התמונה נכשלה':'התמונה של התשבץ הזה עוד לא נשמרה במכשיר');$('#noimg').hidden=false})}
 $('#back').onclick=()=>{busyOff();if(cur&&st){st.opened=Date.now();save()}flush();flushInk();document.body.classList.remove('solving','inkmode');fitSolver();render()};
 // the first look for the grid of a new puzzle; when the picture cannot be read yet (iPad, a big picture just loaded)
 // it tries again a little later instead of giving up
@@ -664,7 +665,7 @@ let pendGrid=null;// the puzzle whose grid is still being looked for (a save mea
 function firstGrid(me,n,sig){if(cur!==me||pendGrid!==me.id)return;
  // (a big picture goes on decoding after it "loaded": the grid is looked for only once it is decoded and reads the
  //  same twice in a row – a half-drawn picture gave a wrong grid)
- if(n===0&&!sig){busyOn('מזהה את שלד התשבץ…');const im=$('#im');(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>firstGrid(me,1,'-'));return}
+ if(n===0&&!sig){busyOn('מזהה את שלד התשבץ…');const im=$('#im');(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>nudgeP).then(()=>firstGrid(me,1,'-'));return}
  const P=pixels(),g=P&&pxSig(P);
  if((!P||g!==sig)&&n<20){setTimeout(()=>firstGrid(me,n+1,g),350);return}st.fresh=false;gridBusy(()=>{try{autoGrid(true);drawGrid()}finally{pendGrid=null}})}
 // (if the puzzle was left meanwhile, the cover goes with it)
@@ -676,6 +677,10 @@ function repaint(){const S=$('#stage'),W=$('#wrap');requestAnimationFrame(()=>{c
  requestAnimationFrame(()=>{W.style.transform='';S.scrollTop-=d;W.style.width=w0;setTimeout(()=>{W.style.opacity='.999';requestAnimationFrame(()=>{W.style.opacity=''})},250)})})}
 // (on iPad and iPhone the nudge is repeated a few times while the picture settles)
 const iOSlike=/iP(ad|hone|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+let nudgeP=Promise.resolve();
+async function nudge(me){const w=ms=>new Promise(r=>setTimeout(r,ms));
+ for(const t of iOSlike?[0,250,500,700]:[0]){await w(t);if(cur!==me)return;repaint();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}
+ await w(300)}
 // (and again whenever the app comes back on screen with a puzzle open – the picture can go white in the background too)
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!cur||!document.body.classList.contains('solving'))return;repaint();if(iOSlike)for(const t of[400,1200,2500])setTimeout(()=>{if(cur&&document.body.classList.contains('solving'))repaint()},t)});
 function layout(){const w=$('#stage').clientWidth-24;$('#wrap').style.width=Math.round(w*zoom)+'px';fontSize();if(!pinch)drawGrid();sizeInk()}
@@ -1403,7 +1408,7 @@ function alignTuples(T,A,D){
 let noClues=false;function solVis(){$('#solB').hidden=noClues;if(noClues)$('#qB').classList.remove('show')}
 let cluesC=[],clueOf={},cutsT=null,cutsFor=null,cutsKey='',cuts={};const ocrBusy={};
 function loadTess(){return window.Tesseract?Promise.resolve():new Promise((res,rej)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';e.onload=res;e.onerror=rej;document.head.appendChild(e)})}
-async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK)return;const id=cur.id;
+async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK)return;const id=cur.id;await nudgeP;if(cur?.id!==id)return;
  if(cutsFor!==id){cutsFor=id;cutsT=null;cutsKey='';cluesC=[];noClues=false;solVis()}
  if(!cutsT){const c=await idb.get('ans','o58:'+id).catch(()=>null);if(cur?.id!==id)return;
   // (the clues were read with the grid's place whited out: a grid moved since – on the other device too – reads them again)
