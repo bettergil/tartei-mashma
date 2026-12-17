@@ -317,11 +317,25 @@ function headingDate_(html) {
   var t = text_(html), m = t.match(/פתרונות לתשבץ[^\n]{0,160}?(\d{1,2})\/(\d{1,2})\/(\d{4})/);
   return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : '';
 }
+/** The first explanation the site holds for one answer ("ההסבר/ים שהתקבלו עד כה: • נשמע: עב אדון") – '' when none. */
+function explain_(seg) {
+  var m = seg.match(/<div[^>]*help-text[^>]*>([\s\S]*)$/i), part = m ? m[1] : seg;
+  var li = part.match(/<li\b[^>]*>([\s\S]*?)<\/li>/i), t = '';
+  if (li) t = text_(li[1]);
+  else {
+    var all = text_(part), k = all.indexOf('שהתקבלו עד כה');
+    if (k < 0) return '';
+    t = all.slice(k + 'שהתקבלו עד כה'.length).replace(/^\s*:/, '').split('\n').map(function (x) { return x.trim(); }).filter(function (x) { return x && !/שגוי|לחצו|הוספ/.test(x); })[0] || '';
+  }
+  t = t.replace(/^[\s•·\-*]+/, '').replace(/\s+/g, ' ').trim();
+  return /[א-ת]/.test(t) ? t.slice(0, 400) : '';
+}
 function parseAnswers_(html) {
-  var out = { h: {}, v: {} }, re = /(\d{1,3})(?:\s|&nbsp;|&#160;|<[^>]{0,80}>)*(מאוזן|מאונך)(?:\s|&nbsp;|&#160;|<[^>]{0,80}>)*:/g, hits = [], m, t = html.replace(/<script[\s\S]*?<\/script>/gi, ' ');
+  var out = { h: {}, v: {}, x: { h: {}, v: {} } }, re = /(\d{1,3})(?:\s|&nbsp;|&#160;|<[^>]{0,80}>)*(מאוזן|מאונך)(?:\s|&nbsp;|&#160;|<[^>]{0,80}>)*:/g, hits = [], m, t = html.replace(/<script[\s\S]*?<\/script>/gi, ' ');
   while ((m = re.exec(t))) hits.push({ n: m[1], d: m[2] === 'מאוזן' ? 'h' : 'v', i: m.index, e: re.lastIndex });
   hits.forEach(function (h, k) {
     var seg = t.slice(h.e, k + 1 < hits.length ? hits[k + 1].i : h.e + 600);
+    var ex = explain_(seg); if (ex) out.x[h.d][h.n] = ex;
     // 14across keeps each answer in <span class='actual-answer' data-content='…'>
     var dc = seg.match(/class\s*=\s*['"]actual-answer['"][^>]*data-content\s*=\s*(['"])([^'"]*)\1/) || seg.match(/data-content\s*=\s*(['"])([^'"]*)\1/) || seg.match(/\boriginal\s*=\s*(['"])([^'"]*)\1/);
     if (dc && /[א-ת]/.test(dc[2])) { out[h.d][h.n] = decode_(dc[2]).trim(); return; }
@@ -335,12 +349,13 @@ function parseAnswers_(html) {
 }
 
 /** Answers for one of our puzzles: {ok, h:{num:answer}, v:{...}, date, title, url, msg} – cached for 3 hours. */
-function getAnswers(id, force) {
+function getAnswers(id, force, wantX) {
   var d = load_(), p = d.puzzles[id];
   if (!p) return { ok: false, msg: 'התשבץ לא נמצא' };
   var c = p.answers;
   // a published solution does not change: once found it is kept for good (v2: older saved answers may be from another date)
-  if (!force && c && c.ok && c.ver === 2) return c;
+  // (explanations are added on the site over time: asked for, they are read again when 6 hours old)
+  if (!force && c && c.ok && c.ver === 2 && (!wantX || (c.x && Date.now() - (c.xAt || 0) < 6 * 3600e3))) return c;
   var res;
   try { res = fetchAnswers_(p); } catch (e) { res = { ok: false, msg: 'שגיאה בפנייה לאתר: ' + e }; }
   res.at = Date.now(); res.ver = 2;
@@ -376,7 +391,7 @@ function fetchAnswers_(p) {
   // "להצגת כל הפתרונות לחצו כאן"
   var all = page.html.match(/להצגת כל הפתרונות[\s\S]{0,300}?<a\b([^>]*)>/);
   var first = parseAnswers_(page.html);   // keep what this page already shows, in case the full list misses a direction
-  var ans = { h: {}, v: {} }, add = function (x) { ['h', 'v'].forEach(function (d) { Object.keys(x[d]).forEach(function (n) { if (!ans[d][n]) ans[d][n] = x[d][n]; }); }); };
+  var ans = { h: {}, v: {} }, xs = { h: {}, v: {} }, add = function (x) { ['h', 'v'].forEach(function (d) { Object.keys(x[d]).forEach(function (n) { if (!ans[d][n]) ans[d][n] = x[d][n]; }); Object.keys((x.x || {})[d] || {}).forEach(function (n) { if (!xs[d][n]) xs[d][n] = x.x[d][n]; }); }); };
   if (all) {
     var href = attr_(all[1], 'href');
     if (href && !/^javascript:|^#/i.test(href)) {
@@ -389,7 +404,7 @@ function fetchAnswers_(p) {
   }
   add(first);
   var n = Object.keys(ans.h).length + Object.keys(ans.v).length;
-  return { ok: n > 0, h: ans.h, v: ans.v, date: hd, title: best.text, url: page.url, msg: n ? '' : 'עדיין אין פתרונות באתר לתשבץ הזה' };
+  return { ok: n > 0, h: ans.h, v: ans.v, x: xs, xAt: Date.now(), date: hd, title: best.text, url: page.url, msg: n ? '' : 'עדיין אין פתרונות באתר לתשבץ הזה' };
 }
 
 /** Run from the editor: answers for every puzzle by בן־דור/רחמים (change the word to check another setter). */
@@ -438,6 +453,11 @@ function answersReport() {
   for (var i = 2; i <= rows.length; i++) if (rows[i - 1][5] === 'לא') sh.getRange(i, 1, 1, rows[0].length).setBackground('#fde2e2');
   sh.autoResizeColumns(1, rows[0].length);
   Logger.log('הדוח: ' + ss.getUrl());
+}
+/** Run from the editor: the explanations found for the newest puzzles (see the log). */
+function explainReport() {
+  var d = load_(), ids = Object.keys(d.puzzles).sort(function (a, b) { return String(d.puzzles[b].date).localeCompare(String(d.puzzles[a].date)); });
+  ids.slice(0, 3).forEach(function (id) { var r = getAnswers(id, true, true); Logger.log(d.puzzles[id].title + ' → ' + JSON.stringify(r.x || {}).slice(0, 800)); });
 }
 /** Run from the editor to check the answers for the newest puzzle (see the log). */
 function testAnswers() {
@@ -586,7 +606,7 @@ var API_ = {
   },
 
   image: function (q) { return getImage(q.id); },
-  answers: function (q) { return getAnswers(q.id, !!q.force); },
+  answers: function (q) { return getAnswers(q.id, !!q.force, !!q.x); },
 
   progress: function (q) {
     return withUser_(q.code, function (u) { var o = u.progress[q.id]; if (!o || (q.state.updated || 0) >= (o.updated || 0)) u.progress[q.id] = q.state; return true; });

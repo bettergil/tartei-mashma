@@ -74,6 +74,7 @@ body.solving #solver{display:flex}body.solving #home{display:none}
 .sitem small.sub{display:block;font-size:13px;color:var(--mute);margin-top:2px;line-height:1.35}
 body.solving #instBar{display:none!important}#instBar{display:flex;align-items:center;gap:10px;margin:10px 12px 0;padding:8px 8px 8px 14px;background:#eef4ff;border-radius:14px;font-size:15px}#instBar[hidden]{display:none}#instBar span{flex:1}
 #iBody{display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.55}#iBody ol{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:8px}#iBody .shr{display:inline-block;vertical-align:-4px;width:20px;height:20px}
+#xBox{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:9000}#xBox[hidden]{display:none}#xBox .xcard{background:#fff;color:#111;border-radius:16px;width:min(520px,calc(100% - 32px));padding:12px 16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.3)}#xBox .shead{display:flex;align-items:center;gap:8px}#xBox h2{font-size:18px;margin:0}#xBox .xans{font-weight:700;font-size:20px;margin:6px 0 10px;letter-spacing:.5px}#xBox .xtxt{font-size:17px;line-height:1.6}
 #iBody .where{background:#fff7d6;border-radius:12px;padding:10px 12px;font-size:15px}
 #gBusy{position:fixed;inset:0;z-index:60;background:#0f172a33;display:grid;place-items:center}#gBusy[hidden]{display:none}#gBusy>div{background:#fff;color:#16181d;border-radius:16px;padding:16px 22px;font:600 17px Rubik,sans-serif;box-shadow:0 8px 30px #0003;display:flex;align-items:center;gap:10px}#gBusy .hg{font-size:26px;animation:hg 1.2s ease-in-out infinite}@keyframes hg{50%{transform:rotate(180deg)}}
 .mbell{position:relative}.mbadge{position:absolute;top:4px;inset-inline-end:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e11d48;color:#fff;font:700 11px/18px Rubik,sans-serif;text-align:center;pointer-events:none}
@@ -441,6 +442,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 </div></div>
 <div id="modal" role="dialog" aria-modal="true"><div class="box"><p id="mText"></p><div class="row" id="mRow"></div></div></div>
 
+ <div id="xBox" hidden><div class="xcard" role="dialog" aria-modal="true"><div class="shead"><h2 id="xTitle">הסבר</h2><span class="grow"></span><button type="button" class="ibtn" id="xClose" aria-label="סגירה"><svg class="i"><use href="#i-x"/></svg></button></div><div class="xans" id="xAns"></div><div class="xtxt" id="xTxt"></div></div></div>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -478,8 +480,10 @@ const LOCAL={
  async uploadImage(id,name,dataUrl){const nid=await api('upload',{id,name,dataUrl});await storeImg(nid,dataUrl);await refresh(true);return nid},
  async getInk(id){let v=await idb.get('ink',id);if(v==null&&online()){try{v=await api('getInk',{id});if(v)await idb.set('ink',id,v)}catch{}}return v||''},
  async saveInk(id,json){await idb.set('ink',id,json);enqueue('i:'+id,'saveInk',{id,json});return true},
- async getAnswers(id,force){const c=await idb.get('ans',id);if(c&&c.ok&&((!force&&c.ver===2)||!online()))return c;if(!online())return c||{ok:false,msg:'אין חיבור לאינטרנט'};
-  const r=await api('answers',{id,force});if(r&&r.ok)await idb.set('ans',id,r);else if(c&&c.ok)return c;return r}};
+ async getAnswers(id,force,x){const c=await idb.get('ans',id);
+  // (explanations are added on the site over time: asked for, they are read again when 6 hours old)
+  if(c&&c.ok&&((!force&&c.ver===2&&(!x||c.x&&Date.now()-(c.xAt||0)<216e5))||!online()))return c;if(!online())return c||{ok:false,msg:'אין חיבור לאינטרנט'};
+  const r=await api('answers',{id,force,...(x?{x:1}:{})});if(r&&r.ok)await idb.set('ans',id,r);else if(c&&c.ok)return c;return r}};
 const run=(fn,...a)=>LOCAL[fn](...a);
 // bring the library and this user's data from the server, then keep images on the device for offline use
 let refreshing=null;function refresh(force){if(!me||!online())return Promise.resolve();if(refreshing&&!force)return refreshing;
@@ -1167,7 +1171,7 @@ function alignDir(W,A){// W: our words, A: answers sorted by number → list of 
 function buildSol(r){const all={h:wordsList('h'),v:wordsList('v')},place=[],used=new Set();let bad=0;
  ['h','v'].forEach(d=>{const A=Object.keys(r[d]||{}).map(n=>({n:+n,L:lettersOf(r[d][n]),br:breaksOf(r[d][n])})).filter(a=>a.L.length).sort((x,y)=>x.n-y.n);
   const pairs=alignDir(all[d],A);bad+=A.length-pairs.length;
-  pairs.forEach(([w,a])=>{place.push({w,L:a.L.slice(0,w.cells.length),br:a.br.filter(k=>k<w.cells.length)});used.add(d+w.cells[0]);
+  pairs.forEach(([w,a])=>{place.push({w,n:a.n,L:a.L.slice(0,w.cells.length),br:a.br.filter(k=>k<w.cells.length)});used.add(d+w.cells[0]);
    if(a.L.length>w.cells.length){// linked clue ("ראו 6 מאונך"): the rest goes to an empty word of that length with no answer of its own
     const rest=a.L.slice(w.cells.length),cand=all[d].find(x=>!used.has(d+x.cells[0])&&x.cells.length===rest.length&&!(r[d]||{})[x.n]);
     if(cand){place.push({w:cand,L:rest,br:a.br.filter(k=>k>w.cells.length).map(k=>k-w.cells.length)});used.add(d+cand.cells[0])}}})});
@@ -1175,7 +1179,7 @@ function buildSol(r){const all={h:wordsList('h'),v:wordsList('v')},place=[],used
  for(;;){const at={};place.forEach((p,k)=>p.w.cells.forEach((c,j)=>(at[c]=at[c]||[]).push([k,p.L[j]])));
   const conf=place.map((p,k)=>p.w.cells.reduce((n,c,j)=>n+(at[c].some(([q,l])=>q!==k&&l!==p.L[j])?1:0),0));
   const mx=Math.max(0,...conf);if(!mx)break;const k=conf.indexOf(mx);place.splice(k,1);bad++}
- const res={sol:{},byWord:{},found:place.length,bad,cuts:{}};place.forEach(p=>{p.w.cells.forEach((c,j)=>res.sol[c]=p.L[j]);res.byWord[p.w.d+p.w.cells[0]]=p.L;
+ const res={sol:{},byWord:{},num:{},found:place.length,bad,cuts:{}};place.forEach(p=>{p.w.cells.forEach((c,j)=>res.sol[c]=p.L[j]);res.byWord[p.w.d+p.w.cells[0]]=p.L;if(p.n)res.num[p.w.d+p.w.cells[0]]=p.n;
   (p.br||[]).forEach(k=>{const c=p.w.cells[k-1];if(c!==undefined)res.cuts[c]=(res.cuts[c]||'')+p.w.d})});return res}
 // letters count before each word break: "משא ומתן" → [3]
 function breaksOf(a){const parts=String(a).split(/[\s\-־]+/).map(x=>lettersOf(x).length).filter(Boolean),out=[];let n=0;parts.slice(0,-1).forEach(k=>{n+=k;out.push(n)});return out}
@@ -1646,18 +1650,27 @@ function popMenu(btn,items){closePop();popAt=btn;const m=document.createElement(
 let popAt=null;
 function popOut(e){const m=$('#pop');if(m&&!m.contains(e.target)&&!(popAt&&popAt.contains(e.target)))closePop()}
 function closePop(){const m=$('#pop');if(m)m.remove();document.removeEventListener('pointerdown',popOut,true)}
-$('#qB').onclick=e=>{e.stopPropagation();if($('#pop')){closePop();return}popMenu($('#qB'),[{t:'בדיקה',f:checkWord},{t:'רמז',f:hintLetter},{t:'פתרון',f:revealWord},
+$('#qB').onclick=e=>{e.stopPropagation();if($('#pop')){closePop();return}popMenu($('#qB'),[{t:'בדיקה',f:checkWord},{t:'רמז',f:hintLetter},{t:'פתרון',f:revealWord},{t:'הסבר',f:explainWord},
  {t:'הסר',x:1,f:async()=>{if(!await confirmOk('להסיר את כפתור העזרה שמתחת להגדרה?\nאפשר להחזיר אותו בהגדרות ← עזרה בפתרון'))return;helpOn={check:0,letter:0,word:0,all:0};try{localStorage.setItem('tm-help2',JSON.stringify(helpOn))}catch{}const c=$('#helpAll');if(c)c.checked=false;drawGrid();toast('כפתור העזרה הוסר. להחזרה: הגדרות ← עזרה בפתרון',1)}}])};
 // a revealed answer: a letter already right stays as it is (blue, or the partner's red); an empty cell gets the answer
 // in green; a wrong letter is replaced by the answer in a lighter green, to show there was a mistake there (rev 2)
 function putAns(c,l){l=noFin(l);st.rev=st.rev||{};const t=st.letters[c]||'';if(t&&fold(t)===fold(l)&&!st.rev[c])return 0;
  st.letters[c]=l;st.rev[c]=t&&fold(t)!==fold(l)?2:(st.rev[c]||1);if(st.by)delete st.by[c];return st.rev[c]===2?1:0}
+// the site's explanation of the selected word's answer (its first one), in a small window
+async function explainWord(){const cells=wordCells(sel,dir),key=dir+cells[0];let r;const t0=setTimeout(()=>toast('⏳ חכה רגע, בודק…',1),300);
+ try{r=await run('getAnswers',cur.id,false,true);clearTimeout(t0);toast('')}catch{clearTimeout(t0);toast('הפנייה לאתר הפתרונות נכשלה');return}
+ if(!r||!r.ok){toast(r&&r.msg||'אין תשובה באתר');return}ansCache[cur.id]=Promise.resolve(r);
+ const b=buildSol(r),n=b.num[key],L=b.byWord[key],t=n&&r.x&&r.x[dir]&&r.x[dir][n];
+ if(!L){toast('אין תשובה למילה הזו באתר');return}
+ if(!t){toast(r.x?'אין עדיין הסבר באתר לתשובה הזו':'צריך לעדכן את קוד השרת כדי לקבל הסברים',1);return}
+ $('#xTitle').textContent='הסבר · '+n+' '+(dir==='h'?'מאוזן':'מאונך');$('#xAns').textContent=(r[dir]&&r[dir][n])||L.join('');$('#xTxt').textContent=t;$('#xBox').hidden=false}
+$('#xClose').onclick=()=>{$('#xBox').hidden=true};$('#xBox').addEventListener('click',e=>{if(e.target.id==='xBox')$('#xBox').hidden=true});
 async function revealWord(){const a=await wordAnswer();if(!a)return;const{cells,L}=a;
  cells.forEach((c,k)=>{if(L[k])putAns(c,L[k])});save();drawGrid();toast('✓ הפתרון של ההגדרה הוצג',1)}
 $('#solB').onclick=async()=>{if(showSol){showSol=false;$('#solB').classList.remove('on');drawGrid();return}
  if($('#pop')){closePop();return}
  const w=st.mode!=='ink'&&!cal&&sel>=0&&wordOf(sel,dir).length>1;const why=w?'':st.mode==='ink'?'עובד רק במצב הקלדה':'בחרו קודם מילה';
- popMenu($('#solB'),[{t:'בדיקה',off:why,f:checkWord},{t:'רמז',off:why,f:hintLetter},{t:'פתרון המילה',off:why,f:revealWord},{t:'פתרון התשבץ',f:solveAll}])};
+ popMenu($('#solB'),[{t:'בדיקה',off:why,f:checkWord},{t:'רמז',off:why,f:hintLetter},{t:'פתרון המילה',off:why,f:revealWord},{t:'הסבר לפתרון',off:why,f:explainWord},{t:'פתרון התשבץ',f:solveAll}])};
 async function solveAll(){
  if(!await ask('אתה בטוח שאתה רוצה לראות את הפתרון של כל התשבץ?'))return;
  let r;const t0=setTimeout(()=>toast('⏳ חכה רגע, בודק…',1),300);try{r=await answers();clearTimeout(t0)}catch{clearTimeout(t0);toast('הפנייה לאתר הפתרונות נכשלה');return}
