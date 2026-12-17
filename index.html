@@ -1649,6 +1649,8 @@ async function hintLetter(){const a=await wordAnswer();if(!a)return;const{cells,
  const ks=cells.indexOf(sel),k=ks>=0&&empty.includes(ks)?ks:empty[Math.floor(Math.random()*empty.length)];st.rev=st.rev||{};st.letters[cells[k]]=noFin(L[k]);st.rev[cells[k]]=1;save();drawGrid();toast('✓ האות נחשפה',2000)}
 /* a small menu that opens from its button, with a little arrow pointing at it. Items: {t, off(reason), f}.
    It keeps the keyboard open; a tap outside closes it. */
+// (the explanation tells the answer: it opens only once the word is fully written)
+function xWhy(){if(st.mode==='ink'||cal||sel<0)return 'בחרו קודם מילה';const w=wordCells(sel,dir);return w.length>1&&w.every(c=>st.letters[c])?'':'אפשר לבקש הסבר רק אחרי שכתבתם תשובה מלאה'}
 function popMenu(btn,items){closePop();popAt=btn;const m=document.createElement('div');m.id='pop';m.setAttribute('role','menu');
  items.forEach(it=>{const b=document.createElement('button');b.type='button';b.textContent=it.t;if(it.sw){b.classList.add('swi');if(it.sw===color)b.classList.add('cur');const d=document.createElement('i');d.style.background=it.sw;b.prepend(d)}if(it.off)b.className='dis';if(it.x)b.classList.add('rm');
   b.onclick=()=>{if(it.off){toast(it.off);return}closePop();it.f()};m.appendChild(b)});
@@ -1660,7 +1662,7 @@ function popMenu(btn,items){closePop();popAt=btn;const m=document.createElement(
 let popAt=null;
 function popOut(e){const m=$('#pop');if(m&&!m.contains(e.target)&&!(popAt&&popAt.contains(e.target)))closePop()}
 function closePop(){const m=$('#pop');if(m)m.remove();document.removeEventListener('pointerdown',popOut,true)}
-$('#qB').onclick=e=>{e.stopPropagation();if($('#pop')){closePop();return}popMenu($('#qB'),[{t:'בדיקה',f:checkWord},{t:'רמז',f:hintLetter},{t:'פתרון',f:revealWord},{t:'הסבר לפתרון',f:explainWord},
+$('#qB').onclick=e=>{e.stopPropagation();if($('#pop')){closePop();return}popMenu($('#qB'),[{t:'בדיקה',f:checkWord},{t:'רמז',f:hintLetter},{t:'פתרון',f:revealWord},{t:'הסבר לפתרון',off:xWhy(),f:explainWord},
  {t:'הסר',x:1,f:async()=>{if(!await confirmOk('להסיר את כפתור העזרה שמתחת להגדרה?\nאפשר להחזיר אותו בהגדרות ← עזרה בפתרון'))return;helpOn={check:0,letter:0,word:0,all:0};try{localStorage.setItem('tm-help2',JSON.stringify(helpOn))}catch{}const c=$('#helpAll');if(c)c.checked=false;drawGrid();toast('כפתור העזרה הוסר. להחזרה: הגדרות ← עזרה בפתרון',1)}}])};
 // a revealed answer: a letter already right stays as it is (blue, or the partner's red); an empty cell gets the answer
 // in green; a wrong letter is replaced by the answer in a lighter green, to show there was a mistake there (rev 2)
@@ -1683,7 +1685,7 @@ async function revealWord(){const a=await wordAnswer();if(!a)return;const{cells,
 $('#solB').onclick=async()=>{if(showSol){showSol=false;$('#solB').classList.remove('on');drawGrid();return}
  if($('#pop')){closePop();return}
  const w=st.mode!=='ink'&&!cal&&sel>=0&&wordOf(sel,dir).length>1;const why=w?'':st.mode==='ink'?'עובד רק במצב הקלדה':'בחרו קודם מילה';
- popMenu($('#solB'),[{t:'בדיקה',off:why,f:checkWord},{t:'רמז',off:why,f:hintLetter},{t:'פתרון המילה',off:why,f:revealWord},{t:'הסבר לפתרון',off:why,f:explainWord},{t:'פתרון התשבץ',f:solveAll}])};
+ popMenu($('#solB'),[{t:'בדיקה',off:why,f:checkWord},{t:'רמז',off:why,f:hintLetter},{t:'פתרון המילה',off:why,f:revealWord},{t:'הסבר לפתרון',off:why||xWhy(),f:explainWord},{t:'פתרון התשבץ',f:solveAll}])};
 async function solveAll(){
  if(!await ask('אתה בטוח שאתה רוצה לראות את הפתרון של כל התשבץ?'))return;
  let r;const t0=setTimeout(()=>toast('⏳ חכה רגע, בודק…',1),300);try{r=await answers();clearTimeout(t0)}catch{clearTimeout(t0);toast('הפנייה לאתר הפתרונות נכשלה');return}
