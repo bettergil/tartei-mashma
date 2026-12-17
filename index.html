@@ -649,7 +649,7 @@ async function doSync(first){if(syncing)return;if(!online()){toast('אין חי�
 let cur=null,st=null,sel=-1,dir='h',zoom=1,cal=false,saveT=null,imgOK=false;
 const seriesKey=p=>(p.pub||p.title||'').replace(/\d+/g,'').trim()+'|'+(p.author||'');
 function blank(){const t=tpl[seriesKey(cur)];return{rows:t?.rows||13,cols:t?.cols||13,box:t?.box?[...t.box]:[.05,.05,.6,.6],...(t?.xs?{xs:[...t.xs],ys:[...t.ys]}:{}),black:'',letters:[],done:false,fresh:true}}
-function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;busyOff();kbTipDone=false;showSol=false;sol=null;$('#solB').classList.remove('on');st=JSON.parse(JSON.stringify(prog[id]||blank()));lastSig=prog[id]?stSig(st):'';st.opened=Date.now();sel=-1;cal=false;zoom=1;setTimeout(()=>{if(coopOn())coopApply()},0);
+function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;busyOff();kbTipDone=false;showSol=false;sol=null;$('#solB').classList.remove('on');st=JSON.parse(JSON.stringify(prog[id]||blank()));lastSig=prog[id]?stSig(st):'';st.opened=Date.now();sel=-1;cal=false;zoom=1;{const ai=cur.id;idb.get('ans',ai).then(c=>{if(c)ansSync[ai]=c}).catch(()=>{})}setTimeout(()=>{if(coopOn())coopApply()},0);
  document.body.classList.add('solving');requestAnimationFrame(fitSolver);$('#sT').textContent=cur.title;$('#sM').textContent=[cur.author,pubL(cur.pub),cur.dateLabel||fmt(cur.date)].filter(Boolean).join(' · ');
  $('#dl').href=(cur.images||[]).map(safeUrl).find(Boolean)||safeUrl(cur.thread)||'#';
  $('#noimg').hidden=true;$('#wrap').hidden=true;$('#doneB').classList.toggle('on',!!st.done);$('#moreB').classList.toggle('on',!!st.done);imgOK=false;setCal(false);scrollTo(0,0);
@@ -1152,7 +1152,7 @@ function numbering(){const R=st.rows,C=st.cols,num={};let n=0;
   const a=(c===C-1||isB(i+1))&&c>0&&!isB(i-1),d=(r===0||isB(i-C))&&r<R-1&&!isB(i+C);if(a||d)num[i]=++n}return num}
 function wordCells(i,d){const w=wordOf(i,d);return d==='h'?w.sort((a,b)=>b-a):w.sort((a,b)=>a-b)}   // in writing order
 const lettersOf=a=>[...String(a).replace(/[^א-תA-Za-z0-9]/g,'')];
-async function answers(force){const id=cur.id;if(force)delete ansCache[id];if(!ansCache[id]){toast('⏳ חכה רגע, בודק…',1);ansCache[id]=run('getAnswers',id,!!force).catch(e=>{delete ansCache[id];throw e})}const r=await ansCache[id];toast('');if(!r.ok)delete ansCache[id];return r}
+async function answers(force){const id=cur.id;if(force)delete ansCache[id];if(!ansCache[id]){toast('⏳ חכה רגע, בודק…',1);ansCache[id]=run('getAnswers',id,!!force).catch(e=>{delete ansCache[id];throw e})}const r=await ansCache[id];ansSync[id]=r;toast('');if(!r.ok)delete ansCache[id];return r}
 // which kinds of help are offered (settings → "עזרה בפתרון")
 var helpOn=(()=>{try{return Object.assign({check:1,letter:1,word:1,all:1},JSON.parse(localStorage.getItem('tm-help2')||'{}'))}catch{return{check:1,letter:1,word:1,all:1}}})();
 let lastQ=[];
@@ -1649,8 +1649,12 @@ async function hintLetter(){const a=await wordAnswer();if(!a)return;const{cells,
  const ks=cells.indexOf(sel),k=ks>=0&&empty.includes(ks)?ks:empty[Math.floor(Math.random()*empty.length)];st.rev=st.rev||{};st.letters[cells[k]]=noFin(L[k]);st.rev[cells[k]]=1;save();drawGrid();toast('✓ האות נחשפה',2000)}
 /* a small menu that opens from its button, with a little arrow pointing at it. Items: {t, off(reason), f}.
    It keeps the keyboard open; a tap outside closes it. */
-// (the explanation tells the answer: it opens only once the word is fully written)
-function xWhy(){if(st.mode==='ink'||cal||sel<0)return 'בחרו קודם מילה';const w=wordCells(sel,dir);return w.length>1&&w.every(c=>st.letters[c])?'':'אפשר לבקש הסבר רק אחרי שכתבתם תשובה מלאה'}
+// (no explanation to offer when the site has no answer for the word – known from answers already fetched; not yet
+//  fetched, the item stays on and the click finds out)
+const ansSync={};
+function xWhy(){if(st.mode==='ink'||cal||sel<0)return 'בחרו קודם מילה';const r=cur&&ansSync[cur.id];if(!r)return '';
+ if(!r.ok)return 'עדיין לא נרשם פתרון לתשבץ הזה באתר';try{const w=wordCells(sel,dir),k=dir+w[0],b=buildSol(r);if(!b.byWord[k])return 'עדיין לא נרשם פתרון להגדרה הזו באתר';
+  const n=b.num[k];if(r.x&&!(r.x[dir]&&r.x[dir][n]))return 'אין עדיין הסבר באתר להגדרה הזו'}catch{}return ''}
 function popMenu(btn,items){closePop();popAt=btn;const m=document.createElement('div');m.id='pop';m.setAttribute('role','menu');
  items.forEach(it=>{const b=document.createElement('button');b.type='button';b.textContent=it.t;if(it.sw){b.classList.add('swi');if(it.sw===color)b.classList.add('cur');const d=document.createElement('i');d.style.background=it.sw;b.prepend(d)}if(it.off)b.className='dis';if(it.x)b.classList.add('rm');
   b.onclick=()=>{if(it.off){toast(it.off);return}closePop();it.f()};m.appendChild(b)});
@@ -1671,9 +1675,9 @@ function putAns(c,l){l=noFin(l);st.rev=st.rev||{};const t=st.letters[c]||'';if(t
 // the site's explanation of the selected word's answer (its first one), in a small window
 async function explainWord(){const cells=wordCells(sel,dir),key=dir+cells[0];let r;const t0=setTimeout(()=>toast('⏳ חכה רגע, בודק…',1),300);
  try{r=await run('getAnswers',cur.id,false,true);clearTimeout(t0);toast('')}catch{clearTimeout(t0);toast('הפנייה לאתר הפתרונות נכשלה');return}
- if(!r||!r.ok){toast('עדיין לא נרשם פתרון לתשבץ הזה באתר');return}ansCache[cur.id]=Promise.resolve(r);
+ if(r)ansSync[cur.id]=r;if(!r||!r.ok){toast('עדיין לא נרשם פתרון לתשבץ הזה באתר');return}ansCache[cur.id]=Promise.resolve(r);
  const b=buildSol(r),n=b.num[key],L=b.byWord[key],t=n&&r.x&&r.x[dir]&&r.x[dir][n];
- if(!L){toast('עדיין לא נרשם פתרון למילה הזו באתר');return}
+ if(!L){toast('עדיין לא נרשם פתרון להגדרה הזו באתר');return}
  if(!t){toast(r.x?'אין עדיין הסבר באתר לתשובה הזו':'צריך לעדכן את קוד השרת כדי לקבל הסברים',1);return}
  $('#xTitle').textContent='הסבר · '+n+' '+(dir==='h'?'מאוזן':'מאונך');$('#xAns').textContent=(r[dir]&&r[dir][n])||L.join('');$('#xTxt').textContent=t;$('#xBox').hidden=false;xFit()}
 // (the window sits in the upper part of what is visible – above the keyboard on a phone)
