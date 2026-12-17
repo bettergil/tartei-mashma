@@ -37,7 +37,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .filters{max-width:1200px;margin:0 auto;padding:0 18px 32px;display:flex;gap:30px 10px;flex-wrap:wrap;align-items:center}
 .seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
 .seg button{border:0;background:none;min-height:38px;padding:0 14px;border-radius:999px;color:var(--mute);font-weight:500}
-.seg button.on{background:var(--ink);color:var(--card)}.seg button.f{color:var(--acc);font-weight:600}.seg button.f::before{content:'';display:inline-block;width:11px;height:11px;margin-inline-end:5px;vertical-align:-1px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4h18l-7 9v6l-4 2v-8z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4h18l-7 9v6l-4 2v-8z'/%3E%3C/svg%3E") center/contain no-repeat}.seg button.on.f{color:#9ec1ff}.seg button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.seg button.on{background:var(--ink);color:var(--card)}
+.seg button::after{content:'▾';font-size:.75em;margin-inline-start:4px;opacity:.7}.seg button.f{color:var(--acc);font-weight:600}.seg button.f::before{content:'';display:inline-block;width:11px;height:11px;margin-inline-end:5px;vertical-align:-1px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4h18l-7 9v6l-4 2v-8z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4h18l-7 9v6l-4 2v-8z'/%3E%3C/svg%3E") center/contain no-repeat}.seg button.on.f{color:#9ec1ff}.seg button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #fchip{display:flex;align-items:center;gap:10px;text-align:right;line-height:1.35;padding-block:6px!important;max-width:100%;border:1px solid var(--acc);background:var(--acc2);color:var(--acc);border-radius:999px;min-height:38px;padding:0 14px;font:500 14px Rubik,system-ui,sans-serif;white-space:normal}#fchip .fl{display:flex;flex-direction:column}#fchip[hidden]{display:none}
 #modal .box{max-height:calc(100dvh - 40px);display:flex;flex-direction:column}#mRow.col{display:flex;flex-direction:column;min-height:0}
 .mplain{display:contents}#mRow.col .mplain{display:flex;flex-direction:column;gap:10px}
@@ -255,7 +256,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.76</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.77</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1465,7 +1466,11 @@ async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK)return;const id=cur.i
       // …and when it lost no clue number ("17.") that the first reading had there
       const nN=a=>a.filter(w=>/^[.:]*\d{1,2}[.:]+$|^\.\d{1,2}$/.test(w.s.map(q=>q.t).join(''))).length;
       if(nw.length>=3&&m2<mh*1.4&&lc(nw.filter(inR0))>=1.5*lc(words.filter(inR0))&&nN(nw.filter(inR0))>=nN(words.filter(inR0))){reread=true;const inR=w=>{const cx=(w.x0+w.x1)/2,cy=(w.y0+w.y1)/2;return cx>=L&&cx<=L+Wr&&cy>=T&&cy<=T+Hr};
-       const keep=words.filter(w=>!inR(w)),ov=(a,b)=>Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>.5*Math.min(a.x1-a.x0,b.x1-b.x0)&&Math.min(a.y1,b.y1)>Math.max(a.y0,b.y0);
+       // (inside the stretch only the garbled words give way: a word of ordinary height – and a clue number ("7.") – read
+       //  well the first time stays, and the new reading only fills around it; the new reading of a line the first one
+       //  had right can be worse – "וזררה אה וורררטם" for "וזיכה את מייקל", and the tuple "(3,8)" lost)
+       const tx=w=>w.s.map(q=>q.t).join(''),isN=w=>/^[.:]*\d{1,2}[.:]+$|^\.\d{1,2}$/.test(tx(w)),h=w=>w.y1-w.y0;
+       const keep=words.filter(w=>!inR(w)||!/^\d{1,2}$/.test(tx(w))&&(h(w)<=mh*1.3||isN(w)&&h(w)<=mh*2)),ov=(a,b)=>Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>.5*Math.min(a.x1-a.x0,b.x1-b.x0)&&Math.min(a.y1,b.y1)>Math.max(a.y0,b.y0);
        words=keep.concat(nw.filter(w=>inR(w)&&w.y1-w.y0<mh*1.5&&!keep.some(k=>ov(k,w))))}}}}
    // on some devices the reader skips a block of text, or flattens a line into a row of tiny scraps ("כו שונו1-1 בוו").
    // Then the whole page is read once more as plain lines: scraps are replaced, and words that fill a hole – where the
@@ -1664,9 +1669,9 @@ function putAns(c,l){l=noFin(l);st.rev=st.rev||{};const t=st.letters[c]||'';if(t
 // the site's explanation of the selected word's answer (its first one), in a small window
 async function explainWord(){const cells=wordCells(sel,dir),key=dir+cells[0];let r;const t0=setTimeout(()=>toast('⏳ חכה רגע, בודק…',1),300);
  try{r=await run('getAnswers',cur.id,false,true);clearTimeout(t0);toast('')}catch{clearTimeout(t0);toast('הפנייה לאתר הפתרונות נכשלה');return}
- if(!r||!r.ok){toast(r&&r.msg||'אין תשובה באתר');return}ansCache[cur.id]=Promise.resolve(r);
+ if(!r||!r.ok){toast('עדיין לא נרשם פתרון לתשבץ הזה באתר');return}ansCache[cur.id]=Promise.resolve(r);
  const b=buildSol(r),n=b.num[key],L=b.byWord[key],t=n&&r.x&&r.x[dir]&&r.x[dir][n];
- if(!L){toast('אין תשובה למילה הזו באתר');return}
+ if(!L){toast('עדיין לא נרשם פתרון למילה הזו באתר');return}
  if(!t){toast(r.x?'אין עדיין הסבר באתר לתשובה הזו':'צריך לעדכן את קוד השרת כדי לקבל הסברים',1);return}
  $('#xTitle').textContent='הסבר · '+n+' '+(dir==='h'?'מאוזן':'מאונך');$('#xAns').textContent=(r[dir]&&r[dir][n])||L.join('');$('#xTxt').textContent=t;$('#xBox').hidden=false;xFit()}
 // (the window sits in the upper part of what is visible – above the keyboard on a phone)
@@ -2013,7 +2018,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.76';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.77';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
