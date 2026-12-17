@@ -162,7 +162,7 @@ body.cal #calp{display:flex}
 .off{color:#c2410c!important}
 .c{position:relative;min-width:0;min-height:0}#ov{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.c.ch::before,.c.cv::after{content:'';position:absolute;background:#e11d48;border-radius:3px;box-shadow:0 0 0 1px #fff}
 .c.ch::before{left:-2.5px;top:18%;bottom:18%;width:4px}.c.cv::after{bottom:-2.5px;left:18%;right:18%;height:4px}
-.c.r{color:#15803d}.c.rx{color:#84cc16}.c.me{color:#1d4ed8}#sCo{color:#dc2626;font-weight:700;font-size:16px}.c.pt{color:#dc2626}.c.sol{color:#15803d}
+.c.r{color:#15803d}.c.rx{color:#15803d}.c.me{color:#1d4ed8}#sCo{color:#dc2626;font-weight:700;font-size:16px}.c.pt{color:#dc2626}.c.sol{color:#15803d}
 #qB{position:absolute;z-index:5;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:2px solid #fff;background:#dbeafe;color:#1d4ed8;font:800 17px/1 system-ui,sans-serif;box-shadow:0 2px 8px #0003;display:none;padding:0;place-items:center;cursor:pointer;transition:transform .12s}#qB:active{transform:scale(.9)}
 @media(min-width:700px){#qB{width:32px;height:32px;font-size:19px}}
 #qB svg{width:17px;height:17px;stroke-width:2.4}@media(min-width:700px){#qB svg{width:19px;height:19px}}
@@ -255,7 +255,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.74</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.75</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1680,7 +1680,7 @@ async function solveAll(){
  if(!r.ok){toast(r.msg||'אין פתרונות באתר לתשבץ הזה');return}
  // the answers are written into the grid for good (green, like a revealed word); there is no going back
  let nx=0;const b=buildSol(r);Object.entries(b.sol).forEach(([c,L])=>{if(L)nx+=putAns(+c,L)});save();drawGrid();
- toast(b.bad>2?`מוצגות ${b.found} תשובות; ${b.bad} לא התאימו לשלד – כדאי לבדוק את הכיול`:`✓ הפתרון של כל התשבץ הוצג`+(nx?` · ${nx} אותיות תוקנו (בירוק בהיר)`:''),1)}
+ toast(b.bad>2?`מוצגות ${b.found} תשובות; ${b.bad} לא התאימו לשלד – כדאי לבדוק את הכיול`:`✓ הפתרון של כל התשבץ הוצג`+(nx?` · ${nx} אותיות הוחלפו`:' · לא הוחלפו אותיות'),1)}
 
 /* ---------- handwriting mode ---------- */
 // strokes are stored in image coordinates 0..10000 so they stay in place at any zoom
@@ -2008,7 +2008,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.74';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.75';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
