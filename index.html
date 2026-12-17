@@ -1650,7 +1650,7 @@ function popMenu(btn,items){closePop();popAt=btn;const m=document.createElement(
 let popAt=null;
 function popOut(e){const m=$('#pop');if(m&&!m.contains(e.target)&&!(popAt&&popAt.contains(e.target)))closePop()}
 function closePop(){const m=$('#pop');if(m)m.remove();document.removeEventListener('pointerdown',popOut,true)}
-$('#qB').onclick=e=>{e.stopPropagation();if($('#pop')){closePop();return}popMenu($('#qB'),[{t:'בדיקה',f:checkWord},{t:'רמז',f:hintLetter},{t:'פתרון',f:revealWord},{t:'הסבר',f:explainWord},
+$('#qB').onclick=e=>{e.stopPropagation();if($('#pop')){closePop();return}popMenu($('#qB'),[{t:'בדיקה',f:checkWord},{t:'רמז',f:hintLetter},{t:'פתרון',f:revealWord},{t:'הסבר לפתרון',f:explainWord},
  {t:'הסר',x:1,f:async()=>{if(!await confirmOk('להסיר את כפתור העזרה שמתחת להגדרה?\nאפשר להחזיר אותו בהגדרות ← עזרה בפתרון'))return;helpOn={check:0,letter:0,word:0,all:0};try{localStorage.setItem('tm-help2',JSON.stringify(helpOn))}catch{}const c=$('#helpAll');if(c)c.checked=false;drawGrid();toast('כפתור העזרה הוסר. להחזרה: הגדרות ← עזרה בפתרון',1)}}])};
 // a revealed answer: a letter already right stays as it is (blue, or the partner's red); an empty cell gets the answer
 // in green; a wrong letter is replaced by the answer in a lighter green, to show there was a mistake there (rev 2)
