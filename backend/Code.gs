@@ -202,6 +202,7 @@ function parseSubject_(subject) {
   }
   if (!p.author) { var w = head.split(' '); if (w.length >= 3) { p.author = w.slice(-2).join(' '); head = w.slice(0, -2).join(' '); } }
   if (/ירון רחמים/.test(p.author)) p.author = 'אורי בן-דור וירון רחמים';
+  p.author = authorOf_(p, s);
   p.title = head || (p.dateLabel ? 'תשבץ היגיון – ' + p.dateLabel : 'תשבץ היגיון');
   p.pub = head.replace(/\s*\d+$/, '').trim() || (p.dateLabel ? 'חודשי' : '');
   return p;
@@ -507,7 +508,9 @@ function undoLastDelete() {
   var p = load_().puzzles[id]; Logger.log('יורד שוב בהורדה הבאה: ' + (p ? (p.title || p.subject || id) : id));
 }
 function withUser_(code, fn) { return withLock_(function () { var u = loadUser_(code), r = fn(u); saveUser_(code, u); return r; }); }
-function meta_(p, d) { var m = JSON.parse(JSON.stringify(p)); m.hasImage = !!(d.puzzles[p.id] && d.puzzles[p.id].fileId); delete m.fileId; delete m.answers; return m; }
+/** גלריה is always אורי בן־דור וירון רחמים: a subject line naming גלריה without them (e.g. "גלריה שישי") still gets them. */
+function authorOf_(p, subject) { return !/בן[\s\-־]*דור|רחמים/.test(p.author || '') && /גלריה/.test(String(subject || '')) ? 'אורי בן-דור וירון רחמים' : p.author; }
+function meta_(p, d) { var m = JSON.parse(JSON.stringify(p)); m.author = authorOf_(m, [m.subject, m.title, m.pub].join(' ')); m.hasImage = !!(d.puzzles[p.id] && d.puzzles[p.id].fileId); delete m.fileId; delete m.answers; return m; }
 
 var API_ = {
   ping: function () { return 'pong'; },
