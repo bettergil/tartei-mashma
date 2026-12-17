@@ -74,7 +74,7 @@ body.solving #solver{display:flex}body.solving #home{display:none}
 .sitem small.sub{display:block;font-size:13px;color:var(--mute);margin-top:2px;line-height:1.35}
 body.solving #instBar{display:none!important}#instBar{display:flex;align-items:center;gap:10px;margin:10px 12px 0;padding:8px 8px 8px 14px;background:#eef4ff;border-radius:14px;font-size:15px}#instBar[hidden]{display:none}#instBar span{flex:1}
 #iBody{display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.55}#iBody ol{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:8px}#iBody .shr{display:inline-block;vertical-align:-4px;width:20px;height:20px}
-#xBox{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:9000}#xBox[hidden]{display:none}#xBox .xcard{background:#fff;color:#111;border-radius:16px;width:min(520px,calc(100% - 32px));padding:12px 16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.3)}#xBox .shead{display:flex;align-items:center;gap:8px}#xBox h2{font-size:18px;margin:0}#xBox .xans{font-weight:700;font-size:20px;margin:6px 0 10px;letter-spacing:.5px}#xBox .xtxt{font-size:17px;line-height:1.6}
+#xBox{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:9000}#xBox[hidden]{display:none}#xBox .xcard{background:#fff;color:#111;border-radius:12px;width:fit-content;min-width:200px;max-width:min(380px,calc(100% - 32px));padding:6px 12px 10px;box-shadow:0 6px 24px rgba(0,0,0,.25)}#xBox .shead{display:flex;align-items:center;gap:6px}#xBox .shead .ibtn{width:30px;height:30px;min-width:30px;min-height:30px}#xBox h2{font-size:14px;margin:0;color:#555;font-weight:600}#xBox .xans{font-weight:700;font-size:17px;margin:2px 0 4px;letter-spacing:.5px}#xBox .xtxt{font-size:15px;line-height:1.45}
 #iBody .where{background:#fff7d6;border-radius:12px;padding:10px 12px;font-size:15px}
 #gBusy{position:fixed;inset:0;z-index:60;background:#0f172a33;display:grid;place-items:center}#gBusy[hidden]{display:none}#gBusy>div{background:#fff;color:#16181d;border-radius:16px;padding:16px 22px;font:600 17px Rubik,sans-serif;box-shadow:0 8px 30px #0003;display:flex;align-items:center;gap:10px}#gBusy .hg{font-size:26px;animation:hg 1.2s ease-in-out infinite}@keyframes hg{50%{transform:rotate(180deg)}}
 .mbell{position:relative}.mbadge{position:absolute;top:4px;inset-inline-end:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e11d48;color:#fff;font:700 11px/18px Rubik,sans-serif;text-align:center;pointer-events:none}
@@ -255,7 +255,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.71</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.72</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1636,7 +1636,7 @@ async function checkWord(){const a=await wordAnswer();if(!a)return;const{cells,L
 async function hintLetter(){const a=await wordAnswer();if(!a)return;const{cells,L}=a,empty=cells.map((c,k)=>k).filter(k=>!st.letters[cells[k]]&&L[k]);
  if(!empty.length){toast('אין מקום ריק במילה – אפשר לבדוק אותה');return}
  // the cell the cursor is on first (when still empty), otherwise any empty cell of the word
- const ks=cells.indexOf(sel),k=ks>=0&&empty.includes(ks)?ks:empty[Math.floor(Math.random()*empty.length)];st.rev=st.rev||{};st.letters[cells[k]]=noFin(L[k]);st.rev[cells[k]]=1;save();drawGrid();toast('✓ האות נחשפה',1)}
+ const ks=cells.indexOf(sel),k=ks>=0&&empty.includes(ks)?ks:empty[Math.floor(Math.random()*empty.length)];st.rev=st.rev||{};st.letters[cells[k]]=noFin(L[k]);st.rev[cells[k]]=1;save();drawGrid();toast('✓ האות נחשפה',2000)}
 /* a small menu that opens from its button, with a little arrow pointing at it. Items: {t, off(reason), f}.
    It keeps the keyboard open; a tap outside closes it. */
 function popMenu(btn,items){closePop();popAt=btn;const m=document.createElement('div');m.id='pop';m.setAttribute('role','menu');
@@ -1666,7 +1666,7 @@ async function explainWord(){const cells=wordCells(sel,dir),key=dir+cells[0];let
  $('#xTitle').textContent='הסבר · '+n+' '+(dir==='h'?'מאוזן':'מאונך');$('#xAns').textContent=(r[dir]&&r[dir][n])||L.join('');$('#xTxt').textContent=t;$('#xBox').hidden=false}
 $('#xClose').onclick=()=>{$('#xBox').hidden=true};$('#xBox').addEventListener('click',e=>{if(e.target.id==='xBox')$('#xBox').hidden=true});
 async function revealWord(){const a=await wordAnswer();if(!a)return;const{cells,L}=a;
- cells.forEach((c,k)=>{if(L[k])putAns(c,L[k])});save();drawGrid();toast('✓ הפתרון של ההגדרה הוצג',1)}
+ cells.forEach((c,k)=>{if(L[k])putAns(c,L[k])});save();drawGrid();toast('✓ הפתרון של ההגדרה הוצג',2000)}
 $('#solB').onclick=async()=>{if(showSol){showSol=false;$('#solB').classList.remove('on');drawGrid();return}
  if($('#pop')){closePop();return}
  const w=st.mode!=='ink'&&!cal&&sel>=0&&wordOf(sel,dir).length>1;const why=w?'':st.mode==='ink'?'עובד רק במצב הקלדה':'בחרו קודם מילה';
@@ -2005,7 +2005,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.71';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.72';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
