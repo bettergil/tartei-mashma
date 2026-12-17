@@ -1668,7 +1668,8 @@ function putAns(c,l){l=noFin(l);st.rev=st.rev||{};const t=st.letters[c]||'';if(t
  st.letters[c]=l;st.rev[c]=t&&fold(t)!==fold(l)?2:(st.rev[c]||1);if(st.by)delete st.by[c];return st.rev[c]===2?1:0}
 // the site's explanation of the selected word's answer (its first one), in a small window
 async function explainWord(){const cells=wordCells(sel,dir),key=dir+cells[0];
- if(!cells.some(c=>st.letters[c])){toast('עדיין לא נרשם פתרון בהגדרה הזו');return}let r;const t0=setTimeout(()=>toast('⏳ חכה רגע, בודק…',1),300);
+ // (only once the answer is fully written – every cell of the word – is its explanation shown)
+ if(!cells.every(c=>st.letters[c])){toast('עדיין לא נרשם פתרון מלא בהגדרה הזו');return}let r;const t0=setTimeout(()=>toast('⏳ חכה רגע, בודק…',1),300);
  try{r=await run('getAnswers',cur.id,false,true);clearTimeout(t0);toast('')}catch{clearTimeout(t0);toast('הפנייה לאתר הפתרונות נכשלה');return}
  if(!r||!r.ok){toast(r&&r.msg||'אין תשובה באתר');return}ansCache[cur.id]=Promise.resolve(r);
  const b=buildSol(r),n=b.num[key],L=b.byWord[key],t=n&&r.x&&r.x[dir]&&r.x[dir][n];
