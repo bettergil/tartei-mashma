@@ -261,7 +261,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.78</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.79</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1085,7 +1085,10 @@ function autoGrid(silent){const P=pixels();if(!P){silent||toast('הזיהוי ה
   // (with a template: inside last week's frame and on the whole page both – of those like the template, the one with the
   //  most cells: this week's grid a little bigger than the frame loses no row or column, as "זיהוי מחדש" would find)
   const cells=x=>(x.xs.length-1)*(x.ys.length-1);
-  let g=null;try{if(silent&&tb){for(const f of[()=>gridLines(P,roi),()=>gridLines(P)]){const x=f();if(sq(x)&&near(x)&&(!g||cells(x)>cells(g)))g=x}
+  let g=null;try{if(silent&&tb){const A=gridLines(P,roi),B=gridLines(P);for(const x of[A,B])if(sq(x)&&near(x)&&(!g||cells(x)>cells(g)))g=x;
+    // (the whole page found nothing like the template – a page of grid, clues and last week's solution side by side,
+    //  as יורם הרועה: its halves are searched too, so a grid a little bigger than last week's frame is found whole)
+    if(!(sq(B)&&near(B)))for(const r of[[0,0,W>>1,H],[W>>1,0,W,H],[0,0,W,H>>1],[0,H>>1,W,H]]){const x=gridLines(P,r);if(sq(x)&&near(x)&&(!g||cells(x)>cells(g)))g=x}
     if(!g){blacks(P);save();toast(`השלד לפי ${st.rows}×${st.cols} הקודם בסדרה`);return true}}
    else if(silent){g=gridLines(P);if(!sq(g))g=gridLines(P,roi);
     // (two grids on the page – the puzzle and last week's solution – can hide each other from a search of the whole
@@ -2030,7 +2033,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.78';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.79';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
