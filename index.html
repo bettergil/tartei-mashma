@@ -396,7 +396,7 @@ body:not(.cal) .scw:has(#calp){display:none}
     <li><b>עט</b> – כותבים בכתב יד, באצבע או בעט, גם בתשבצים בלי שלד.</li>
     <li><b>כיול</b> – כדי להקליד צריך שהשלד יתאים לתשבץ; בלי כיול נכון אי אפשר לעבוד במצב הקלדה (אפשר תמיד לכתוב בעט). אם הריבועים לא יושבים על התשבץ: גוררים את הנקודות האדומות לפינות השלד, והשורות והעמודות מזוהות לבד (או "זיהוי מחדש"). הקשה על משבצת מסמנת אותה כשחורה או לבנה.</li>
     <li><b>עזרה</b> – הנורה בסרגל, או הכפתור "עזרה" שמתחת לחלון ההגדרה, פותחים תפריט עזרה (פירוט למטה). אותיות מהפתרון מופיעות בירוק.</li>
-    <li><b>הגדרה</b> – כשבוחרים מילה בשלד, ההגדרה שלה מופיעה למעלה בחלון קטן, בדיוק כמו בעיתון. אפשר לגרור אותו למקום אחר, ולהגדיל או להקטין אותו בידית שבפינה השמאלית התחתונה; המקום והגודל נשמרים לכל תשבץ. ✕ מעלים אותו; בחירת מילה אחרת מציגה את ההגדרה שלה. הכפתור "עזרה" שמתחת לחלון פותח את תפריט העזרה למילה (בדיקה, רמז, פתרון).</li>
+    <li><b>הגדרה</b> – כשבוחרים מילה בשלד, ההגדרה שלה מופיעה למעלה בחלון קטן, בדיוק כמו בעיתון. אפשר לגרור אותו למקום אחר, ולהגדיל או להקטין אותו בידית שבפינה השמאלית התחתונה; המקום והגודל נשמרים לכל תשבץ. ✕ מעלים אותו; בחירת מילה אחרת מציגה את ההגדרה שלה. הכפתור "עזרה" שמתחת לחלון פותח את תפריט העזרה למילה (בדיקה, חשוף אות, פתרון, הסבר לפתרון).</li>
     <li>קו אדום קטן בין משבצות אומר שהתשובה היא כמה מילים, כמו (3,4). חסר קו או שהוא במקום הלא נכון? לחיצה ארוכה על משבצת מוסיפה קו אחריה (בכיוון ההקלדה), ולחיצה ארוכה נוספת מורידה אותו.</li>
     <li><b>יחד</b> – פותרים תשבץ יחד עם חבר, כל אחד מהמכשיר שלו (פירוט למטה).</li>
     <li><b>עוד</b> – <b>סיימתי לפתור</b> (סימון התשבץ כפתור), <b>התחל מחדש</b> (מחיקת כל מה שכתבתם) ו<b>הסר מהמאגר</b>.</li>
@@ -406,7 +406,7 @@ body:not(.cal) .scw:has(#calp){display:none}
    <h3>עזרה בפתרון</h3>
    <ul class="hlist">
     <li><b>בדיקה</b> – האם מה שכתבת במילה נכון (כן/לא)</li>
-    <li><b>רמז</b> – חושף אות אחת: זו שאתה עומד עליה, ואם היא כבר מלאה – אות אקראית במילה</li>
+    <li><b>חשוף אות</b> – חושף אות אחת: זו שאתה עומד עליה, ואם היא כבר מלאה – אות אקראית במילה</li>
     <li><b>פתרון</b> – ממלא את כל המילה</li>
     <li><b>פתרון התשבץ</b> – מציג את כל הפתרון (רק מכפתור "עזרה" שבסרגל, אחרי אישור)</li>
     <li><b>הסר</b> – מסתיר את כפתור "עזרה" שמתחת לחלון ההגדרה (אחרי אישור); מחזירים אותו בהגדרות ← עזרה בפתרון</li>
@@ -1671,7 +1671,7 @@ function popMenu(btn,items){closePop();popAt=btn;const m=document.createElement(
 let popAt=null;
 function popOut(e){const m=$('#pop');if(m&&!m.contains(e.target)&&!(popAt&&popAt.contains(e.target)))closePop()}
 function closePop(){const m=$('#pop');if(m)m.remove();document.removeEventListener('pointerdown',popOut,true)}
-$('#qB').onclick=e=>{e.stopPropagation();if($('#pop')){closePop();return}popMenu($('#qB'),[{t:'בדיקה',f:checkWord},{t:'רמז',f:hintLetter},{t:'פתרון',f:revealWord},{t:'הסבר לפתרון',f:explainWord},
+$('#qB').onclick=e=>{e.stopPropagation();if($('#pop')){closePop();return}popMenu($('#qB'),[{t:'בדיקה',f:checkWord},{t:'חשוף אות',f:hintLetter},{t:'פתרון',f:revealWord},{t:'הסבר לפתרון',f:explainWord},
  {t:'הסר',x:1,f:async()=>{if(!await confirmOk('להסיר את כפתור העזרה שמתחת להגדרה?\nאפשר להחזיר אותו בהגדרות ← עזרה בפתרון'))return;helpOn={check:0,letter:0,word:0,all:0};try{localStorage.setItem('tm-help2',JSON.stringify(helpOn))}catch{}const c=$('#helpAll');if(c)c.checked=false;drawGrid();toast('כפתור העזרה הוסר. להחזרה: הגדרות ← עזרה בפתרון',1)}}])};
 // a revealed answer: a letter already right stays as it is (blue, or the partner's red); an empty cell gets the answer
 // in green; a wrong letter is replaced by the answer in a lighter green, to show there was a mistake there (rev 2)
@@ -1697,7 +1697,7 @@ async function revealWord(){const a=await wordAnswer();if(!a)return;const{cells,
 $('#solB').onclick=async()=>{if(showSol){showSol=false;$('#solB').classList.remove('on');drawGrid();return}
  if($('#pop')){closePop();return}
  const w=st.mode!=='ink'&&!cal&&sel>=0&&wordOf(sel,dir).length>1;const why=w?'':st.mode==='ink'?'עובד רק במצב הקלדה':'בחרו קודם מילה';
- popMenu($('#solB'),[{t:'בדיקה',off:why,f:checkWord},{t:'רמז',off:why,f:hintLetter},{t:'פתרון המילה',off:why,f:revealWord},{t:'הסבר לפתרון',off:why,f:explainWord},{t:'פתרון התשבץ',f:solveAll}])};
+ popMenu($('#solB'),[{t:'בדיקה',off:why,f:checkWord},{t:'חשוף אות',off:why,f:hintLetter},{t:'פתרון המילה',off:why,f:revealWord},{t:'הסבר לפתרון',off:why,f:explainWord},{t:'פתרון התשבץ',f:solveAll}])};
 async function solveAll(){
  if(!await ask('אתה בטוח שאתה רוצה לראות את הפתרון של כל התשבץ?'))return;
  let r;const t0=setTimeout(()=>toast('⏳ חכה רגע, בודק…',1),300);try{r=await answers();clearTimeout(t0)}catch{clearTimeout(t0);toast('הפנייה לאתר הפתרונות נכשלה');return}

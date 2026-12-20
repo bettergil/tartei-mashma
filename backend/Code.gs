@@ -360,8 +360,16 @@ function getAnswers(id, force, wantX) {
   var res;
   try { res = fetchAnswers_(p); } catch (e) { res = { ok: false, msg: 'שגיאה בפנייה לאתר: ' + e }; }
   res.at = Date.now(); res.ver = 2;
-  // a fresh look that finds nothing keeps the answers already saved
-  if (!res.ok && c && c.ok && c.ver === 2) return c;
+  // a fresh look that finds nothing keeps the answers already saved – and when explanations were asked for, they are
+  // read straight from the page those answers came from (the site's list may no longer reach it, or failed just now)
+  if (!res.ok && c && c.ok && c.ver === 2) {
+    if (wantX && c.url) try {
+      var px = parseAnswers_(jarFetch_({}, c.url).html);
+      if (px && px.x) { c.x = px.x; c.xAt = Date.now(); withLock_(function () { var cur = load_(); if (cur.puzzles[id]) { cur.puzzles[id].answers = c; save_(cur); } }); }
+    } catch (e) { }
+    if (!c.x) c.x = { h: {}, v: {} };
+    return c;
+  }
   withLock_(function () { var cur = load_(); if (cur.puzzles[id]) { cur.puzzles[id].answers = res; save_(cur); } });
   return res;
 }
