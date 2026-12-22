@@ -92,7 +92,7 @@ body.solving #instBar{display:none!important}#instBar{display:flex;align-items:c
 @media (max-width:480px){.appbar .ibtn,.sbar .ibtn{width:36px}.appbar .uchip,.sbar .uchip{padding:0 9px}.appbar .uchip span,.sbar .uchip span{display:none}}
 .sbar h1{font:700 20px/1.15 "Frank Ruhl Libre",serif;margin:0}
 .sbar .m{font-size:13px;color:var(--mute)}
-#stage{flex:1;overflow:auto;position:relative;touch-action:pan-x pan-y;direction:ltr;-webkit-overflow-scrolling:touch}body.solving{overflow:hidden;overscroll-behavior:none}#stage{overscroll-behavior:contain}
+#stage{flex:1;overflow:auto;position:relative;touch-action:pan-x pan-y;direction:ltr}body.solving{overflow:hidden;overscroll-behavior:none}#stage{overscroll-behavior:contain}
 #wrap{position:relative;margin:12px auto 40px;background:#fff;box-shadow:var(--sh);border-radius:6px}
 #wrap img{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:6px}
 #ov{position:absolute;display:grid}
@@ -654,7 +654,8 @@ async function doSync(first){if(syncing)return;if(!online()){toast('אין חי�
 let cur=null,st=null,sel=-1,dir='h',zoom=1,cal=false,saveT=null,imgOK=false;
 const seriesKey=p=>(p.pub||p.title||'').replace(/\d+/g,'').trim()+'|'+(p.author||'');
 function blank(){const t=tpl[seriesKey(cur)];return{rows:t?.rows||13,cols:t?.cols||13,box:t?.box?[...t.box]:[.05,.05,.6,.6],...(t?.xs?{xs:[...t.xs],ys:[...t.ys]}:{}),black:'',letters:[],done:false,fresh:true}}
-function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;busyOff();kbTipDone=false;showSol=false;sol=null;$('#solB').classList.remove('on');st=JSON.parse(JSON.stringify(prog[id]||blank()));lastSig=prog[id]?stSig(st):'';st.opened=Date.now();sel=-1;cal=false;zoom=1;setTimeout(()=>{if(coopOn())coopApply()},0);
+let imSrc=null,imShown=null;
+function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;imSrc=null;busyOff();kbTipDone=false;showSol=false;sol=null;$('#solB').classList.remove('on');st=JSON.parse(JSON.stringify(prog[id]||blank()));lastSig=prog[id]?stSig(st):'';st.opened=Date.now();sel=-1;cal=false;zoom=1;setTimeout(()=>{if(coopOn())coopApply()},0);
  document.body.classList.add('solving');requestAnimationFrame(fitSolver);$('#sT').textContent=cur.title;$('#sM').textContent=[cur.author,pubL(cur.pub),cur.dateLabel||fmt(cur.date)].filter(Boolean).join(' · ');
  $('#dl').href=(cur.images||[]).map(safeUrl).find(Boolean)||safeUrl(cur.thread)||'#';
  $('#noimg').hidden=true;$('#wrap').hidden=true;$('#doneB').classList.toggle('on',!!st.done);$('#moreB').classList.toggle('on',!!st.done);imgOK=false;setCal(false);scrollTo(0,0);
@@ -664,7 +665,15 @@ function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;busyOff();kbTip
    // (the picture is nudged into view first – once – and only then are the grid and the clues
    //  read: both wait for nudgeP)
    nudgeP=nudge(me);if(st.fresh)pendGrid=me.id;
-   if(st.mode==='ink'){setMode('ink',true)}else{setMode('type',true);if(st.fresh)firstGrid(me,0)}layout();loadCuts()};im.src=src}).catch(()=>{toast(online()?'טעינת התמונה נכשלה':'התמונה של התשבץ הזה עוד לא נשמרה במכשיר');$('#noimg').hidden=false})}
+   if(st.mode==='ink'){setMode('ink',true)}else{setMode('type',true);if(st.fresh)firstGrid(me,0)}layout();loadCuts()};
+  // (iPad/iPhone: a big picture – a scan of 3000 pixels across – is known to stay partly or wholly white there until a
+  //  finger moves or zooms it. The screen shows a copy of about 4 million pixels; the grid and the clues are read from
+  //  the full picture, kept apart in imSrc)
+  const full=new Image();full.onload=async()=>{try{await full.decode()}catch{}if(cur!==me)return;imSrc=full;const n=full.naturalWidth*full.naturalHeight;
+   if(iOSlike&&n>4e6)try{const k=Math.sqrt(4e6/n),cv=document.createElement('canvas');cv.width=Math.round(full.naturalWidth*k);cv.height=Math.round(full.naturalHeight*k);
+    cv.getContext('2d').drawImage(full,0,0,cv.width,cv.height);const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));cv.width=cv.height=0;
+    if(b&&cur===me){if(imShown)URL.revokeObjectURL(imShown);imShown=URL.createObjectURL(b);im.src=imShown;return}}catch(e){console.warn(e)}
+   if(cur===me)im.src=src};full.onerror=()=>{if(cur===me)im.src=src};full.src=src}).catch(()=>{toast(online()?'טעינת התמונה נכשלה':'התמונה של התשבץ הזה עוד לא נשמרה במכשיר');$('#noimg').hidden=false})}
 $('#back').onclick=()=>{busyOff();if(cur&&st){st.opened=Date.now();save()}flush();flushInk();document.body.classList.remove('solving','inkmode');fitSolver();render()};
 // the first look for the grid of a new puzzle; when the picture cannot be read yet (iPad, a big picture just loaded)
 // it tries again a little later instead of giving up
@@ -895,7 +904,7 @@ let drag=null;
 $$('.h').forEach(h=>onDrag(h,()=>{if(!cal)return false;drag={k:h.dataset.k,g:geom()};return true},
  (X,Y)=>{const[fx,fy]=imFrac(X,Y);let[x,y,w,hh]=st.box,x2=x+w,y2=y+hh;const k=drag.k;if(k[1]==='l')x=Math.min(fx,x2-.02);else x2=Math.max(fx,x+.02);if(k[0]==='t')y=Math.min(fy,y2-.02);else y2=Math.max(fy,y+.02);st.box=[x,y,x2-x,y2-y];fitLive()},
  ()=>{const g=drag.g;drag=null;boxDone(g)}));
-function pixels(){const im=$('#im');if(!imgOK)return null;const s=Math.min(1,1400/im.naturalWidth),W=Math.round(im.naturalWidth*s),H=Math.round(im.naturalHeight*s);
+function pixels(){const im=imSrc||$('#im');if(!imgOK)return null;const s=Math.min(1,1400/im.naturalWidth),W=Math.round(im.naturalWidth*s),H=Math.round(im.naturalHeight*s);
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,W,H);
  // (the canvas is let go right after: iPad Safari has a small budget for canvas memory, and when it runs out a drawn
  // picture comes back empty. An empty read – the picture not decoded yet – counts as no picture.)
@@ -1448,10 +1457,10 @@ async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK)return;const id=cur.i
  //  for, wait for it – read with the old place, the clues came out garbled until "זיהוי מחדש")
  for(let n=0;n<60&&pendGrid===id&&cur?.id===id;n++)await new Promise(r=>setTimeout(r,300));
  if(cur?.id===id&&document.body.classList.contains('solving'))busyOn('קורא את ההגדרות…');
- {const im=$('#im');try{if(im.decode)await im.decode()}catch{}
+ {const im=imSrc||$('#im');try{if(im.decode)await im.decode()}catch{}
   for(let n=0;n<20;n++){if(cur?.id!==id){ocrBusy[id]=false;busyOff();return}const t=document.createElement('canvas');t.width=t.height=48;const g=t.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,48,48);
    const d=g.getImageData(0,0,48,48).data;t.width=t.height=0;let ink=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>0&&d[i]+d[i+1]+d[i+2]<600)ink++;if(ink>=3)break;await new Promise(r=>setTimeout(r,400))}}
- try{const im=$('#im'),k=Math.min(3,Math.max(1,2600/im.naturalWidth)),W=Math.round(im.naturalWidth*k),H=Math.round(im.naturalHeight*k),cv=document.createElement('canvas');cv.width=W;cv.height=H;
+ try{const im=imSrc||$('#im'),k=Math.min(3,Math.max(1,2600/im.naturalWidth)),W=Math.round(im.naturalWidth*k),H=Math.round(im.naturalHeight*k),cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const g=cv.getContext('2d');g.drawImage(im,0,0,W,H);const[x,y,w,h]=st.box;g.fillStyle='#fff';g.fillRect((x-.01)*W,(y-.01)*H,(w+.02)*W,(h+.02)*H);// the grid's own numbers are not clues
   await loadTess();const wk=await Tesseract.createWorker('heb',1);let words=[];
   const take=d=>{const o=[];(d.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>(l.words||[]).forEach(wd=>o.push({...wd.bbox,s:(wd.symbols||[]).map(q=>({t:q.text,x0:q.bbox.x0,x1:q.bbox.x1}))})))));return o};
@@ -1571,7 +1580,7 @@ function findClue(){if(!cur||sel<0||cal||st.mode==='ink'||!cluesC.length)return 
  let ci=clueOf._m[dir+w.n];if(ci===undefined)ci=clueOf[dir+w.n];if(ci===undefined)ci=-1;
  return ci>=0?{c:cluesC[ci],w}:null}
 function showClue(){const p=$('#clueP'),f=findClue();if(!f){p.hidden=true;return}const k=dir+f.w.n;if(k!==clueKey){clueKey=k;clueOff=false}if(clueOff){p.hidden=true;return}p.hidden=false;requestAnimationFrame(placeClue);
- const im=$('#im'),IW=im.naturalWidth,IH=im.naturalHeight,px=q=>[q[0]*IW,q[1]*IH,q[2]*IW,q[3]*IH],dpr=devicePixelRatio||1;
+ const im=imSrc||$('#im'),IW=im.naturalWidth,IH=im.naturalHeight,px=q=>[q[0]*IW,q[1]*IH,q[2]*IW,q[3]*IH],dpr=devicePixelRatio||1;
  const avail=Math.min(p.parentNode.clientWidth-24,680)-44,cv=$('#clueC'),g=cv.getContext('2d');
  const W0=(f.c.w&&f.c.w.length?f.c.w:f.c.r).map(px),hh=W0.map(q=>q[3]-q[1]).sort((a,b)=>a-b)[W0.length>>1]||1;// words (or whole lines, for an older reading)
  // one height for all (a line with a tall bracket or a stray mark would come out smaller)
@@ -1721,8 +1730,12 @@ function setMode(m,quiet){st.mode=m;document.body.classList.toggle('inkmode',m==
 $('#typeB').onclick=()=>{if(st.mode!=='type')setMode('type')};
 async function loadInk(){const id=cur.id;if(inkFor===id)return drawInk();ink={s:[]};inkUndo=[];inkFor=id;drawInk();
  try{const t=await run('getInk',id);if(inkFor===id&&t&&typeof t==='string'){try{const o=JSON.parse(t);if(o&&Array.isArray(o.s)){ink=o;drawInk()}}catch{}}}catch{toast('טעינת כתב היד נכשלה')}}
-function sizeInk(){if(!cur||!st)return;const W=$('#wrap'),d=Math.min(2,window.devicePixelRatio||1),w=W.clientWidth,h=W.clientHeight;
- if(cvs.width!==Math.round(w*d)||cvs.height!==Math.round(h*d)){cvs.width=Math.round(w*d);cvs.height=Math.round(h*d)}drawInk()}
+// the pen's layer lies over the whole picture: on iPad/iPhone a big one (a zoomed picture at twice the pixels) takes
+// the memory the picture itself needs, and the picture stays white until a finger moves it. So it is no bigger than
+// it must be: a dot while there is nothing to draw (typing, no ink), and at most about 6 million pixels otherwise
+function sizeInk(){if(!cur||!st)return;const W=$('#wrap'),w=W.clientWidth,h=W.clientHeight,need=st.mode==='ink'||(ink&&ink.s&&ink.s.length)||stroke;
+ const d=need?Math.min(2,window.devicePixelRatio||1,Math.sqrt(6e6/Math.max(1,w*h))):0,cw=Math.max(1,Math.round(w*d)),ch=Math.max(1,Math.round(h*d));
+ if(cvs.width!==cw||cvs.height!==ch){cvs.width=cw;cvs.height=ch}drawInk()}
 function pathOf(k){const w=cvs.width,h=cvs.height,p=k.p;cx.beginPath();cx.moveTo(p[0]*w/1e4,p[1]*h/1e4);for(let i=2;i<p.length;i+=2)cx.lineTo(p[i]*w/1e4,p[i+1]*h/1e4);if(p.length===2)cx.lineTo(p[0]*w/1e4+.1,p[1]*h/1e4)}
 function drawInk(){cx.clearRect(0,0,cvs.width,cvs.height);cx.lineCap=cx.lineJoin='round';for(const k of ink.s){cx.strokeStyle=k.c;cx.lineWidth=k.w*cvs.width/1e4;pathOf(k);cx.stroke()}if(stroke){cx.strokeStyle=stroke.c;cx.lineWidth=stroke.w*cvs.width/1e4;pathOf(stroke);cx.stroke()}}
 const toImg=(x,y)=>{const r=cvs.getBoundingClientRect();return[Math.round((x-r.left)/r.width*1e4),Math.round((y-r.top)/r.height*1e4)]};
