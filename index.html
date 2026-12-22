@@ -261,7 +261,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.81</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.82</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1024,6 +1024,10 @@ function gridLines(P, roi) {
     let best = [], cur = [out[0]];
     for (let i = 1; i < out.length; i++) { const d = out[i] - out[i - 1]; if (d >= .6 * g && d <= 1.45 * g) cur.push(out[i]); else { if (cur.length > best.length) best = cur; cur = [out[i]]; } }
     if (cur.length > best.length) best = cur;
+    // (an outermost cell much smaller than the rest is no cell: a faint line of the page a little outside the frame –
+    //  a title's, or the paper's own squares – not a row or a column of the grid)
+    while (best.length > 4 && best[1] - best[0] < .8 * g) best.shift();
+    while (best.length > 4 && best[best.length - 1] - best[best.length - 2] < .8 * g) best.pop();
     return best.length >= 4 ? best.map(Math.round) : null;
   };
   const slant = vert => { let bs = 0, bv = -1; for (let sk = -.03; sk <= .0301; sk += .005) { const v = cover(vert, sk, 6).reduce((a, c) => a + c.v * c.v, 0); if (v > bv * 1.02 || (Math.abs(sk) < 1e-9 && v >= bv * .98)) { if (v > bv) bv = v; bs = sk; } }
@@ -1653,7 +1657,7 @@ const reAsked=new Set();
 async function checkWord(){const a=await wordAnswer();if(!a)return;const{cells,L}=a,typed=cells.map(c=>st.letters[c]||'');
  if(!typed.some(Boolean)){toast('עוד לא כתבת כלום במילה הזו');return}
  const wrong=cells.some((c,k)=>typed[k]&&L[k]&&fold(typed[k])!==fold(L[k])),full=typed.every(Boolean);
- toast(wrong?'✗ לא – יש טעות במילה':full?'✓ כן – הפתרון נכון!':'✓ כן – מה שכתבת עד עכשיו נכון',1)}
+ toast(wrong?'✗ לא – יש טעות במילה':full?'✓ כן – הפתרון נכון!':'✓ כן – מה שכתבת עד עכשיו נכון',2000)}
 async function hintLetter(){const a=await wordAnswer();if(!a)return;const{cells,L}=a,empty=cells.map((c,k)=>k).filter(k=>!st.letters[cells[k]]&&L[k]);
  if(!empty.length){toast('אין מקום ריק במילה – אפשר לבדוק אותה');return}
  // the cell the cursor is on first (when still empty), otherwise any empty cell of the word
@@ -2034,7 +2038,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.81';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.82';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
