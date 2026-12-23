@@ -660,7 +660,7 @@ async function doSync(first){if(syncing)return;if(!online()){toast('אין חי�
  const fresh=first&&!puzzles.length;$('#smT').textContent=fresh?'מורידים את התשבצים בפעם הראשונה…':'מוריד תשבצים…';
  $('#smS').textContent=fresh?'זה לוקח כמה דקות. אל תסגרו את האפליקציה – התשבצים יופיעו כאן כשההורדה תסתיים.':'זה יכול לקחת דקה-שתיים. אפשר להמשיך לפתור בינתיים.';$('#syncMsg').hidden=false;render();
  let added=0,failed=0;const had=new Set(puzzles.map(p=>p.id)),done=ok=>{const L=puzzles.filter(p=>!had.has(p.id));newShow(L,failed,ok)};
- try{for(let round=0;round<(first?4:1);round++){const r=await run('sync',wk);await load();added+=r.added||0;failed+=r.failed||0;if(r.errors&&r.errors.length)console.warn(r.errors);
+ try{for(let round=0;round<(first?4:1);round++){const r=await run('sync',wk);if(r.added||round)await load();else showLast(new Date().toISOString());added+=r.added||0;failed+=r.failed||0;if(r.errors&&r.errors.length)console.warn(r.errors);
    if(!(r.errors||[]).some(e=>/הזמן נגמר/.test(e)))break;$('#smT').textContent='ממשיכים להוריד… ('+added+' עד עכשיו)'}
   done(true);newN(0)}
  catch(e){toast('ההורדה נכשלה: '+(e&&e.message||e))}

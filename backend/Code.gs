@@ -570,6 +570,11 @@ var API_ = {
     var wk = q.weeks == null ? null : Math.min(4, Number(q.weeks) || 4);   // at most 4 weeks back: more takes too long
     if (wk !== null) first = wk > 0;
     var cutoff = new Date(Date.now() - (wk ? wk * 7 : FIRST_RUN_DAYS) * 864e5).toISOString().slice(0, 10), added = 0, failed = 0, errors = [], start = Date.now();
+    // nothing new on the group page: answer right away, without reading or rewriting the big shared file
+    if (!ids.some(function (id) { return u.seen.indexOf(id) < 0 && u.deleted.indexOf(id) < 0 && !u.lib[id]; })) {
+      withUser_(q.code, function (uu) { uu.lastSync = new Date().toISOString(); return true; });
+      return { added: 0, failed: 0, errors: [] };
+    }
     var d = load_(), newCache = {};
     ids.forEach(function (id) {
       if (u.seen.indexOf(id) >= 0 || u.deleted.indexOf(id) >= 0 || u.lib[id]) return;
