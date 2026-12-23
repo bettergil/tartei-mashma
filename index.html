@@ -172,6 +172,8 @@ body.cal #calp{display:flex}
 .scard.warn{background:#fff7ed;border:1px solid #fed7aa}#dInfo{overflow:auto}
 .scard.list{padding:4px}.sitem{display:flex;align-items:center;gap:12px;border:0;background:none;min-height:50px;padding:0 12px;border-radius:12px;text-align:start;font-size:16px;width:100%}
 .sitem+.sitem{border-top:1px solid var(--line);border-radius:0}.sitem[hidden]+.sitem{border-top:0}.sitem svg{color:var(--acc)}.sitem.upd{color:var(--acc);font-weight:600}
+.sitem:not(.upd)::after{content:'‹';margin-inline-start:auto;padding-inline-start:8px;color:var(--mute);font-size:24px;line-height:1}
+html.noscr,html.noscr body{overflow:hidden;overscroll-behavior:none}.dlg .box,#nwList{overscroll-behavior:contain}
 .fld{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}.fld small{font-size:12px}
 .code{font:600 22px Rubik,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:2px;color:var(--ink);background:var(--bg);border-radius:12px;padding:10px;text-align:center;direction:ltr;user-select:all;-webkit-user-select:all}
 .off{color:#c2410c!important}
@@ -270,7 +272,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.85</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.86</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -377,7 +379,7 @@ body:not(.cal) .scw:has(#calp){display:none}
    <button type="button" class="sitem" id="sInst"><svg class="i"><use href="#i-inst"/></svg><span>התקנה במסך הבית</span></button>
    <button type="button" class="sitem" id="sKey"><svg class="i"><use href="#i-lkey"/></svg><span>קישור אישי למכשיר אחר שלי<small class="sub">נכנס ישר בשם שלך, בלי קוד – לא להעביר לאחרים</small></span></button>
    <button type="button" class="sitem" id="sShare"><svg class="i"><use href="#i-share"/></svg><span>שיתוף האפליקציה עם חברים</span></button>
-   <button type="button" class="sitem" id="sCln"><svg class="i"><use href="#i-x"/></svg><span>ניקוי תשבצים ישנים</span></button>
+   <button type="button" class="sitem" id="sCln"><svg class="i"><use href="#i-trash"/></svg><span>ניקוי תשבצים ישנים</span></button>
    <button type="button" class="sitem" id="sDelMe" style="color:#e11d48"><svg class="i"><use href="#i-x"/></svg><span>מחיקת המשתמש וכל התשבצים שלו</span></button>
   </section>
   <small class="hint2" style="text-align:center" id="sVer"></small>
@@ -668,9 +670,9 @@ async function doSync(first){if(syncing)return;if(!online()){toast('אין חי�
 function newShow(L,failed){const n=L.length;$('#nwT').textContent=n?`✨ נוספו ${n} תשבצים`:'אין תשבצים חדשים';
  $('#nwS').textContent=n?'ההורדה הסתיימה · לחיצה על תשבץ פותחת אותו'+(failed?` · ${failed} בלי תמונה`:''):'לא נמצאו בקבוצה תשבצים שעוד אין לך.';
  $('#nwList').innerHTML=L.sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(p=>`<button type="button" data-id="${esc(p.id)}"><span class="dt">${esc((p.title||'?').trim().charAt(0))}</span><span><div class="t">${esc(p.title||'')}</div><div class="m">${esc([p.author,pubL(p.pub),p.dateLabel||fmt(p.date)].filter(Boolean).join(' · '))}</div></span><span class="ch">‹</span></button>`).join('');
- $('#nwBox').hidden=false}
-$('#nwX').onclick=$('#nwOk').onclick=()=>{$('#nwBox').hidden=true};
-$('#nwList').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;$('#nwBox').hidden=true;openP(b.dataset.id)});
+ $('#nwBox').hidden=false;document.documentElement.classList.add('noscr')}
+const nwHide=()=>{$('#nwBox').hidden=true;if(!$('#dlg').classList.contains('show'))document.documentElement.classList.remove('noscr')};$('#nwX').onclick=$('#nwOk').onclick=nwHide;
+$('#nwList').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;nwHide();openP(b.dataset.id)});
 // how many new puzzles wait on the group – a number on "הורד" (checked at opening and every half hour; nothing is downloaded)
 function newN(n){const b=$('#newN');b.hidden=!n;b.textContent=n>9?'9+':n}
 async function newCheck(){if(!me||!me.reg||!online()||syncing||document.hidden)return;try{const r=await api('checkNew',{});newN(r&&r.n||0)}catch{}}
@@ -1814,8 +1816,8 @@ let writing=false,again=false;async function flush(){clearTimeout(saveT);if(!cur
 
 /* ---------- user: name + private code ---------- */
 const newCode=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
-function dlg(which){$('#dlg').classList.add('show');['dWelcome','dSet','dInfo','dCode','dMsg','dInst','dCln'].forEach(x=>$('#'+x).hidden=x!==which)}
-const closeDlg=()=>$('#dlg').classList.remove('show');
+function dlg(which){$('#dlg').classList.add('show');document.documentElement.classList.add('noscr');['dWelcome','dSet','dInfo','dCode','dMsg','dInst','dCln'].forEach(x=>$('#'+x).hidden=x!==which)}
+const closeDlg=()=>{$('#dlg').classList.remove('show');if($('#nwBox').hidden)document.documentElement.classList.remove('noscr')};
 function showMe(){const n=me&&me.name;$('#uB').hidden=$('#uB2').hidden=!n;$('#uName').textContent=$('#uName2').textContent=n||''}
 /* The icon on the iPad's home screen opens with storage of its own, apart from Safari. So the address carries
    who is signed in on this device (?me=…): an icon added after signing in opens already signed in. */
@@ -1858,7 +1860,7 @@ function clnPick(){const lim=Date.now()-clnW*7*864e5;return puzzles.filter(p=>{i
  .sort((a,b)=>String(a.date).localeCompare(String(b.date)))}
 function clnDraw(){$('#clnW').textContent=clnW;const L=clnPick(),n=L.filter(p=>!clnEx.has(p.id)).length;
 $('#clnGo').textContent=n?`מחיקת ${n} תשבצים`:'אין מה למחוק';$('#clnGo').disabled=!n}
-$('#sCln').onclick=()=>{clnEx.clear();clnDraw();dlg('dCln')};$('#clnBack').onclick=()=>$('#setB').click();$('#clnClose').onclick=()=>closeDlg();
+$('#sCln').onclick=()=>{clnEx.clear();clnDraw();dlg('dCln')};$('#clnBack').onclick=()=>$('#setB').click();$('#clnClose').onclick=()=>$('#setB').click();
 $('#clnM').onclick=()=>{clnW=Math.max(1,clnW-1);clnDraw()};$('#clnP').onclick=()=>{clnW=Math.min(52,clnW+1);clnDraw()};
 ['clnD','clnS','clnN'].forEach(k=>$('#'+k).onchange=clnDraw);
 $('#clnGo').onclick=async()=>{const ids=clnPick().filter(p=>!clnEx.has(p.id)).map(p=>p.id);if(!ids.length)return;
@@ -2112,7 +2114,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.85';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.86';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
