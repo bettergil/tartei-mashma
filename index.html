@@ -378,6 +378,7 @@ body:not(.cal) .scw:has(#calp){display:none}
    <button type="button" class="sitem upd" id="sReload" hidden><svg class="i"><use href="#i-sync"/></svg><span>יש גרסה חדשה – עדכון</span></button>
    <button type="button" class="sitem" id="sInst"><svg class="i"><use href="#i-inst"/></svg><span>התקנה במסך הבית</span></button>
    <button type="button" class="sitem" id="sShare"><svg class="i"><use href="#i-share"/></svg><span>שיתוף האפליקציה עם חברים</span></button>
+   <button type="button" class="sitem" id="sRedl"><svg class="i"><use href="#i-sync"/></svg><span>הורדה מחדש של התשבצים<small class="sub">הספרייה נבנית מהתחלה. הפתרונות שלך נשמרים</small></span></button>
    <button type="button" class="sitem" id="sCln"><svg class="i"><use href="#i-trash"/></svg><span>ניקוי תשבצים ישנים</span></button>
    <button type="button" class="sitem" id="sDelMe" style="color:#e11d48"><svg class="i"><use href="#i-x"/></svg><span>מחיקת המשתמש וכל התשבצים שלו</span></button>
   </section>
@@ -654,8 +655,8 @@ function weeksWheel(){return new Promise(res=>{$('#mText').textContent='כמה �
  const no=document.createElement('button');no.type='button';no.className='btn';no.textContent='ביטול';no.onclick=()=>done(null);
  bar.append(ok,no);row.appendChild(bar);$('#modal').classList.add('show');requestAnimationFrame(()=>{sc.scrollTop=1*H;paint()})})}
 async function askWeeks(){const t=await idb.get('kv','lastSync');if(puzzles.length&&t&&Date.now()-new Date(t)<28*864e5)return undefined;return weeksWheel()}
-async function doSync(first){if(syncing)return;if(!online()){toast('אין חיבור לאינטרנט');return}
- const wk=await askWeeks();if(wk===null)return;if(wk!==undefined)first=true;
+async function doSync(first,wkSet){if(syncing)return;if(!online()){toast('אין חיבור לאינטרנט');return}
+ const wk=wkSet!==undefined?wkSet:await askWeeks();if(wk===null)return;if(wk!==undefined)first=true;
  syncing=true;const b=$('#syncB');b.classList.add('spin');b.querySelector('span').textContent='מוריד…';
  const fresh=first&&!puzzles.length;$('#smT').textContent=fresh?'מורידים את התשבצים בפעם הראשונה…':'מוריד תשבצים…';
  $('#smS').textContent=fresh?'זה לוקח כמה דקות. אל תסגרו את האפליקציה – התשבצים יופיעו כאן כשההורדה תסתיים.':'זה יכול לקחת דקה-שתיים. אפשר להמשיך לפתור בינתיים.';$('#syncMsg').hidden=false;render();
@@ -666,7 +667,7 @@ async function doSync(first){if(syncing)return;if(!online()){toast('אין חי�
  catch(e){toast('ההורדה נכשלה: '+(e&&e.message||e))}
  finally{syncing=false;$('#syncMsg').hidden=true;render();b.classList.remove('spin');b.querySelector('span').textContent='הורד'}}
 // after a download: what was added, in a window that stays until it is closed (a tap on a puzzle opens it)
-function newShow(L,failed){const n=L.length;$('#nwT').textContent=n?`✨ נוספו ${n} תשבצים`:'אין תשבצים חדשים';
+function newShow(L,failed){const n=L.length;$('#nwT').textContent=n?(n===1?'✨ נוסף תשבץ אחד':`✨ נוספו ${n} תשבצים`):'אין תשבצים חדשים';
  $('#nwS').textContent=n?'ההורדה הסתיימה · לחיצה על תשבץ פותחת אותו'+(failed?` · ${failed} בלי תמונה`:''):'לא נמצאו בקבוצה תשבצים שעוד אין לך.';
  $('#nwList').innerHTML=L.sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(p=>`<button type="button" data-id="${esc(p.id)}"><span class="dt">${esc((p.title||'?').trim().charAt(0))}</span><span><div class="t">${esc(p.title||'')}</div><div class="m">${esc([p.author,pubL(p.pub),p.dateLabel||fmt(p.date)].filter(Boolean).join(' · '))}</div></span><span class="ch">‹</span></button>`).join('');
  $('#nwBox').hidden=false;document.documentElement.classList.add('noscr')}
@@ -1859,11 +1860,15 @@ function clnPick(){const lim=Date.now()-clnW*7*864e5;return puzzles.filter(p=>{i
  .sort((a,b)=>String(a.date).localeCompare(String(b.date)))}
 function clnDraw(){$('#clnW').textContent=clnW||'הכל';$('#clnW').nextElementSibling.style.visibility=clnW?'':'hidden';$('#clnL').textContent=clnW?'תשבצים בני יותר מ־':'כל התשבצים, בלי קשר לתאריך';const L=clnPick(),n=L.filter(p=>!clnEx.has(p.id)).length;
 $('#clnGo').textContent=n?`מחיקת ${n} תשבצים`:'אין מה למחוק';$('#clnGo').disabled=!n}
+$('#sRedl').onclick=async()=>{if(!me?.reg)return;if(!online()){toast('אין חיבור לאינטרנט');return}if(syncing){toast('הסנכרון כבר רץ – רגע…');return}
+ closeDlg();if(!await confirmOk('להוריד מחדש את התשבצים? הספרייה תיבנה מהתחלה לפי מספר השבועות שתבחרו – כולל תשבצים שמחקתם. הפתרונות שלכם נשמרים.'))return;
+ const wk=await weeksWheel();if(wk==null)return;try{await api('resetLib',{});await idb.set('kv','lastSync',null)}catch(e){toast('ההורדה מחדש נכשלה: '+(e&&e.message||e));return}
+ doSync(true,wk)};
 $('#sCln').onclick=()=>{clnEx.clear();clnDraw();dlg('dCln')};$('#clnBack').onclick=()=>$('#setB').click();$('#clnClose').onclick=()=>$('#setB').click();
 $('#clnM').onclick=()=>{clnW=Math.max(0,clnW-1);clnDraw()};$('#clnP').onclick=()=>{clnW=Math.min(52,clnW+1);clnDraw()};
 ['clnD','clnS','clnN'].forEach(k=>$('#'+k).onchange=clnDraw);
 $('#clnGo').onclick=async()=>{const ids=clnPick().filter(p=>!clnEx.has(p.id)).map(p=>p.id);if(!ids.length)return;
- if(!await confirmOk(`למחוק ${ids.length} תשבצים? לא ניתן יהיה להוריד אותם שוב.`))return;
+ if(!await confirmOk(`למחוק ${ids.length} תשבצים? לא ניתן יהיה להוריד אותם שוב (אלא ב"הורדה מחדש" שבהגדרות).`))return;
  ids.forEach(id=>clnPend.add(id));puzzles=puzzles.filter(p=>!clnPend.has(p.id));if(cur&&clnPend.has(cur.id))$('#back').click();try{render()}catch{}clnDraw();$('#setB').click();
  clnCommit(ids);toast(`נמחקו ${ids.length} תשבצים`)}
 async function clnCommit(ids){const set=new Set(ids);

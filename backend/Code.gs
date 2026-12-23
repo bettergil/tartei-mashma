@@ -635,6 +635,10 @@ var API_ = {
   },
   tpl: function (q) { return withUser_(q.code, function (u) { u.tpl[q.key] = q.t; return true; }); },
   /** several puzzles out of this user's library at once (cleaning the library: puzzles older than some weeks) */
+  /** "הורדה מחדש": the library starts over as for a new user (the next sync fills it back); solutions and calibrations stay */
+  resetLib: function (q) {
+    return withUser_(q.code, function (u) { u.lib = {}; u.seen = []; u.deleted = []; u.lastSync = null; return true; });
+  },
   delMany: function (q) {
     return withUser_(q.code, function (u) {
       (q.ids || []).forEach(function (id) {
