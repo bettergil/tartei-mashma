@@ -562,6 +562,9 @@ var API_ = {
   /** download into this user's library everything posted since their last download */
   sync: function (q) {
     var u = loadUser_(q.code), first = !u.lastSync, base = 'https://groups.google.com';
+    // "הורדה מחדש": the library starts over as for a new user. Done here in memory and saved only together with
+    // the result at the end, so a download that fails leaves the old library as it was. Solutions stay (u.progress).
+    if (q.reset) { u.lib = {}; u.seen = []; u.deleted = []; first = true; }
     var html = fetchText_(base + '/g/' + GROUP), ids = [], re = new RegExp('/g/' + GROUP + '/c/([A-Za-z0-9_-]{6,})', 'g'), m;
     while ((m = re.exec(html))) if (ids.indexOf(m[1]) < 0) ids.push(m[1]);
     if (!ids.length) throw new Error('לא נמצאו שרשורים בעמוד הקבוצה');
@@ -571,7 +574,7 @@ var API_ = {
     if (wk !== null) first = wk > 0;
     var cutoff = new Date(Date.now() - (wk ? wk * 7 : FIRST_RUN_DAYS) * 864e5).toISOString().slice(0, 10), added = 0, failed = 0, errors = [], start = Date.now();
     // nothing new on the group page: answer right away, without reading or rewriting the big shared file
-    if (!ids.some(function (id) { return u.seen.indexOf(id) < 0 && u.deleted.indexOf(id) < 0 && !u.lib[id]; })) {
+    if (!q.reset && !ids.some(function (id) { return u.seen.indexOf(id) < 0 && u.deleted.indexOf(id) < 0 && !u.lib[id]; })) {
       withUser_(q.code, function (uu) { uu.lastSync = new Date().toISOString(); return true; });
       return { added: 0, failed: 0, errors: [] };
     }
@@ -604,6 +607,7 @@ var API_ = {
     withLock_(function () {
       var cur = load_(); Object.keys(newCache).forEach(function (k) { if (!cur.puzzles[k] || !cur.puzzles[k].fileId) cur.puzzles[k] = newCache[k]; }); save_(cur);
       var uu = loadUser_(q.code); Object.keys(u.lib).forEach(function (k) { uu.lib[k] = u.lib[k]; });
+      if (q.reset) { uu.lib = u.lib; uu.deleted = []; }
       uu.seen = u.seen; uu.lastSync = new Date().toISOString(); saveUser_(q.code, uu);
     });
     return { added: added, failed: failed, errors: errors.slice(0, 5) };
@@ -635,10 +639,6 @@ var API_ = {
   },
   tpl: function (q) { return withUser_(q.code, function (u) { u.tpl[q.key] = q.t; return true; }); },
   /** several puzzles out of this user's library at once (cleaning the library: puzzles older than some weeks) */
-  /** "הורדה מחדש": the library starts over as for a new user (the next sync fills it back); solutions and calibrations stay */
-  resetLib: function (q) {
-    return withUser_(q.code, function (u) { u.lib = {}; u.seen = []; u.deleted = []; u.lastSync = null; return true; });
-  },
   delMany: function (q) {
     return withUser_(q.code, function (u) {
       (q.ids || []).forEach(function (id) {

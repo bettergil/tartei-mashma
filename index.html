@@ -501,7 +501,7 @@ function thumbOf(src){return new Promise(res=>{const im=new Image();im.onload=()
 async function storeImg(id,src){await idb.set('img',id,src);const t=await thumbOf(src);if(t){await idb.set('img','t:'+id,t);thumbs[id]=t}}
 const LOCAL={
  async getState(){return{puzzles:(await idb.get('kv','lib'))||[],progress:(await idb.get('kv','prog'))||{},tpl:(await idb.get('kv','tpl'))||{},lastSync:await idb.get('kv','lastSync')}},
- async sync(w){const r=await api('sync',w==null?{}:{weeks:w});await refresh(true);return r},
+ async sync(w,reset){const r=await api('sync',{...(w==null?{}:{weeks:w}),...(reset?{reset:1}:{})});await refresh(true);return r},
  async getImage(id){let v=await idb.get('img',id);if(!v){if(!online())throw new Error('offline');v=await api('image',{id});if(v)await storeImg(id,v)}return v},
  async getThumbs(ids){const o={};for(const id of ids)o[id]=(await idb.get('img','t:'+id))||'';return o},
  async saveProgress(id,body){prog[id]=body;await idb.set('kv','prog',prog);enqueue('p:'+id,'progress',{id,state:body});return true},
@@ -655,13 +655,13 @@ function weeksWheel(){return new Promise(res=>{$('#mText').textContent='כמה �
  const no=document.createElement('button');no.type='button';no.className='btn';no.textContent='ביטול';no.onclick=()=>done(null);
  bar.append(ok,no);row.appendChild(bar);$('#modal').classList.add('show');requestAnimationFrame(()=>{sc.scrollTop=1*H;paint()})})}
 async function askWeeks(){const t=await idb.get('kv','lastSync');if(puzzles.length&&t&&Date.now()-new Date(t)<28*864e5)return undefined;return weeksWheel()}
-async function doSync(first,wkSet){if(syncing)return;if(!online()){toast('אין חיבור לאינטרנט');return}
+async function doSync(first,wkSet,reset){if(syncing)return;if(!online()){toast('אין חיבור לאינטרנט');return}
  const wk=wkSet!==undefined?wkSet:await askWeeks();if(wk===null)return;if(wk!==undefined)first=true;
  syncing=true;const b=$('#syncB');b.classList.add('spin');b.querySelector('span').textContent='מוריד…';
  const fresh=first&&!puzzles.length;$('#smT').textContent=fresh?'מורידים את התשבצים בפעם הראשונה…':'מוריד תשבצים…';
  $('#smS').textContent=fresh?'זה לוקח כמה דקות. אל תסגרו את האפליקציה – התשבצים יופיעו כאן כשההורדה תסתיים.':'זה יכול לקחת דקה-שתיים. אפשר להמשיך לפתור בינתיים.';$('#syncMsg').hidden=false;render();
  let added=0,failed=0;const had=new Set(puzzles.map(p=>p.id)),done=ok=>{const L=puzzles.filter(p=>!had.has(p.id));newShow(L,failed,ok)};
- try{for(let round=0;round<(first?4:1);round++){const r=await run('sync',wk);if(r.added||round)await load();else showLast(new Date().toISOString());added+=r.added||0;failed+=r.failed||0;if(r.errors&&r.errors.length)console.warn(r.errors);
+ try{for(let round=0;round<(first?4:1);round++){const r=await run('sync',wk,reset&&!round);if(r.added||round)await load();else showLast(new Date().toISOString());added+=r.added||0;failed+=r.failed||0;if(r.errors&&r.errors.length)console.warn(r.errors);
    if(!(r.errors||[]).some(e=>/הזמן נגמר/.test(e)))break;$('#smT').textContent='ממשיכים להוריד… ('+added+' עד עכשיו)'}
   done(true);newN(0)}
  catch(e){toast('ההורדה נכשלה: '+(e&&e.message||e))}
@@ -1862,8 +1862,10 @@ function clnDraw(){$('#clnW').textContent=clnW||'הכל';$('#clnW').nextElementS
 $('#clnGo').textContent=n?`מחיקת ${n} תשבצים`:'אין מה למחוק';$('#clnGo').disabled=!n}
 $('#sRedl').onclick=async()=>{if(!me?.reg)return;if(!online()){toast('אין חיבור לאינטרנט');return}if(syncing){toast('הסנכרון כבר רץ – רגע…');return}
  closeDlg();if(!await confirmOk('להוריד מחדש את התשבצים? הספרייה תיבנה מהתחלה לפי מספר השבועות שתבחרו – כולל תשבצים שמחקתם. הפתרונות שלכם נשמרים.'))return;
- const wk=await weeksWheel();if(wk==null)return;try{await api('resetLib',{});await idb.set('kv','lastSync',null)}catch(e){toast('ההורדה מחדש נכשלה: '+(e&&e.message||e));return}
- doSync(true,wk)};
+ const wk=await weeksWheel();if(wk==null)return;
+ // deletions still waiting to reach the server go first, so they don't delete again what the new download brings back
+ try{await flushQ()}catch{}if((await idb.keys('q')).some(k=>k.startsWith('d:'))){toast('יש מחיקות שעוד לא הגיעו לשרת – נסו שוב בעוד רגע');return}
+ clnPend.clear();doSync(true,wk,true)};
 $('#sCln').onclick=()=>{clnEx.clear();clnDraw();dlg('dCln')};$('#clnBack').onclick=()=>$('#setB').click();$('#clnClose').onclick=()=>$('#setB').click();
 $('#clnM').onclick=()=>{clnW=Math.max(0,clnW-1);clnDraw()};$('#clnP').onclick=()=>{clnW=Math.min(52,clnW+1);clnDraw()};
 ['clnD','clnS','clnN'].forEach(k=>$('#'+k).onchange=clnDraw);
