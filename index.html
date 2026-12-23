@@ -377,7 +377,6 @@ body:not(.cal) .scw:has(#calp){display:none}
   <section class="scard list">
    <button type="button" class="sitem upd" id="sReload" hidden><svg class="i"><use href="#i-sync"/></svg><span>יש גרסה חדשה – עדכון</span></button>
    <button type="button" class="sitem" id="sInst"><svg class="i"><use href="#i-inst"/></svg><span>התקנה במסך הבית</span></button>
-   <button type="button" class="sitem" id="sKey"><svg class="i"><use href="#i-lkey"/></svg><span>קישור אישי למכשיר אחר שלי<small class="sub">נכנס ישר בשם שלך, בלי קוד – לא להעביר לאחרים</small></span></button>
    <button type="button" class="sitem" id="sShare"><svg class="i"><use href="#i-share"/></svg><span>שיתוף האפליקציה עם חברים</span></button>
    <button type="button" class="sitem" id="sCln"><svg class="i"><use href="#i-trash"/></svg><span>ניקוי תשבצים ישנים</span></button>
    <button type="button" class="sitem" id="sDelMe" style="color:#e11d48"><svg class="i"><use href="#i-x"/></svg><span>מחיקת המשתמש וכל התשבצים שלו</span></button>
@@ -1889,7 +1888,7 @@ function instDraw(){const P=plat(),B=$('#iBody'),link=new URL(keyUrl(),location.
 $('#instGo').onclick=$('#sInst').onclick=()=>{instDraw();dlg('dInst')};$('#instClose').onclick=()=>closeDlg();
 $('#instX').onclick=()=>{try{localStorage.setItem('tm-instoff','1')}catch{}$('#instBar').hidden=true};
 // the personal link: the user's own address – opened on another device of theirs, it signs in as them with no code
-$('#sKey').onclick=async()=>{if(!me?.reg)return;const url=new URL(keyUrl(),location.href).href;
+if($('#sKey'))$('#sKey').onclick=async()=>{if(!me?.reg)return;const url=new URL(keyUrl(),location.href).href;
  if(!await confirmOk('הקישור האישי מכניס בשם שלך בלי קוד.\nלשלוח אותו רק לעצמך (למכשיר אחר שלך) – לא לחברים.'))return;
  try{if(navigator.share){await navigator.share({title:'תרתי משמע – הקישור שלי',url});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(url);toast('הקישור האישי הועתק')}catch{prompt('הקישור האישי:',url)}};
