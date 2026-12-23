@@ -80,7 +80,7 @@ body.solving #instBar{display:none!important}#instBar{display:flex;align-items:c
 #dInfo .scard.info.open h3::before{transform:rotate(90deg)}
 #dInfo .scard.info:not(.open)>*:not(h3){display:none}
 #dInfo .scard.info.open h3{margin-bottom:8px}
-#clnCard .num{display:inline-flex;align-items:center;gap:6px}#clnCard .num button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line,#ddd);background:var(--card,#fff);font-size:18px}#clnCard .nv{display:flex;flex-direction:column;align-items:center;min-width:44px}#clnCard .nv output{font-weight:700;font-size:18px}#clnList{max-height:240px;overflow:auto;margin-top:6px}#clnList .hopt{font-size:14px}.clnd summary{cursor:pointer;color:var(--accent,#2563eb);margin-top:6px}#clnGo:disabled{opacity:.45}
+#clnCard .num{display:inline-flex;align-items:center;gap:6px}#clnCard .num button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line,#ddd);background:var(--card,#fff);font-size:18px}#clnCard .nv{display:flex;flex-direction:column;align-items:center;min-width:44px}#clnCard .nv output{font-weight:700;font-size:18px}.xopt{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:16px;cursor:pointer}.xopt input{position:absolute;opacity:0;pointer-events:none}.xopt .xb{width:24px;height:24px;border:2px solid #555;border-radius:4px;display:flex;align-items:center;justify-content:center;flex:none;background:#fff}.xopt input:checked+.xb::after{content:'✕';font-weight:800;font-size:16px;line-height:1;color:#111}#clnGo:disabled{opacity:.45}
 #undoBar{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:14px;align-items:center;z-index:9500;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:15px}#undoBar[hidden]{display:none}#undoBar button{background:none;border:0;color:#93c5fd;font-weight:700;font-size:15px}
 #xBox{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:9000}#xBox[hidden]{display:none}#xBox .xcard{background:#fff;color:#111;border-radius:12px;width:fit-content;min-width:200px;max-width:min(380px,calc(100% - 32px));padding:6px 12px 10px;box-shadow:0 6px 24px rgba(0,0,0,.25)}#xBox .shead{display:flex;align-items:center;gap:6px}#xBox .shead .ibtn{width:30px;height:30px;min-width:30px;min-height:30px}#xBox h2{font-size:14px;margin:0;color:#555;font-weight:600}#xBox .xans{font-weight:700;font-size:17px;margin:2px 0 4px;letter-spacing:.5px}#xBox .xtxt{font-size:15px;line-height:1.45}
 #iBody .where{background:#fff7d6;border-radius:12px;padding:10px 12px;font-size:15px}
@@ -388,10 +388,9 @@ body:not(.cal) .scw:has(#calp){display:none}
   <div class="shead"><button type="button" class="ibtn" id="clnBack" aria-label="חזרה להגדרות"><svg class="i"><use href="#i-back"/></svg></button><h2>ניקוי תשבצים ישנים</h2><span class="grow"></span><button type="button" class="ibtn" id="clnClose" aria-label="סגירה"><svg class="i"><use href="#i-x"/></svg></button></div>
   <section class="scard" id="clnCard">
       <div class="srow"><span class="grow">תשבצים בני יותר מ־</span><span class="num"><button type="button" id="clnM" aria-label="פחות">−</button><span class="nv"><output id="clnW">4</output><small>שבועות</small></span><button type="button" id="clnP" aria-label="יותר">+</button></span></div>
-   <label class="hopt"><input type="checkbox" id="clnD" checked><span>שסיימתי לפתור</span></label>
-   <label class="hopt"><input type="checkbox" id="clnS" checked><span>שהתחלתי ולא סיימתי</span></label>
-   <label class="hopt"><input type="checkbox" id="clnN" checked><span>שלא התחלתי</span></label>
-   <details class="clnd"><summary id="clnSum">הצג מה יימחק</summary><div id="clnList"></div></details>
+   <label class="xopt"><input type="checkbox" id="clnD" checked><span class="xb"></span><span>שסיימתי לפתור</span></label>
+   <label class="xopt"><input type="checkbox" id="clnS" checked><span class="xb"></span><span>שהתחלתי ולא סיימתי</span></label>
+   <label class="xopt"><input type="checkbox" id="clnN" checked><span class="xb"></span><span>שלא התחלתי</span></label>
    <button type="button" class="btn" id="clnGo" style="width:100%;margin-top:8px;background:#e11d48;color:#fff;border:0">מחיקה</button>
   </section>
  </div>
@@ -1839,12 +1838,10 @@ function clnPick(){const lim=Date.now()-clnW*7*864e5;return puzzles.filter(p=>{i
   const g=prog[p.id],done=!!(g&&g.done),began=!!(g&&((g.letters||[]).some(Boolean)||g.inkV));return done?$('#clnD').checked:began?$('#clnS').checked:$('#clnN').checked})
  .sort((a,b)=>String(a.date).localeCompare(String(b.date)))}
 function clnDraw(){$('#clnW').textContent=clnW;const L=clnPick(),n=L.filter(p=>!clnEx.has(p.id)).length;
- $('#clnList').innerHTML=L.map(p=>`<label class="hopt"><input type="checkbox" data-id="${esc(p.id)}"${clnEx.has(p.id)?'':' checked'}><span>${esc(p.title||'')} · ${esc(p.author||'')} · ${esc(p.dateLabel||fmt(p.date))}</span></label>`).join('')||'<small>אין תשבצים כאלה</small>';
- $('#clnSum').textContent=L.length?`הצג מה יימחק (${n})`:'אין תשבצים כאלה';$('#clnGo').textContent=n?`מחיקת ${n} תשבצים`:'אין מה למחוק';$('#clnGo').disabled=!n}
+$('#clnGo').textContent=n?`מחיקת ${n} תשבצים`:'אין מה למחוק';$('#clnGo').disabled=!n}
 $('#sCln').onclick=()=>{clnEx.clear();clnDraw();dlg('dCln')};$('#clnBack').onclick=()=>$('#setB').click();$('#clnClose').onclick=()=>closeDlg();
 $('#clnM').onclick=()=>{clnW=Math.max(1,clnW-1);clnDraw()};$('#clnP').onclick=()=>{clnW=Math.min(52,clnW+1);clnDraw()};
 ['clnD','clnS','clnN'].forEach(k=>$('#'+k).onchange=clnDraw);
-$('#clnList').addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;e.target.checked?clnEx.delete(id):clnEx.add(id);clnDraw()});
 $('#clnGo').onclick=async()=>{const ids=clnPick().filter(p=>!clnEx.has(p.id)).map(p=>p.id);if(!ids.length)return;
  if(!await confirmOk(`למחוק ${ids.length} תשבצים? יימחקו גם ההתקדמות וכתב היד שבהם.`))return;
  ids.forEach(id=>clnPend.add(id));puzzles=puzzles.filter(p=>!clnPend.has(p.id));if(cur&&clnPend.has(cur.id))$('#back').click();try{render()}catch{}clnDraw();
