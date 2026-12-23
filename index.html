@@ -134,7 +134,7 @@ body.cal #calp{display:flex}
 #key{position:fixed;left:0;top:0;opacity:0;width:20px;height:20px;font-size:16px;border:0;padding:0;z-index:-1}
 #noimg{max-width:520px;margin:40px auto;padding:24px;background:var(--card);border-radius:18px;box-shadow:var(--sh);direction:rtl}
 #noimg h3{font:700 22px "Frank Ruhl Libre",serif;margin:0 0 8px}
-.toast.strong{background:#000;color:#fff;font-weight:700;font-size:16px}.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:999px;font-size:14px;z-index:60;max-width:90vw;box-shadow:0 8px 30px #0003}
+.toast.strong{background:#000;color:#fff;font-weight:700;font-size:16px}.toast{position:fixed;top:max(18px,calc(env(safe-area-inset-top) + 8px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:999px;font-size:14px;z-index:60;max-width:90vw;box-shadow:0 8px 30px #0003}
 .toast:empty{display:none}
 .spin svg,#syncMsg svg{animation:sp 1s linear infinite}
 #syncB{touch-action:manipulation}#syncB.press{transform:scale(.95);filter:brightness(.9)}
@@ -272,7 +272,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.86</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.87</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1861,8 +1861,8 @@ function clnPick(){const lim=Date.now()-clnW*7*864e5;return puzzles.filter(p=>{i
 function clnDraw(){$('#clnW').textContent=clnW||'הכל';$('#clnW').nextElementSibling.style.visibility=clnW?'':'hidden';$('#clnL').textContent=clnW?'תשבצים בני יותר מ־':'כל התשבצים, בלי קשר לתאריך';const L=clnPick(),n=L.filter(p=>!clnEx.has(p.id)).length;
 $('#clnGo').textContent=n?`מחיקת ${n} תשבצים`:'אין מה למחוק';$('#clnGo').disabled=!n}
 $('#sRedl').onclick=async()=>{if(!me?.reg)return;if(!online()){toast('אין חיבור לאינטרנט');return}if(syncing){toast('הסנכרון כבר רץ – רגע…');return}
- closeDlg();if(!await confirmOk('להוריד מחדש את התשבצים? הספרייה תיבנה מהתחלה לפי מספר השבועות שתבחרו – כולל תשבצים שמחקתם. הפתרונות שלכם נשמרים.'))return;
- const wk=await weeksWheel();if(wk==null)return;
+ closeDlg();if(!await confirmOk('להוריד מחדש את התשבצים? הספרייה תיבנה מהתחלה לפי מספר השבועות שתבחרו – כולל תשבצים שמחקתם. הפתרונות שלכם נשמרים.')){$('#setB').click();return}
+ const wk=await weeksWheel();if(wk==null){$('#setB').click();return}
  // deletions still waiting to reach the server go first, so they don't delete again what the new download brings back
  try{await flushQ()}catch{}if((await idb.keys('q')).some(k=>k.startsWith('d:'))){toast('יש מחיקות שעוד לא הגיעו לשרת – נסו שוב בעוד רגע');return}
  clnPend.clear();doSync(true,wk,true)};
@@ -1872,7 +1872,7 @@ $('#clnM').onclick=()=>{clnW=Math.max(0,clnW-1);clnDraw()};$('#clnP').onclick=()
 $('#clnGo').onclick=async()=>{const ids=clnPick().filter(p=>!clnEx.has(p.id)).map(p=>p.id);if(!ids.length)return;
  if(!await confirmOk(`למחוק ${ids.length} תשבצים? לא ניתן יהיה להוריד אותם שוב (אלא ב"הורדה מחדש" שבהגדרות).`))return;
  ids.forEach(id=>clnPend.add(id));puzzles=puzzles.filter(p=>!clnPend.has(p.id));if(cur&&clnPend.has(cur.id))$('#back').click();try{render()}catch{}clnDraw();$('#setB').click();
- clnCommit(ids);toast(`נמחקו ${ids.length} תשבצים`)}
+ clnCommit(ids);toast(ids.length===1?'🗑️ נמחק תשבץ אחד':`🗑️ נמחקו ${ids.length} תשבצים`,true)}
 async function clnCommit(ids){const set=new Set(ids);
  if(coop&&set.has(coop.pid))coopStop(true);
  for(const id of ids){delete prog[id];imgCache.delete(id);['img','ink','ans'].forEach(s=>idb.del(s,id));idb.del('ans','o58:'+id);idb.del('img','t:'+id);idb.del('img','h:'+id)}
@@ -1890,7 +1890,7 @@ function instDraw(){const P=plat(),B=$('#iBody'),link=new URL(keyUrl(),location.
  B.innerHTML=h;
  if($('#iGo'))$('#iGo').onclick=async()=>{try{instEvt.prompt();const r=await instEvt.userChoice;instEvt=null;if(r&&r.outcome==='accepted'){closeDlg();toast('האפליקציה הותקנה 👍')}}catch{}instDraw()};
  if($('#iCopy'))$('#iCopy').onclick=async()=>{try{await navigator.clipboard.writeText(link);toast('הקישור הועתק')}catch{prompt('העתק את הקישור:',link)}}}
-$('#instGo').onclick=$('#sInst').onclick=()=>{instDraw();dlg('dInst')};$('#instClose').onclick=()=>closeDlg();
+let instFromSet=false;$('#instGo').onclick=()=>{instFromSet=false;instDraw();dlg('dInst')};$('#sInst').onclick=()=>{instFromSet=true;instDraw();dlg('dInst')};$('#instClose').onclick=()=>instFromSet?$('#setB').click():closeDlg();
 $('#instX').onclick=()=>{try{localStorage.setItem('tm-instoff','1')}catch{}$('#instBar').hidden=true};
 // the personal link: the user's own address – opened on another device of theirs, it signs in as them with no code
 if($('#sKey'))$('#sKey').onclick=async()=>{if(!me?.reg)return;const url=new URL(keyUrl(),location.href).href;
@@ -2118,7 +2118,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.86';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.87';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
