@@ -604,6 +604,12 @@ var API_ = {
     return { added: added, failed: failed, errors: errors.slice(0, 5) };
   },
 
+  /** how many threads on the group page this user has not had yet (read only: nothing is downloaded) */
+  checkNew: function (q) {
+    var u = loadUser_(q.code), html = fetchText_('https://groups.google.com/g/' + GROUP), re = new RegExp('/g/' + GROUP + '/c/([A-Za-z0-9_-]{6,})', 'g'), m, ids = [];
+    while ((m = re.exec(html))) if (ids.indexOf(m[1]) < 0) ids.push(m[1]);
+    return { n: ids.filter(function (id) { return u.seen.indexOf(id) < 0 && u.deleted.indexOf(id) < 0 && !u.lib[id]; }).length };
+  },
   /** a puzzle that is in the shared cache but not in this user's library (solving together: the partner's puzzle) */
   addLib: function (q) {
     var d = load_(), p = d.puzzles[q.id];
