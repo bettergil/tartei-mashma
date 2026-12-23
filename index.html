@@ -1924,7 +1924,7 @@ $('#cGo').onclick=()=>{const j=$('#cCode').value.replace(/\D/g,'');if(j.length!=
 $('#cNew').onclick=()=>{const u=pending?.u||'';dlg('dWelcome');$('#dName').value=u?u+' ':'';$('#dTaken').hidden=!u;$('#dTaken').textContent='השם "'+u+'" כבר תפוס. הוסיפו לו משהו כדי שיהיה שונה – למשל שם משפחה או אות.';setTimeout(()=>{const i=$('#dName');i.focus();i.setSelectionRange(i.value.length,i.value.length)},200)};
 $('#dStart').onclick=()=>useUser($('#dName').value);
 $('#dName').addEventListener('keydown',e=>{if(e.key==='Enter')useUser($('#dName').value)});
-const fmtJ=j=>j&&j.length===6?j.slice(0,3)+' '+j.slice(3):(j||'…');
+const fmtJ=j=>j||'…';
 $('#setB').onclick=async()=>{flushNotes();$('#sUser').textContent=me?.user||'';$('#sAv').textContent=(me?.user||'?').trim().charAt(0);$('#sJoin').textContent=fmtJ(me?.join);dlg('dSet');checkVer();if(!me?.join)try{const u=await api('user');if(u.join){me.join=u.join;setMe(me)}$('#sJoin').textContent=fmtJ(u.join)||'—'}catch{$('#sJoin').textContent=online()?'—':'דרוש חיבור לאינטרנט'}};
 /* "השאר הודעה למערכת" (in the messages window): a text box; "שלח" adds the note, with its date, to a text file in the owner's Google
    Drive. Without a connection the note waits on the device and is sent the next time. */
