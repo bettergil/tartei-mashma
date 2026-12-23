@@ -261,7 +261,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.82</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.83</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1258,7 +1258,10 @@ function ocrTuples(words,skip){
  const minX=Math.min(...ws.map(w=>w.x0)),maxX=Math.max(...ws.map(w=>w.x1)),N=maxX-minX+1,cov=new Array(N).fill(0);
  ws.forEach(w=>{for(let x=w.x0;x<=w.x1;x++)cov[x-minX]++});
  const hs=ws.map(w=>w.y1-w.y0).sort((a,b)=>a-b),lh=hs[hs.length>>1]||10,lim=Math.max(...cov)*.12,gaps=[];
- for(let x=0;x<N;){if(cov[x]<=lim){let e=x;while(e<N&&cov[e]<=lim)e++;if(x>0&&e<N&&e-x>=lh*.8)gaps.push(minX+(x+e)/2);x=e}else x++}
+ // (the gutter's middle is taken in its emptiest part: a line of one column that reaches into the stretch – a word
+ //  sticking out of the ragged edge – does not move it onto that word)
+ for(let x=0;x<N;){if(cov[x]<=lim){let e=x;while(e<N&&cov[e]<=lim)e++;if(x>0&&e<N&&e-x>=lh*.8){let mn=Infinity,bs=x,bl=0;for(let k=x;k<e;k++)mn=Math.min(mn,cov[k]);
+   for(let k=x;k<e;){if(cov[k]===mn){let f=k;while(f<e&&cov[f]===mn)f++;if(f-k>bl){bl=f-k;bs=k}k=f}else k++}gaps.push(minX+bs+bl/2)}x=e}else x++}
  // columns set close together: a wide empty stretch inside many lines at the same place is a gutter too
  {const rows=[];[...ws].sort((a,b)=>(a.y0+a.y1)-(b.y0+b.y1)).forEach(w=>{const cy=(w.y0+w.y1)/2,L=rows[rows.length-1];if(L&&Math.abs(cy-L.cy)<lh*.5)L.w.push(w);else rows.push({cy,w:[w]})});
   // (text on both sides of it, not just a column of clue numbers)
@@ -2051,7 +2054,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.82';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.83';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
