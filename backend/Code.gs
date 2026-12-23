@@ -538,7 +538,7 @@ var API_ = {
       if (u.devices.length && String(q.join || '').trim() !== u.join) return { need: true, bad: !!q.join };
       if (!u.join) u.join = String(100000 + Math.floor(Math.random() * 900000));
       u.name = u.name || String(q.name || '').slice(0, 40); u.created = u.created || now;
-      u.devices.push({ id: q.dev, added: now, last: now, ua: String(q.ua || '').slice(0, 120) });
+      u.devices.push({ id: q.dev, added: now, last: now, ua: String(q.ua || '').slice(0, 120), kind: String(q.kind || '').slice(0, 20) });
       return { ok: true };
     });
     if (r.ok) track_(q.code);
@@ -770,8 +770,9 @@ function auth_(q) {
   var u = loadUser_(q.code), devs = u.devices || [], d = null;
   for (var i = 0; i < devs.length; i++) if (devs[i].id === q.dev) d = devs[i];
   if (!d) throw new Error(devs.length ? 'not signed in' : 'register first');
-  if (Date.now() - new Date(d.last).getTime() > 15 * 60e3 || q.action === 'sync') {
-    withUser_(q.code, function (x) { (x.devices || []).forEach(function (y) { if (y.id === q.dev) y.last = new Date().toISOString(); }); });
+  var kind = String(q.kind || '').slice(0, 20);
+  if (Date.now() - new Date(d.last).getTime() > 15 * 60e3 || q.action === 'sync' || (kind && d.kind !== kind)) {
+    withUser_(q.code, function (x) { (x.devices || []).forEach(function (y) { if (y.id === q.dev) { y.last = new Date().toISOString(); if (kind) y.kind = kind; } }); });
     track_(q.code);
   }
 }
@@ -793,10 +794,23 @@ function track_(code) {
     var u = loadUser_(code), sh = sheet_(), devs = u.devices || [], last = devs.reduce(function (m, d) { return d.last > m ? d.last : m; }, '');
     var solved = 0, prog = 0; Object.keys(u.progress).forEach(function (id) { var p = u.progress[id]; if (p.done) solved++; else if ((p.letters || []).some(String) || p.inked) prog++; });
     var fmt = function (t) { return t ? Utilities.formatDate(new Date(t), Session.getScriptTimeZone(), 'dd/MM/yy HH:mm') : ''; };
-    var row = [u.name || '', fmt(u.created), fmt(last), devs.length, Object.keys(u.lib).length, solved, prog, fmt(u.lastSync), code];
+    var row = [u.name || '', fmt(u.created), fmt(last), devs.length, Object.keys(u.lib).length, solved, prog, fmt(u.lastSync), code, devs.map(devKind_).join(', ')];
+    if (!sh.getRange(1, 10).getValue()) sh.getRange(1, 10).setValue('סוגי מכשירים').setFontWeight('bold');
     var codes = sh.getRange(1, 9, Math.max(1, sh.getLastRow()), 1).getValues().map(function (r) { return r[0]; }), at = codes.indexOf(code);
     if (at > 0) sh.getRange(at + 1, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
   } catch (e) { console.warn('track: ' + e); }
+}
+/** what kind of device: what the app itself reported, otherwise guessed from the browser line saved at sign-in
+    (an iPad asks for the desktop site, so from that line alone it looks like a Mac) */
+function devKind_(d) {
+  if (d.kind) return d.kind;
+  var ua = String(d.ua || '');
+  if (/iPhone|iPod/.test(ua)) return 'אייפון';
+  if (/iPad/.test(ua)) return 'אייפד';
+  if (/Android/.test(ua)) return /Mobile/.test(ua) ? 'אנדרואיד' : 'טאבלט אנדרואיד';
+  if (/Macintosh/.test(ua)) return 'אייפד/מק';
+  if (/Windows/.test(ua)) return 'מחשב Windows';
+  return ua ? 'אחר' : 'לא ידוע';
 }
 /** run once from the editor: approves the sheet permission and prints the link to the tracking sheet */
 function setupTracking() { var sh = sheet_(); Logger.log(sh.getParent().getUrl()); }

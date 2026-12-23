@@ -273,7 +273,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.88</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.89</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -490,7 +490,7 @@ const idb=(()=>{let p;const mem={};const db=()=>p||(p=new Promise((res,rej)=>{tr
   del:(s,k)=>{delete mem[s+k];return tx(s,'readwrite',o=>o.delete(k))},keys:s=>tx(s,'readonly',o=>o.getAllKeys()).then(v=>v||[])}})();
 let me=null;
 async function api(action,data={}){if(!API_URL||API_URL.includes('%%'))throw new Error('האפליקציה עוד לא חוברה לשרת');
- const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,code:me.code,dev:me.dev,...data})});
+ const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,code:me.code,dev:me.dev,kind:devKind(),...data})});
  const j=await r.json();if(!j.ok){if(/not signed in|register first/.test(j.error||'')&&me){me.reg=false;setMe(me);needJoin()}throw new Error(j.error||'שגיאת שרת')}return j.data}
 async function post(body){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw new Error(j.error);return j.data}
 const online=()=>navigator.onLine!==false;
@@ -1849,6 +1849,9 @@ $('#sDelMe').onclick=async()=>{if(!me?.reg)return;
    address (see keyManifest), so it is the same device and asks for no code */
 let instEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;instBarShow()});
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+// the kind of device, for the owner's users sheet
+function devKind(){const ua=navigator.userAgent;if(/iPhone|iPod/.test(ua))return'אייפון';if(/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))return'אייפד';
+ if(/Android/.test(ua))return/Mobile/.test(ua)?'אנדרואיד':'טאבלט אנדרואיד';if(/Macintosh/.test(ua))return'מק';if(/Windows/.test(ua))return'מחשב Windows';return'אחר'}
 function plat(){const ua=navigator.userAgent,ipad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),ios=ipad||/iPhone|iPod/.test(ua);
  return{ios,ipad,android:/Android/.test(ua),inApp:/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|GSA\//.test(ua)||(ios&&!/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua)),chrome:/CriOS/.test(ua)}}
 // (only where someone signed in from this version on: whoever already uses the app – perhaps from an icon that opens in
@@ -1918,7 +1921,7 @@ let signing=false;
 async function signIn(code,u,join){if(signing)return;signing=true;const busy=[$('#dStart'),$('#cGo')];busy.forEach(b=>{b.disabled=true;b.dataset.t=b.dataset.t||b.textContent;b.textContent='מתחבר…'});
  try{await signIn2(code,u,join)}finally{signing=false;busy.forEach(b=>{b.disabled=false;b.textContent=b.dataset.t})}}
 async function signIn2(code,u,join){const dev=devId();let r;
- try{r=await post({action:'register',code,dev,name:u,join,ua:navigator.userAgent})}catch(e){toast('החיבור נכשל: '+e.message);return}
+ try{r=await post({action:'register',code,dev,name:u,join,ua:navigator.userAgent,kind:devKind()})}catch(e){toast('החיבור נכשל: '+e.message);return}
  if(r.need){pending={code,u};dlg('dCode');$('#cMsg').innerHTML=r.bad?'<b>הקוד לא נכון.</b> את קוד הסנכרון רואים ב⚙️ הגדרות במכשיר שבו אתם כבר מחוברים.':'אם זה אתם ממכשיר אחר – הקלידו את <b>קוד הסנכרון</b> שמופיע ב⚙️ הגדרות במכשיר השני. אם לא – לחצו "אני משתמש חדש" ובחרו שם אחר.';$('#cCode').value='';setTimeout(()=>$('#cCode').focus(),200);return}
  const old=me&&me.code,sameUser=me&&me.user===u;
  if(me&&me.user&&!sameUser){// a different user on this device: their own library, nothing moves
@@ -2124,7 +2127,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.88';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.89';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
