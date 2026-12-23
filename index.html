@@ -1857,7 +1857,7 @@ var clnPend=new Set();let clnW=4;const clnEx=new Set();
 function clnPick(){const lim=Date.now()-clnW*7*864e5;return puzzles.filter(p=>{if(clnPend.has(p.id))return false;const t=Date.parse(p.date);if(clnW&&(!t||t>=lim))return false;
   const g=prog[p.id],done=!!(g&&g.done),began=!!(g&&((g.letters||[]).some(Boolean)||g.inkV));return done?$('#clnD').checked:began?$('#clnS').checked:$('#clnN').checked})
  .sort((a,b)=>String(a.date).localeCompare(String(b.date)))}
-function clnDraw(){$('#clnW').textContent=clnW;$('#clnL').textContent=clnW?'תשבצים בני יותר מ־':'כל התשבצים, בלי קשר לתאריך';const L=clnPick(),n=L.filter(p=>!clnEx.has(p.id)).length;
+function clnDraw(){$('#clnW').textContent=clnW||'הכל';$('#clnW').nextElementSibling.hidden=!clnW;$('#clnL').textContent=clnW?'תשבצים בני יותר מ־':'כל התשבצים, בלי קשר לתאריך';const L=clnPick(),n=L.filter(p=>!clnEx.has(p.id)).length;
 $('#clnGo').textContent=n?`מחיקת ${n} תשבצים`:'אין מה למחוק';$('#clnGo').disabled=!n}
 $('#sCln').onclick=()=>{clnEx.clear();clnDraw();dlg('dCln')};$('#clnBack').onclick=()=>$('#setB').click();$('#clnClose').onclick=()=>$('#setB').click();
 $('#clnM').onclick=()=>{clnW=Math.max(0,clnW-1);clnDraw()};$('#clnP').onclick=()=>{clnW=Math.min(52,clnW+1);clnDraw()};
