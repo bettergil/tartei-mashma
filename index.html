@@ -80,6 +80,8 @@ body.solving #instBar{display:none!important}#instBar{display:flex;align-items:c
 #dInfo .scard.info.open h3::before{transform:rotate(90deg)}
 #dInfo .scard.info:not(.open)>*:not(h3){display:none}
 #dInfo .scard.info.open h3{margin-bottom:8px}
+#clnCard .num{display:inline-flex;align-items:center;gap:6px}#clnCard .num button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line,#ddd);background:var(--card,#fff);font-size:18px}#clnCard .nv{display:flex;flex-direction:column;align-items:center;min-width:44px}#clnCard .nv output{font-weight:700;font-size:18px}#clnList{max-height:240px;overflow:auto;margin-top:6px}#clnList .hopt{font-size:14px}.clnd summary{cursor:pointer;color:var(--accent,#2563eb);margin-top:6px}#clnGo:disabled{opacity:.45}
+#undoBar{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:14px;align-items:center;z-index:9500;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:15px}#undoBar[hidden]{display:none}#undoBar button{background:none;border:0;color:#93c5fd;font-weight:700;font-size:15px}
 #xBox{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:9000}#xBox[hidden]{display:none}#xBox .xcard{background:#fff;color:#111;border-radius:12px;width:fit-content;min-width:200px;max-width:min(380px,calc(100% - 32px));padding:6px 12px 10px;box-shadow:0 6px 24px rgba(0,0,0,.25)}#xBox .shead{display:flex;align-items:center;gap:6px}#xBox .shead .ibtn{width:30px;height:30px;min-width:30px;min-height:30px}#xBox h2{font-size:14px;margin:0;color:#555;font-weight:600}#xBox .xans{font-weight:700;font-size:17px;margin:2px 0 4px;letter-spacing:.5px}#xBox .xtxt{font-size:15px;line-height:1.45}
 #iBody .where{background:#fff7d6;border-radius:12px;padding:10px 12px;font-size:15px}
 #gBusy{position:fixed;inset:0;z-index:60;background:#0f172a33;display:grid;place-items:center}#gBusy[hidden]{display:none}#gBusy>div{background:#fff;color:#16181d;border-radius:16px;padding:16px 22px;font:600 17px Rubik,sans-serif;box-shadow:0 8px 30px #0003;display:flex;align-items:center;gap:10px}#gBusy .hg{font-size:26px;animation:hg 1.2s ease-in-out infinite}@keyframes hg{50%{transform:rotate(180deg)}}
@@ -261,7 +263,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.83</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.84</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -363,6 +365,15 @@ body:not(.cal) .scw:has(#calp){display:none}
    <label class="hopt"><input type="checkbox" id="helpAll"><span>להציג את כפתור "עזרה" שמתחת לחלון ההגדרה</span></label>
    <small class="hnote">כפתור "עזרה" שבסרגל נשאר תמיד. פירוט האפשרויות – בכפתור ⓘ שליד ההגדרות.</small>
   </section>
+  <section class="scard" id="clnCard">
+   <h3>ניקוי הספרייה</h3>
+   <div class="srow"><span class="grow">תשבצים בני יותר מ־</span><span class="num"><button type="button" id="clnM" aria-label="פחות">−</button><span class="nv"><output id="clnW">4</output><small>שבועות</small></span><button type="button" id="clnP" aria-label="יותר">+</button></span></div>
+   <label class="hopt"><input type="checkbox" id="clnD" checked><span>שסיימתי לפתור</span></label>
+   <label class="hopt"><input type="checkbox" id="clnS" checked><span>שהתחלתי ולא סיימתי</span></label>
+   <label class="hopt"><input type="checkbox" id="clnN" checked><span>שלא התחלתי</span></label>
+   <details class="clnd"><summary id="clnSum">הצג מה יימחק</summary><div id="clnList"></div></details>
+   <button type="button" class="btn" id="clnGo" style="width:100%;margin-top:8px;background:#e11d48;color:#fff;border:0">מחיקה</button>
+  </section>
   <section class="scard list">
    <button type="button" class="sitem upd" id="sReload" hidden><svg class="i"><use href="#i-sync"/></svg><span>יש גרסה חדשה – עדכון</span></button>
    <button type="button" class="sitem" id="sInst"><svg class="i"><use href="#i-inst"/></svg><span>התקנה במסך הבית</span></button>
@@ -448,6 +459,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 </div></div>
 <div id="modal" role="dialog" aria-modal="true"><div class="box"><p id="mText"></p><div class="row" id="mRow"></div></div></div>
 
+ <div id="undoBar" hidden><span id="undoTxt"></span><button type="button" id="undoB">בטל</button></div>
  <div id="xBox" hidden><div class="xcard" role="dialog" aria-modal="true"><div class="shead"><h2 id="xTitle">הסבר</h2><span class="grow"></span><button type="button" class="ibtn" id="xClose" aria-label="סגירה"><svg class="i"><use href="#i-x"/></svg></button></div><div class="xans" id="xAns"></div><div class="xtxt" id="xTxt"></div></div></div>
 <script>
 {
@@ -494,7 +506,7 @@ const run=(fn,...a)=>LOCAL[fn](...a);
 // bring the library and this user's data from the server, then keep images on the device for offline use
 let refreshing=null;function refresh(force){if(!me||!online())return Promise.resolve();if(refreshing&&!force)return refreshing;
  return refreshing=(async()=>{try{const[l,u]=await Promise.all([api('list'),api('user',{name:me.name})]);if(u.join&&u.join!==me.join){me.join=u.join;setMe(me)}
-  const del=new Set(u.deleted||[]),qk=new Set(await idb.keys('q'));puzzles=(l.puzzles||[]).filter(p=>!del.has(p.id));
+  const del=new Set(u.deleted||[]),qk=new Set(await idb.keys('q'));puzzles=(l.puzzles||[]).filter(p=>!del.has(p.id)&&!(clnPend&&clnPend.has(p.id)));
   // a puzzle changed on the other device: its copy here (and its ink) is replaced, and if it is open it is shown again
   let reload=false;for(const id in u.progress){const loc=prog[id];if(!qk.has('p:'+id)&&(!loc||(u.progress[id].updated||0)>(loc.updated||0))){
    const v={};if(loc)VIEWK.forEach(k=>{if(k!=='updated'&&loc[k]!==undefined)v[k]=loc[k]});prog[id]={...u.progress[id],...v};
@@ -1816,6 +1828,32 @@ function instBarShow(){let off=true;try{off=localStorage.getItem('tm-instoff')==
 const SHR='<svg class="shr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
 // the help: each part opens and closes by its heading (all closed at first – a list of headings)
 $$('#dInfo .scard.info h3').forEach(h=>{h.setAttribute('role','button');h.tabIndex=0;h.onclick=()=>h.parentElement.classList.toggle('open');h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h.click()}}});
+// cleaning the library: puzzles older than N weeks, by state (all marked at first); one can be taken off the list.
+// The deletion waits 10 seconds (with "בטל"), then goes like the deletion of one puzzle – on this device, and on the
+// server in one request (one by one through the queue when that cannot be done); a shared puzzle ends its sharing
+var clnPend=new Set();let clnW=4;const clnEx=new Set();
+function clnPick(){const lim=Date.now()-clnW*7*864e5;return puzzles.filter(p=>{if(clnPend.has(p.id))return false;const t=Date.parse(p.date);if(!t||t>=lim)return false;
+  const g=prog[p.id],done=!!(g&&g.done),began=!!(g&&((g.letters||[]).some(Boolean)||g.inkV));return done?$('#clnD').checked:began?$('#clnS').checked:$('#clnN').checked})
+ .sort((a,b)=>String(a.date).localeCompare(String(b.date)))}
+function clnDraw(){$('#clnW').textContent=clnW;const L=clnPick(),n=L.filter(p=>!clnEx.has(p.id)).length;
+ $('#clnList').innerHTML=L.map(p=>`<label class="hopt"><input type="checkbox" data-id="${esc(p.id)}"${clnEx.has(p.id)?'':' checked'}><span>${esc(p.title||'')} · ${esc(p.author||'')} · ${esc(p.dateLabel||fmt(p.date))}</span></label>`).join('')||'<small>אין תשבצים כאלה</small>';
+ $('#clnSum').textContent=L.length?`הצג מה יימחק (${n})`:'אין תשבצים כאלה';$('#clnGo').textContent=n?`מחיקת ${n} תשבצים`:'אין מה למחוק';$('#clnGo').disabled=!n}
+$('#clnM').onclick=()=>{clnW=Math.max(1,clnW-1);clnDraw()};$('#clnP').onclick=()=>{clnW=Math.min(52,clnW+1);clnDraw()};
+['clnD','clnS','clnN'].forEach(k=>$('#'+k).onchange=clnDraw);
+$('#clnList').addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;e.target.checked?clnEx.delete(id):clnEx.add(id);clnDraw()});
+$('#clnGo').onclick=async()=>{const ids=clnPick().filter(p=>!clnEx.has(p.id)).map(p=>p.id);if(!ids.length)return;
+ if(!await confirmOk(`למחוק ${ids.length} תשבצים? יימחקו גם ההתקדמות וכתב היד שבהם.`))return;
+ ids.forEach(id=>clnPend.add(id));puzzles=puzzles.filter(p=>!clnPend.has(p.id));if(cur&&clnPend.has(cur.id))$('#back').click();try{render()}catch{}clnDraw();
+ let undone=false;const bar=$('#undoBar');$('#undoTxt').textContent=`נמחקו ${ids.length} תשבצים`;bar.hidden=false;
+ const t=setTimeout(()=>{bar.hidden=true;if(!undone)clnCommit(ids)},10000);
+ $('#undoB').onclick=async()=>{undone=true;clearTimeout(t);bar.hidden=true;ids.forEach(id=>clnPend.delete(id));puzzles=(await idb.get('kv','lib'))||puzzles;try{render()}catch{}clnDraw();toast('המחיקה בוטלה')}}
+async function clnCommit(ids){const set=new Set(ids);
+ if(coop&&set.has(coop.pid))coopStop(true);
+ for(const id of ids){delete prog[id];imgCache.delete(id);['img','ink','ans'].forEach(s=>idb.del(s,id));idb.del('ans','o58:'+id);idb.del('img','t:'+id);idb.del('img','h:'+id)}
+ puzzles=puzzles.filter(p=>!set.has(p.id));await idb.set('kv','lib',puzzles);await idb.set('kv','prog',prog);
+ let ok=false;if(online())try{await api('delMany',{ids});ok=true}catch(e){}
+ if(!ok)for(const id of ids)await enqueue('d:'+id,'del',{id});
+ ids.forEach(id=>clnPend.delete(id));try{render()}catch{}}
 function instDraw(){const P=plat(),B=$('#iBody'),link=new URL(keyUrl(),location.href).href;let h='';
  if(standalone())h='<p>האפליקציה כבר מותקנת ופתוחה מהאייקון 👍</p>';
  else if(instEvt)h='<p>לחיצה אחת – והאפליקציה תופיע כאייקון במסך הבית.</p><button type="button" class="btn pri wide" id="iGo">התקנה</button>';
@@ -1866,7 +1904,7 @@ $('#cNew').onclick=()=>{const u=pending?.u||'';dlg('dWelcome');$('#dName').value
 $('#dStart').onclick=()=>useUser($('#dName').value);
 $('#dName').addEventListener('keydown',e=>{if(e.key==='Enter')useUser($('#dName').value)});
 const fmtJ=j=>j&&j.length===6?j.slice(0,3)+' '+j.slice(3):(j||'…');
-$('#setB').onclick=async()=>{flushNotes();$('#sUser').textContent=me?.user||'';$('#sAv').textContent=(me?.user||'?').trim().charAt(0);$('#sJoin').textContent=fmtJ(me?.join);dlg('dSet');checkVer();if(!me?.join)try{const u=await api('user');if(u.join){me.join=u.join;setMe(me)}$('#sJoin').textContent=fmtJ(u.join)||'—'}catch{$('#sJoin').textContent=online()?'—':'דרוש חיבור לאינטרנט'}};
+$('#setB').onclick=async()=>{flushNotes();try{clnEx.clear();clnDraw()}catch{}$('#sUser').textContent=me?.user||'';$('#sAv').textContent=(me?.user||'?').trim().charAt(0);$('#sJoin').textContent=fmtJ(me?.join);dlg('dSet');checkVer();if(!me?.join)try{const u=await api('user');if(u.join){me.join=u.join;setMe(me)}$('#sJoin').textContent=fmtJ(u.join)||'—'}catch{$('#sJoin').textContent=online()?'—':'דרוש חיבור לאינטרנט'}};
 /* "השאר הודעה למערכת" (in the messages window): a text box; "שלח" adds the note, with its date, to a text file in the owner's Google
    Drive. Without a connection the note waits on the device and is sent the next time. */
 {const Q=()=>ls.get('tm-noteq')||[];let busy=false;
@@ -2054,7 +2092,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.83';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.84';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;

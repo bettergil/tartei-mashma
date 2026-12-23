@@ -623,6 +623,16 @@ var API_ = {
     return withUser_(q.code, function (u) { var o = u.progress[q.id]; if (!o || (q.state.updated || 0) >= (o.updated || 0)) u.progress[q.id] = q.state; return true; });
   },
   tpl: function (q) { return withUser_(q.code, function (u) { u.tpl[q.key] = q.t; return true; }); },
+  /** several puzzles out of this user's library at once (cleaning the library: puzzles older than some weeks) */
+  delMany: function (q) {
+    return withUser_(q.code, function (u) {
+      (q.ids || []).forEach(function (id) {
+        delete u.lib[id]; delete u.progress[id]; if (u.deleted.indexOf(id) < 0) u.deleted.push(id);
+        try { var f = inkFileU_(q.code, id, false); if (f) f.setTrashed(true); } catch (e) { }
+      });
+      return true;
+    });
+  },
   del: function (q) {
     return withUser_(q.code, function (u) {
       delete u.lib[q.id]; delete u.progress[q.id]; if (u.deleted.indexOf(q.id) < 0) u.deleted.push(q.id);
