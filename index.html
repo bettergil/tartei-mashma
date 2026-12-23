@@ -365,20 +365,12 @@ body:not(.cal) .scw:has(#calp){display:none}
    <label class="hopt"><input type="checkbox" id="helpAll"><span>להציג את כפתור "עזרה" שמתחת לחלון ההגדרה</span></label>
    <small class="hnote">כפתור "עזרה" שבסרגל נשאר תמיד. פירוט האפשרויות – בכפתור ⓘ שליד ההגדרות.</small>
   </section>
-  <section class="scard" id="clnCard">
-   <h3>ניקוי הספרייה</h3>
-   <div class="srow"><span class="grow">תשבצים בני יותר מ־</span><span class="num"><button type="button" id="clnM" aria-label="פחות">−</button><span class="nv"><output id="clnW">4</output><small>שבועות</small></span><button type="button" id="clnP" aria-label="יותר">+</button></span></div>
-   <label class="hopt"><input type="checkbox" id="clnD" checked><span>שסיימתי לפתור</span></label>
-   <label class="hopt"><input type="checkbox" id="clnS" checked><span>שהתחלתי ולא סיימתי</span></label>
-   <label class="hopt"><input type="checkbox" id="clnN" checked><span>שלא התחלתי</span></label>
-   <details class="clnd"><summary id="clnSum">הצג מה יימחק</summary><div id="clnList"></div></details>
-   <button type="button" class="btn" id="clnGo" style="width:100%;margin-top:8px;background:#e11d48;color:#fff;border:0">מחיקה</button>
-  </section>
   <section class="scard list">
    <button type="button" class="sitem upd" id="sReload" hidden><svg class="i"><use href="#i-sync"/></svg><span>יש גרסה חדשה – עדכון</span></button>
    <button type="button" class="sitem" id="sInst"><svg class="i"><use href="#i-inst"/></svg><span>התקנה במסך הבית</span></button>
    <button type="button" class="sitem" id="sKey"><svg class="i"><use href="#i-lkey"/></svg><span>קישור אישי למכשיר אחר שלי<small class="sub">נכנס ישר בשם שלך, בלי קוד – לא להעביר לאחרים</small></span></button>
    <button type="button" class="sitem" id="sShare"><svg class="i"><use href="#i-share"/></svg><span>שיתוף האפליקציה עם חברים</span></button>
+   <button type="button" class="sitem" id="sCln"><svg class="i"><use href="#i-x"/></svg><span>ניקוי תשבצים ישנים</span></button>
    <button type="button" class="sitem" id="sDelMe" style="color:#e11d48"><svg class="i"><use href="#i-x"/></svg><span>מחיקת המשתמש וכל התשבצים שלו</span></button>
   </section>
   <small class="hint2" style="text-align:center" id="sVer"></small>
@@ -391,6 +383,17 @@ body:not(.cal) .scw:has(#calp){display:none}
   <div id="mgList"></div>
   </div>
   <section class="scard mgBot"><h3>השאר הודעה למערכת</h3><textarea id="ntText" rows="3" dir="auto"></textarea><div class="mbar"><small id="nWait" hidden></small><span class="grow"></span><button type="button" class="btn pri" id="ntSend">שלח</button></div></section>
+ </div>
+ <div id="dCln" hidden>
+  <div class="shead"><button type="button" class="ibtn" id="clnBack" aria-label="חזרה להגדרות"><svg class="i"><use href="#i-back"/></svg></button><h2>ניקוי תשבצים ישנים</h2><span class="grow"></span><button type="button" class="ibtn" id="clnClose" aria-label="סגירה"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <section class="scard" id="clnCard">
+      <div class="srow"><span class="grow">תשבצים בני יותר מ־</span><span class="num"><button type="button" id="clnM" aria-label="פחות">−</button><span class="nv"><output id="clnW">4</output><small>שבועות</small></span><button type="button" id="clnP" aria-label="יותר">+</button></span></div>
+   <label class="hopt"><input type="checkbox" id="clnD" checked><span>שסיימתי לפתור</span></label>
+   <label class="hopt"><input type="checkbox" id="clnS" checked><span>שהתחלתי ולא סיימתי</span></label>
+   <label class="hopt"><input type="checkbox" id="clnN" checked><span>שלא התחלתי</span></label>
+   <details class="clnd"><summary id="clnSum">הצג מה יימחק</summary><div id="clnList"></div></details>
+   <button type="button" class="btn" id="clnGo" style="width:100%;margin-top:8px;background:#e11d48;color:#fff;border:0">מחיקה</button>
+  </section>
  </div>
  <div id="dInfo" hidden>
   <div class="shead"><h2>איך משתמשים</h2><span class="grow"></span><button type="button" class="ibtn" id="iClose" aria-label="סגירה"><svg class="i"><use href="#i-x"/></svg></button></div>
@@ -1793,7 +1796,7 @@ let writing=false,again=false;async function flush(){clearTimeout(saveT);if(!cur
 
 /* ---------- user: name + private code ---------- */
 const newCode=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
-function dlg(which){$('#dlg').classList.add('show');['dWelcome','dSet','dInfo','dCode','dMsg','dInst'].forEach(x=>$('#'+x).hidden=x!==which)}
+function dlg(which){$('#dlg').classList.add('show');['dWelcome','dSet','dInfo','dCode','dMsg','dInst','dCln'].forEach(x=>$('#'+x).hidden=x!==which)}
 const closeDlg=()=>$('#dlg').classList.remove('show');
 function showMe(){const n=me&&me.name;$('#uB').hidden=$('#uB2').hidden=!n;$('#uName').textContent=$('#uName2').textContent=n||''}
 /* The icon on the iPad's home screen opens with storage of its own, apart from Safari. So the address carries
@@ -1838,6 +1841,7 @@ function clnPick(){const lim=Date.now()-clnW*7*864e5;return puzzles.filter(p=>{i
 function clnDraw(){$('#clnW').textContent=clnW;const L=clnPick(),n=L.filter(p=>!clnEx.has(p.id)).length;
  $('#clnList').innerHTML=L.map(p=>`<label class="hopt"><input type="checkbox" data-id="${esc(p.id)}"${clnEx.has(p.id)?'':' checked'}><span>${esc(p.title||'')} · ${esc(p.author||'')} · ${esc(p.dateLabel||fmt(p.date))}</span></label>`).join('')||'<small>אין תשבצים כאלה</small>';
  $('#clnSum').textContent=L.length?`הצג מה יימחק (${n})`:'אין תשבצים כאלה';$('#clnGo').textContent=n?`מחיקת ${n} תשבצים`:'אין מה למחוק';$('#clnGo').disabled=!n}
+$('#sCln').onclick=()=>{clnEx.clear();clnDraw();dlg('dCln')};$('#clnBack').onclick=()=>$('#setB').click();$('#clnClose').onclick=()=>closeDlg();
 $('#clnM').onclick=()=>{clnW=Math.max(1,clnW-1);clnDraw()};$('#clnP').onclick=()=>{clnW=Math.min(52,clnW+1);clnDraw()};
 ['clnD','clnS','clnN'].forEach(k=>$('#'+k).onchange=clnDraw);
 $('#clnList').addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;e.target.checked?clnEx.delete(id):clnEx.add(id);clnDraw()});
@@ -1904,7 +1908,7 @@ $('#cNew').onclick=()=>{const u=pending?.u||'';dlg('dWelcome');$('#dName').value
 $('#dStart').onclick=()=>useUser($('#dName').value);
 $('#dName').addEventListener('keydown',e=>{if(e.key==='Enter')useUser($('#dName').value)});
 const fmtJ=j=>j&&j.length===6?j.slice(0,3)+' '+j.slice(3):(j||'…');
-$('#setB').onclick=async()=>{flushNotes();try{clnEx.clear();clnDraw()}catch{}$('#sUser').textContent=me?.user||'';$('#sAv').textContent=(me?.user||'?').trim().charAt(0);$('#sJoin').textContent=fmtJ(me?.join);dlg('dSet');checkVer();if(!me?.join)try{const u=await api('user');if(u.join){me.join=u.join;setMe(me)}$('#sJoin').textContent=fmtJ(u.join)||'—'}catch{$('#sJoin').textContent=online()?'—':'דרוש חיבור לאינטרנט'}};
+$('#setB').onclick=async()=>{flushNotes();$('#sUser').textContent=me?.user||'';$('#sAv').textContent=(me?.user||'?').trim().charAt(0);$('#sJoin').textContent=fmtJ(me?.join);dlg('dSet');checkVer();if(!me?.join)try{const u=await api('user');if(u.join){me.join=u.join;setMe(me)}$('#sJoin').textContent=fmtJ(u.join)||'—'}catch{$('#sJoin').textContent=online()?'—':'דרוש חיבור לאינטרנט'}};
 /* "השאר הודעה למערכת" (in the messages window): a text box; "שלח" adds the note, with its date, to a text file in the owner's Google
    Drive. Without a connection the note waits on the device and is sent the next time. */
 {const Q=()=>ls.get('tm-noteq')||[];let busy=false;
