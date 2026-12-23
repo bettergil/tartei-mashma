@@ -1864,7 +1864,7 @@ $('#clnM').onclick=()=>{clnW=Math.max(0,clnW-1);clnDraw()};$('#clnP').onclick=()
 ['clnD','clnS','clnN'].forEach(k=>$('#'+k).onchange=clnDraw);
 $('#clnGo').onclick=async()=>{const ids=clnPick().filter(p=>!clnEx.has(p.id)).map(p=>p.id);if(!ids.length)return;
  if(!await confirmOk(`למחוק ${ids.length} תשבצים? לא ניתן יהיה להוריד אותם שוב.`))return;
- ids.forEach(id=>clnPend.add(id));puzzles=puzzles.filter(p=>!clnPend.has(p.id));if(cur&&clnPend.has(cur.id))$('#back').click();try{render()}catch{}clnDraw();
+ ids.forEach(id=>clnPend.add(id));puzzles=puzzles.filter(p=>!clnPend.has(p.id));if(cur&&clnPend.has(cur.id))$('#back').click();try{render()}catch{}clnDraw();$('#setB').click();
  let undone=false;const bar=$('#undoBar');$('#undoTxt').textContent=`נמחקו ${ids.length} תשבצים`;bar.hidden=false;
  const t=setTimeout(()=>{bar.hidden=true;if(!undone)clnCommit(ids)},10000);
  $('#undoB').onclick=async()=>{undone=true;clearTimeout(t);bar.hidden=true;ids.forEach(id=>clnPend.delete(id));puzzles=(await idb.get('kv','lib'))||puzzles;try{render()}catch{}clnDraw();toast('המחיקה בוטלה')}}
