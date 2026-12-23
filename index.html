@@ -395,7 +395,7 @@ body:not(.cal) .scw:has(#calp){display:none}
  <div id="dCln" hidden>
   <div class="shead"><button type="button" class="ibtn" id="clnBack" aria-label="חזרה להגדרות"><svg class="i"><use href="#i-back"/></svg></button><h2>ניקוי תשבצים ישנים</h2><span class="grow"></span><button type="button" class="ibtn" id="clnClose" aria-label="סגירה"><svg class="i"><use href="#i-x"/></svg></button></div>
   <section class="scard" id="clnCard">
-      <div class="srow"><span class="grow">תשבצים בני יותר מ־</span><span class="num"><button type="button" id="clnM" aria-label="פחות">−</button><span class="nv"><output id="clnW">4</output><small>שבועות</small></span><button type="button" id="clnP" aria-label="יותר">+</button></span></div>
+      <div class="srow"><span class="grow" id="clnL">תשבצים בני יותר מ־</span><span class="num"><button type="button" id="clnM" aria-label="פחות">−</button><span class="nv"><output id="clnW">4</output><small>שבועות</small></span><button type="button" id="clnP" aria-label="יותר">+</button></span></div>
    <label class="xopt"><input type="checkbox" id="clnD" checked><span class="xb"></span><span>שסיימתי לפתור</span></label>
    <label class="xopt"><input type="checkbox" id="clnS" checked><span class="xb"></span><span>שהתחלתי ולא סיימתי</span></label>
    <label class="xopt"><input type="checkbox" id="clnN" checked><span class="xb"></span><span>שלא התחלתי</span></label>
@@ -1854,13 +1854,13 @@ $$('#dInfo .scard.info h3').forEach(h=>{h.setAttribute('role','button');h.tabInd
 // The deletion waits 10 seconds (with "בטל"), then goes like the deletion of one puzzle – on this device, and on the
 // server in one request (one by one through the queue when that cannot be done); a shared puzzle ends its sharing
 var clnPend=new Set();let clnW=4;const clnEx=new Set();
-function clnPick(){const lim=Date.now()-clnW*7*864e5;return puzzles.filter(p=>{if(clnPend.has(p.id))return false;const t=Date.parse(p.date);if(!t||t>=lim)return false;
+function clnPick(){const lim=Date.now()-clnW*7*864e5;return puzzles.filter(p=>{if(clnPend.has(p.id))return false;const t=Date.parse(p.date);if(clnW&&(!t||t>=lim))return false;
   const g=prog[p.id],done=!!(g&&g.done),began=!!(g&&((g.letters||[]).some(Boolean)||g.inkV));return done?$('#clnD').checked:began?$('#clnS').checked:$('#clnN').checked})
  .sort((a,b)=>String(a.date).localeCompare(String(b.date)))}
-function clnDraw(){$('#clnW').textContent=clnW;const L=clnPick(),n=L.filter(p=>!clnEx.has(p.id)).length;
+function clnDraw(){$('#clnW').textContent=clnW;$('#clnL').textContent=clnW?'תשבצים בני יותר מ־':'כל התשבצים, בלי קשר לתאריך';const L=clnPick(),n=L.filter(p=>!clnEx.has(p.id)).length;
 $('#clnGo').textContent=n?`מחיקת ${n} תשבצים`:'אין מה למחוק';$('#clnGo').disabled=!n}
 $('#sCln').onclick=()=>{clnEx.clear();clnDraw();dlg('dCln')};$('#clnBack').onclick=()=>$('#setB').click();$('#clnClose').onclick=()=>$('#setB').click();
-$('#clnM').onclick=()=>{clnW=Math.max(1,clnW-1);clnDraw()};$('#clnP').onclick=()=>{clnW=Math.min(52,clnW+1);clnDraw()};
+$('#clnM').onclick=()=>{clnW=Math.max(0,clnW-1);clnDraw()};$('#clnP').onclick=()=>{clnW=Math.min(52,clnW+1);clnDraw()};
 ['clnD','clnS','clnN'].forEach(k=>$('#'+k).onchange=clnDraw);
 $('#clnGo').onclick=async()=>{const ids=clnPick().filter(p=>!clnEx.has(p.id)).map(p=>p.id);if(!ids.length)return;
  if(!await confirmOk(`למחוק ${ids.length} תשבצים? לא ניתן יהיה להוריד אותם שוב.`))return;
