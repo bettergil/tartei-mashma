@@ -273,7 +273,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.92</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.93</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1083,22 +1083,31 @@ function gridLines(P, roi) {
   if (!xs || !ys) return null;
   // 3. grow outwards: one more line about a cell away, if a line really runs there (the long-line box can be short
   //    when the lines are faint or broken)
-  const covAt = (vert, p, b0, b1) => { let best = 0;
-    for (let q = Math.round(p) - 3; q <= Math.round(p) + 3; q++) { let hit = 0, tot = 0;
+  const covAt = (vert, p, b0, b1, r = 3) => { let best = 0;
+    for (let q = Math.round(p) - r; q <= Math.round(p) + r; q++) { let hit = 0, tot = 0;
       for (let t = Math.round(b0); t <= Math.round(b1); t++) { const x = vert ? q : t, y = vert ? t : q; if (x < D || y < D || x >= W - D || y >= H - D) { tot++; continue; }
         const e = vert ? ridgeV(x, y) : ridgeH(x, y); if (e === 2) continue; tot++; if (e === 1) hit++; }
       if (tot > (b1 - b0) * .2) best = Math.max(best, hit / tot); }
     return best; };
   const grow = (A, B, vert) => { let ch = false;
-    for (let side of [-1, 1]) for (let n = 0; n < 40; n++) {
-      const g = side < 0 ? A[1] - A[0] : A[A.length - 1] - A[A.length - 2], p = side < 0 ? A[0] - g : A[A.length - 1] + g;
-      if (p < (vert ? rx0 : ry0) + 2 || p > (vert ? rx1 : ry1) - 3) break;
-      let bp = -1, bv = 0; for (let q = p - .2 * g; q <= p + .2 * g; q++) { const v = covAt(vert, q, B[0], B[B.length - 1]); if (v > bv) { bv = v; bp = q; } }
-      if (bv < .35) break;
-      // and the lines across must go on into the new strip (not a title box or a heading underline)
+    // one try: the next line about g further out, with the lines across going on into the new strip (not a title box
+    // or a heading underline)
+    const tryAt = (side, g, wide) => { const p = side < 0 ? A[0] - g : A[A.length - 1] + g;
+      if (p < (vert ? rx0 : ry0) + 2 || p > (vert ? rx1 : ry1) - 3) return null;
+      const r = wide ? .25 : .2;let bp = -1, bv = 0; for (let q = p - r * g; q <= p + r * g; q++) { const v = covAt(vert, q, B[0], B[B.length - 1]); if (v > bv) { bv = v; bp = q; } }
+      if (bv < .35) return null;
       const e0 = side < 0 ? bp : A[A.length - 1], e1 = side < 0 ? A[0] : bp;
       const cross = B.filter(q => covAt(!vert, q, e0 + 2, e1 - 2) >= .5).length / B.length;
-      if (cross < .5) break;
+      if (cross >= .5) return bp;
+      // (a curled page bends the lines: at its top or bottom edge a column line may run a little off its place in the
+      //  middle – nearly all of them must go on then)
+      return wide && !vert && B.filter(q => covAt(!vert, q, e0 + 2, e1 - 2, Math.max(3, Math.round(g * .15))) >= .5).length / B.length >= .75 ? bp : null; };
+    for (let side of [-1, 1]) for (let n = 0; n < 40; n++) {
+      const ge = side < 0 ? A[1] - A[0] : A[A.length - 1] - A[A.length - 2], gs = A.slice(1).map((v, i) => v - A[i]).sort((a, b) => a - b), gm = gs[gs.length >> 1];
+      let bp = tryAt(side, ge, false);
+      // (the edge cell of a curled or turned page can come out short: then the usual cell size is tried too)
+      if (bp === null && Math.abs(ge - gm) > gm * .06) bp = tryAt(side, gm, true);
+      if (bp === null) break;
       if (side < 0) A.unshift(Math.round(bp)); else A.push(Math.round(bp)); ch = true; }
     return ch; };
   for (let k = 0; k < 3; k++) { const a = grow(xs, ys, true), b = grow(ys, xs, false); if (!a && !b) break; }
@@ -2138,7 +2147,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.92';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.93';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
