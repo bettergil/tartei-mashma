@@ -273,7 +273,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.91</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.92</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1369,6 +1369,13 @@ function ocrTuples(words,skip){
    // a "מאוזן:" / "מאונך:" heading – alone on its line, or followed by the first clue ("מאונך: 1. …")
    {const h=[...(L.w[0]?.s||[])].sort((a,b)=>b.x1-a.x1).map(q=>q.t).join('');if(/^[:\s]*((מאו|מוא|אמו|אום|ומא|ואם|ואו)[נז][ךכןו]?|מאוא|או?פקי|אפוקי|אוקפי|אנכי)[:;.\s]*$/.test(h)){if(/(מאו|מוא|אמו|אום|ומא|ואם|ואו)נ|אנכי/.test(h))down=1;cc=null;afterHd=1;L.w.shift();L.hd=1;if(!L.w.length)return;
      lb.x1=Math.max(...L.w.map(w=>w.x1))}}
+   // the first clue's number and text lost in a smudged line (read as a few tall scraps), so the first thing read
+   // is its letter count at the start of the next line ("(2,2,2,4) 7. …"): the line above is that clue (number
+   // unknown – it is placed by its order)
+   if(!cc&&!afterHd&&li>0&&L.w.length>1&&/^\(\d[\d,\s]*\)$/.test([...L.w[0].s].sort((a,b)=>b.x1-a.x1).map(q=>q.t).join('').trim())){let top=lb.y0;const PW=[];for(let b=li-1;b>=0&&b>=li-3;b--){const Q=lines[b];if(!Q||Q.hd||!Q.w.length||top-Math.max(...Q.w.map(w=>w.y1))>=lh*1.5)break;PW.push(...Q.w);top=Math.min(...Q.w.map(w=>w.y0))}
+    const P={w:PW};if(PW.length&&PW.some(w=>/\p{L}/u.test(w.s.map(q=>q.t).join('')))){
+     const py0=Math.min(...P.w.map(w=>w.y0)),py1=Math.max(...P.w.map(w=>w.y1));
+     cc={num:0,raw:'',wide:false,sec:down,fh:false,col:colI,w:P.w.map(w=>[w.x0,py0,w.x1,py1]),r:[{x0:Math.min(...P.w.map(w=>w.x0)),x1:Math.max(...P.w.map(w=>w.x1),lb.x1),y0:py0,y1:py1}]};clues.push(cc)}}
    if(cc)cc.r.push({...lb});
    L.w.forEach((w,k)=>{const tx=w.s.map(s=>s.t).join('');if(!tx.trim())return;
     // a heading inside a line – "… (7,3) אנכי: 1. …" – ("אופקי"/"אנכי" are "מאוזן"/"מאונך"); only after a finished
@@ -2131,7 +2138,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.91';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.92';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
