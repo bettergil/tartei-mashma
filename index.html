@@ -273,7 +273,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.93</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.94</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1105,8 +1105,9 @@ function gridLines(P, roi) {
     for (let side of [-1, 1]) for (let n = 0; n < 40; n++) {
       const ge = side < 0 ? A[1] - A[0] : A[A.length - 1] - A[A.length - 2], gs = A.slice(1).map((v, i) => v - A[i]).sort((a, b) => a - b), gm = gs[gs.length >> 1];
       let bp = tryAt(side, ge, false);
-      // (the edge cell of a curled or turned page can come out short: then the usual cell size is tried too)
-      if (bp === null && Math.abs(ge - gm) > gm * .06) bp = tryAt(side, gm, true);
+      // (failing that, a second look made for a curled or turned page: its edge cell can come out short – the usual cell
+      //  size is taken then – and its lines bend)
+      if (bp === null) bp = tryAt(side, Math.abs(ge - gm) > gm * .06 ? gm : ge, true);
       if (bp === null) break;
       if (side < 0) A.unshift(Math.round(bp)); else A.push(Math.round(bp)); ch = true; }
     return ch; };
@@ -2147,7 +2148,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.93';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.94';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
