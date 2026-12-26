@@ -314,8 +314,6 @@ body:not(.cal) .scw:has(#calp){display:none}
   <button type="button" id="undoB" class="inkonly"><svg class="i"><use href="#i-undo"/></svg><span>ביטול</span></button>
   <button type="button" id="dirB" class="typeonly"><svg class="i"><use href="#i-h"/></svg><span>מאוזן</span></button>
   <span class="sep"></span>
-  <button type="button" id="zf"><svg class="i"><use href="#i-fit"/></svg><span>התאמה</span></button>
-  <span class="sep"></span>
   <button type="button" id="solB"><svg class="i"><use href="#i-bulb"/></svg><i class="car"></i><span>עזרה</span></button>
   <button type="button" id="calB" class="typeonly"><svg class="i"><use href="#i-cal"/></svg><i class="car"></i><span>כיול</span></button>
   <button type="button" id="coopB" class="typeonly"><svg class="i"><use href="#i-ppl"/></svg><span>יחד</span></button>
@@ -746,7 +744,7 @@ new ResizeObserver(()=>{if(cur)layout()}).observe($('#stage'));
 function setZoom(z,cx,cy){const S=$('#stage'),W=$('#wrap'),r=W.getBoundingClientRect(),sr=S.getBoundingClientRect();
  cx??=sr.left+sr.width/2;cy??=sr.top+sr.height/2;const fx=(cx-r.left)/r.width,fy=(cy-r.top)/r.height;
  zoom=Math.min(5,Math.max(.6,z));layout();const r2=W.getBoundingClientRect();S.scrollLeft+=r2.left+fx*r2.width-cx;S.scrollTop+=r2.top+fy*r2.height-cy}
-$('#zf').onclick=()=>setZoom(1);
+
 /* pinch to zoom */
 let pinch=null;const S=$('#stage');
 const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
