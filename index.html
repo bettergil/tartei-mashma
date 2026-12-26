@@ -75,7 +75,9 @@ body.solving #solver{display:flex}body.solving #home{display:none}
 .sitem small.sub{display:block;font-size:13px;color:var(--mute);margin-top:2px;line-height:1.35}
 body.solving #instBar{display:none!important}#instBar{display:flex;align-items:center;gap:10px;margin:10px 12px 0;padding:8px 8px 8px 14px;background:#eef4ff;border-radius:14px;font-size:15px}#instBar[hidden]{display:none}#instBar span{flex:1}
 #iBody{display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.55}#iBody ol{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:8px}#iBody .shr{display:inline-block;vertical-align:-4px;width:20px;height:20px}
-#dInfo .scard.info h3{cursor:pointer;display:flex;align-items:center;gap:8px;margin:0;user-select:none}
+#dInfo .recent{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-start;direction:rtl;margin:-2px 0 6px}.recent .rl{flex-basis:100%;text-align:right;direction:rtl;color:var(--mute);font-size:13px}
+.recent .chip{border:1px solid var(--line,#d6dbe6);background:var(--card,#fff);color:inherit;border-radius:16px;padding:7px 12px;font:inherit;font-size:15px}
+.scard.info h3{cursor:pointer;display:flex;align-items:center;gap:8px;margin:0;user-select:none}
 #dInfo .scard.info h3::before{content:'▸';font-size:.9em;color:var(--mute);transition:transform .15s}
 #dInfo .scard.info.open h3::before{transform:rotate(90deg)}
 #dInfo .scard.info:not(.open)>*:not(h3){display:none}
@@ -188,11 +190,11 @@ html.noscr,html.noscr body{overflow:hidden;overscroll-behavior:none}.dlg .box,#n
 i.car{position:absolute;width:0;height:0;border-inline:4.5px solid transparent;border-top:5.5px solid currentColor;pointer-events:none}
 #solB,#calB,#moreB{position:relative}#solB i.car,#calB i.car,#moreB i.car{top:11px;left:calc(50% + 13px)}
 #qB{width:auto!important;padding:0 6px 0 5px!important;border-radius:16px!important;gap:3px;grid-auto-flow:column;align-items:center}#qB i.car{position:static;margin-top:2px}
-#pop{position:fixed;z-index:46;background:#1d1f24;border:1px solid #fff;border-radius:12px;padding:4px;display:flex;flex-direction:column;min-width:118px;box-shadow:0 8px 24px #0005}
+#pop{position:fixed;z-index:46;background:#1d1f24;border:1px solid #fff;border-radius:12px;padding:4px;display:flex;flex-direction:column;gap:6px;min-width:118px;box-shadow:0 8px 24px #0005}
 #pop::before{content:'';position:absolute;left:calc(var(--ax) - 7px);width:14px;height:14px;background:#1d1f24;transform:rotate(45deg);border-radius:2px}
 #pop.dn::before{top:-8px;border-top:1px solid #fff;border-left:1px solid #fff}#pop.up::before{bottom:-8px;border-bottom:1px solid #fff;border-right:1px solid #fff}
-#pop button{position:relative;border:0;background:none;color:#fff;font:500 16px/1 Rubik,system-ui,sans-serif;padding:11px 16px;text-align:right;border-radius:8px;cursor:pointer}
-#pop button:active{background:#ffffff1f}#pop button+button::before{content:'';position:absolute;top:-1px;left:8px;right:8px;height:2px;border-radius:1px;background:#ffffff40}#pop button.dis{color:#ffffff59}#pop button.rm{color:#fca5a5}
+#pop button{position:relative;border:0;background:none;color:#fff;font:500 16px/1 Rubik,system-ui,sans-serif;padding:13px 18px;text-align:right;border-radius:8px;cursor:pointer}
+#pop button:active{background:#ffffff1f}#pop button+button::before{content:'';position:absolute;top:-4px;left:8px;right:8px;height:2px;border-radius:1px;background:#ffffff40}#pop button.dis{color:#ffffff59}#pop button.rm{color:#fca5a5}
 #modal{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:45;padding:20px}
 #modal.show{display:flex}
 #modal .box{background:var(--card);border-radius:20px;padding:22px;max-width:380px;width:100%;box-shadow:0 20px 60px #0005;text-align:center}
@@ -273,7 +275,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.96</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.97</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -443,7 +445,7 @@ body:not(.cal) .scw:has(#calp){display:none}
   <section class="scard info">
    <h3>פתרון משותף</h3>
    <ul class="hlist">
-    <li><b>הזמנה</b> – בתשבץ פתוח לוחצים <b>יחד</b> בסרגל ומקלידים את <b>קוד הפתרון המשותף</b> של החבר (5 ספרות; הוא מופיע אצלו ב⚙️ הגדרות). הקוד הזה לא מאפשר להיכנס לחשבון.</li>
+    <li><b>הזמנה</b> – בתשבץ פתוח לוחצים <b>יחד</b> בסרגל ומקלידים את <b>קוד הפתרון המשותף</b> של החבר (5 ספרות; הוא מופיע אצלו ב⚙️ הגדרות). הקוד הזה לא מאפשר להיכנס לחשבון. מי שהזמנתם פעם מופיע בחלון ההזמנה תחת "הזמנתם לאחרונה" – לחיצה על השם ממלאת את הקוד.</li>
     <li><b>אישור</b> – אצל החבר קופצת הזמנה. אם לא אישר תוך 5 דקות היא פגה. אם התשבץ לא אצלו – הוא יכול להוריד אותו. אם כבר כתב בו – הלוח שלו מוחלף בלוח של המזמין (אחרי אישור).</li>
     <li><b>צבעים</b> – האותיות שלך בכחול, של השותף באדום ומופיעות אצלך מיד. אותיות מהפתרון – בירוק אצל שניכם. כל אחד יכול לכתוב על כל אות או למחוק אותה, והשינוי מופיע גם אצל השני. הקלדה של אותה אות על אות אדומה לא משנה את הצבע.</li>
     <li><b>סיום</b> – לחיצה על <b>יחד</b> מפסיקה את השיתוף בכל שלב; כל אחד שומר את מה שנכתב, וכל האותיות הופכות לכחולות. השיתוף נשאר פעיל גם אם סוגרים את האפליקציה, והתשבץ מופיע ראשון בספרייה.</li>
@@ -1664,7 +1666,7 @@ function showClue(){const p=$('#clueP'),f=findClue();if(!f){p.hidden=true;return
   if(q[2]>p[0]){if(q[0]<p[0])q[2]=p[0]-1}else{const g=(p[0]+q[2])/2;p[0]=g;q[2]=g}}
  if(Wd.length){const f=Wd[0],l=Wd[Wd.length-1];f[2]=Math.min(IW,f[2]+hh*.15);l[0]=Math.max(0,l[0]-hh*.15)}
  // (the user can make the window bigger or smaller with the corner handle; kept per puzzle)
- const ht=Math.min(36,Math.max(28,avail/11))*(st.clueZ||1),gap=ht*.28;
+ const ht=Math.min(36,Math.max(24,avail/13))*(st.clueZ||1),gap=ht*.28;
  // place the words right to left, starting a new row when the window is full
  const rows=[[]];let x=0;Wd.forEach(q=>{const w=(q[2]-q[0])*ht/(q[3]-q[1]);if(x&&x+w>avail){rows.push([]);x=0}rows[rows.length-1].push({q,w,x});x+=w+gap});
  const cw=Math.ceil(Math.min(avail,Math.max(...rows.map(r=>{const l=r[r.length-1];return l.x+l.w})))),ch=Math.ceil(rows.length*(ht+6));
@@ -2041,12 +2043,15 @@ async function coopListen(){if(coopL||!me||!me.reg||!me.user||!online())return;c
 setTimeout(()=>coopListen(),1500);setInterval(()=>{if(document.hidden)return;if(!coopL)coopListen();else coopUser()},5000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!coopL)coopListen();else{coopUser();try{const d=firebase.database();d.goOffline();d.goOnline()}catch{}}});
 // ---- the inviter
+// the people this user invited, newest first (on this device), so the next invitation is a tap on a name
+function invRecent(){try{return JSON.parse(localStorage.getItem('tm-inv-'+me.user)||'[]')}catch{return[]}}
+function invRemember(code,name){try{const L=[{code,name},...invRecent().filter(p=>p.code!==code&&p.name!==name)].slice(0,6);localStorage.setItem('tm-inv-'+me.user,JSON.stringify(L))}catch{}}
 async function inviteSend(){if(!cur||!st)return;if(st.mode==='ink'){toast('פתרון משותף עובד רק במצב הקלדה');return}if(!online()){toast('אין חיבור לאינטרנט');return}
- const code=(await askText('מקלידים את קוד הפתרון המשותף של החבר או החברה (5 ספרות – הוא מופיע אצלם ב⚙️ הגדרות). אצלם תקפוץ הזמנה; כשיאשרו, התשבץ ייפתח אצל שניכם ותוכלו לכתוב יחד – האותיות שלכם בכחול, שלהם באדום.','קוד (5 ספרות)','👥 פותרים יחד עם חבר או חברה')).replace(/\D/g,'');if(!code)return;
+ const code=(await askText('מקלידים את קוד הפתרון המשותף של החבר או החברה (5 ספרות – הוא מופיע אצלם ב⚙️ הגדרות). אצלם תקפוץ הזמנה; כשיאשרו, התשבץ ייפתח אצל שניכם ותוכלו לכתוב יחד – האותיות שלכם בכחול, שלהם באדום.','קוד (5 ספרות)','👥 פותרים יחד עם חבר או חברה',invRecent())).replace(/\D/g,'');if(!code)return;
  if(code===coopCode){toast('זה הקוד שלך 🙂');return}
  let db;try{db=await fb()}catch{toast('אין חיבור לשרת השיתוף');return}
  const kv=(await db.ref('s/k-'+code).once('value')).val(),name=kv&&kv.u;
- if(!name){toast('הקוד '+code+' לא נמצא',1);return}if(name===me.user){toast('זה הקוד שלך 🙂');return}
+ if(!name){toast('הקוד '+code+' לא נמצא',1);return}if(name===me.user){toast('זה הקוד שלך 🙂');return}invRemember(code,name.trim());
  const sid=db.ref('s').push().key,g=JSON.parse(JSON.stringify({rows:st.rows,cols:st.cols,box:st.box,xs:st.xs,ys:st.ys,black:st.black||''}));
  const meta=JSON.parse(JSON.stringify({title:cur.title||'',author:cur.author||'',pub:cur.pub||'',date:cur.date||''}));
  await db.ref('s/'+sid+'/m').set({a:me.user,b:name.trim(),pid:cur.id,st:'wait',t:firebase.database.ServerValue.TIMESTAMP,cal:g,meta});
@@ -2126,12 +2131,16 @@ function coopApply(){if(!coopOn())return;const T=st;T.rev=T.rev||{};T.by=T.by||{
  for(let i=0;i<T.rows*T.cols;i++)coopSent[i]=(T.letters[i]||'')+(T.rev[i]?'!'+T.rev[i]:'');
  if(ch){save();if(imgOK)drawGrid();if(rv)toast('💡 '+coop.other+' חשף אותיות מהפתרון (בירוק)',10000)}}
 // a line of text from the user (a name)
-function askText(text,ph,title){return new Promise(res=>{$('#mText').innerHTML=(title?'<b style="display:block;font-size:18px;margin-bottom:6px">'+esc(title)+'</b>':'')+esc(text);const row=$('#mRow');row.innerHTML='';row.classList.remove('col');
+function askText(text,ph,title,recent){return new Promise(res=>{$('#mText').innerHTML=(title?'<b style="display:block;font-size:18px;margin-bottom:6px">'+esc(title)+'</b>':'')+esc(text);const row=$('#mRow');row.innerHTML='';row.classList.remove('col');
  const inp=document.createElement('input');inp.placeholder=ph||'';inp.autocomplete='off';inp.style.cssText='width:100%;font-size:17px;padding:8px;margin-bottom:8px;box-sizing:border-box';
  const done=v=>{$('#modal').classList.remove('show');row.innerHTML='';res(v)};
  const ok=document.createElement('button');ok.type='button';ok.className='btn pri';ok.textContent='שליחת הזמנה';ok.onclick=()=>{const v=inp.value.trim();if(v)done(v)};
  const no=document.createElement('button');no.type='button';no.className='btn';no.textContent='ביטול';no.onclick=()=>done('');
- inp.onkeydown=e=>{if(e.key==='Enter')ok.click()};const w=document.createElement('div');w.style.cssText='display:flex;flex-direction:column;gap:6px;width:100%';w.append(inp,ok,no);row.appendChild(w);
+ inp.onkeydown=e=>{if(e.key==='Enter')ok.click()};const w=document.createElement('div');w.style.cssText='display:flex;flex-direction:column;gap:6px;width:100%';w.append(inp);
+ // (people invited before: a tap puts their code in the field)
+ if(recent&&recent.length){const rc=document.createElement('div');rc.className='recent';rc.innerHTML='<div class="rl">הזמנתם לאחרונה:</div>';
+  recent.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=p.name;b.title=p.code;b.onclick=()=>{inp.value=p.code;inp.focus()};rc.appendChild(b)});w.append(rc)}
+ w.append(ok,no);row.appendChild(w);
  $('#modal').classList.add('show');setTimeout(()=>inp.focus(),50)})}
 (async()=>{me=(await idb.get('kv','me'))||(()=>{try{return JSON.parse(localStorage.getItem('tm-me'))}catch{return null}})();
  if(!me||!me.user){const u=meFromUrl();if(u){try{localStorage.setItem('tm-dev',u.dev)}catch{}await setMe(u);iconFirst=true}}// opened from the home-screen icon
@@ -2150,7 +2159,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.96';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.97';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
