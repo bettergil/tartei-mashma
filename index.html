@@ -275,7 +275,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.98</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.99</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -677,8 +677,12 @@ const nwHide=()=>{$('#nwBox').hidden=true;if(!$('#dlg').classList.contains('show
 $('#nwList').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;nwHide();openP(b.dataset.id)});
 // how many new puzzles wait on the group – a number on "הורד" (checked at opening and every half hour; nothing is downloaded)
 function newN(n){const b=$('#newN');b.hidden=!n;b.textContent=n>9?'9+':n}
-async function newCheck(){if(!me||!me.reg||!online()||syncing||document.hidden)return;try{const r=await api('checkNew',{});newN(r&&r.n||0)}catch{}}
+let newAt=0;
+async function newCheck(){newAt=Date.now();if(!me||!me.reg||!online()||syncing||document.hidden)return;try{const r=await api('checkNew',{});newN(r&&r.n||0)}catch{}}
 setTimeout(newCheck,4000);setInterval(newCheck,30*60e3);
+// (also on coming back to the app – from the home screen or another app – when the last look is 2 minutes old: the
+//  half-hour timer stops while the app is in the background)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-newAt>120e3)setTimeout(newCheck,800)});
 // iOS sometimes drops the click when the finger moves a hair (the row can scroll sideways), so a short tap
 // is taken from the pointer itself; the click that may follow is ignored
 {const b=$('#syncB');let p=null,last=0;const go=()=>{last=Date.now();if(syncing){toast('הסנכרון כבר רץ – רגע…');return}doSync(!puzzles.length)};
@@ -2157,7 +2161,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.98';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.99';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
