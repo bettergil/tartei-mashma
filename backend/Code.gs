@@ -561,7 +561,7 @@ var API_ = {
 
   /** download into this user's library everything posted since their last download */
   sync: function (q) {
-    var u = loadUser_(q.code), first = !u.lastSync, base = 'https://groups.google.com';
+    var u = loadUser_(q.code), first = !u.lastSync, never = first, base = 'https://groups.google.com';
     // "הורדה מחדש": the library starts over as for a new user. Done here in memory and saved only together with
     // the result at the end, so a download that fails leaves the old library as it was. Solutions stay (u.progress).
     if (q.reset) { u.lib = {}; u.seen = []; u.deleted = []; first = true; }
@@ -604,6 +604,18 @@ var API_ = {
         u.seen.push(id); added++; if (!p.fileId) failed++;
       } catch (e) { errors.push(id + ': ' + e); }
     });
+    // the group page lists only its latest threads (a few days' worth): for a new library ("הורדה מחדש", or a user's
+    // first download) the weeks asked for come from the shared pool too – every puzzle anyone has downloaded
+    if (q.reset || never) {
+      var poolCut = wk ? cutoff : new Date(Date.now() - 28 * 864e5).toISOString().slice(0, 10);
+      Object.keys(d.puzzles).forEach(function (id) {
+        var p = d.puzzles[id];
+        if (!p || !p.fileId || !p.date || p.date < poolCut || u.lib[id] || u.deleted.indexOf(id) >= 0) return;
+        u.lib[id] = { id: id, title: p.title, pub: p.pub, author: p.author, date: p.date, dateLabel: p.dateLabel || '', kind: p.kind, thread: p.thread, images: p.images, pdf: p.pdf || '' };
+        if (u.seen.indexOf(id) < 0) u.seen.push(id);
+        added++;
+      });
+    }
     withLock_(function () {
       var cur = load_(); Object.keys(newCache).forEach(function (k) { if (!cur.puzzles[k] || !cur.puzzles[k].fileId) cur.puzzles[k] = newCache[k]; }); save_(cur);
       var uu = loadUser_(q.code); Object.keys(u.lib).forEach(function (k) { uu.lib[k] = u.lib[k]; });
