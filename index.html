@@ -273,7 +273,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.95</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 5.96</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1401,6 +1401,8 @@ function ocrTuples(words,skip){
     // "12," right after a reference that ends a clue ("ר' 17 מאוזן 12, במדינת…"): the dot read as a comma
     if(!isNum&&/^\d{1,2}[,،]$/.test(core)&&/^מאו[נז][ךכן]?$/.test(prev)&&/\p{L}/u.test(next)){isNum=true;core=core.slice(0,-1)+'.'}
     if(!isNum&&/^\(\d{1,2}$|^\d{1,2}\)$/.test(tx.trim())&&!/^[,،\d]/.test(next)&&(pk<0||/[)\]]$/.test(prev))&&+tx.replace(/\D/g,'')<=40){isNum=true;core=tx.replace(/\D/g,'')+'.'}
+    // a clue number whose full stop came out as a comma ("15,"), right after a finished letter count
+    if(!isNum&&/^\d{1,2},$/.test(core)&&cc&&cc.closed&&!cc.note){isNum=true;core=core.replace(',','.')}
     // a bold clue number read as something else ("66", "ו."): a short mark with a full stop at the start of a line, or
     // right after a finished letter count, still starts a clue – its number is taken as unknown (0)
     const odd=!isNum&&(/^\.?[\p{L}\d]{1,2}\.$|^\.[\p{L}\d]{1,2}$/u.test(core)||/^[\d?%]{1,2}\.$/.test(core)&&/[?%]/.test(core)&&!atR)&&(atR||(cc&&cc.closed&&!cc.note));// not "(עם 4 מאונך)" or "ר' 19 מאונך"
@@ -2148,7 +2150,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.95';$('#sVer').textContent='גרסה '+APP_VER;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='5.96';$('#sVer').textContent='גרסה '+APP_VER;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
