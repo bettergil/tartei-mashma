@@ -2188,7 +2188,7 @@ async function checkVer(){if(!online())return;try{const v=await (await fetch('ve
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkVer();if(me&&me.reg)refresh()}});setTimeout(checkVer,2000);
 /* share the app with friends: the phone's own share sheet (WhatsApp, mail, messages…), or copy the link */
 const SHARE_URL='https://bettergil.github.io/tartei-mashma/';
-$('#shareB').onclick=async()=>{const data={title:'תרתי משמע',text:'אפליקציה לפתרון תשבצי היגיון מהקבוצה – כל התשבצים של השבוע במקום אחד, מקלידים ישר על השלד:',url:SHARE_URL};
+$('#shareB').onclick=async()=>{const data={title:'תרתי משמע',text:'אפליקציה לפתרון תשבצי היגיון מכל העיתונים, ממשק נוח לאייפד או לטלפון, פתרונות, רמזים והסברים. אפשר גם לפתור יחד...',url:SHARE_URL};
  try{if(navigator.share){await navigator.share(data);return}}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(data.text+' '+SHARE_URL);toast('הקישור הועתק – אפשר להדביק בוואטסאפ או במייל')}catch{toast(SHARE_URL)}};
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
