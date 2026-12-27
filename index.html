@@ -77,7 +77,7 @@ body.solving #instBar{display:none!important}#instBar{display:flex;align-items:c
 #iBody{display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.55}#iBody ol{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:8px}#iBody .shr{display:inline-block;vertical-align:-4px;width:20px;height:20px}
 #dInfo .recent{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-start;direction:rtl;margin:-2px 0 6px}.recent .rl{flex-basis:100%;text-align:right;direction:rtl;color:var(--mute);font-size:13px}
 .recent .chip{border:1px solid var(--line,#d6dbe6);background:var(--card,#fff);color:inherit;border-radius:16px;padding:7px 12px;font:inherit;font-size:15px}
-.mailme{display:block;text-align:center;margin:2px 0 6px;font-size:13px;color:var(--mute);text-decoration:none}
+.mailme{text-align:center;margin:2px 0 6px;font-size:13px;color:var(--mute)}.mailme a{color:var(--acc);text-decoration:none}
 .scard.info h3{cursor:pointer;display:flex;align-items:center;gap:8px;margin:0;user-select:none}
 #dInfo .scard.info h3::before{content:'▸';font-size:.9em;color:var(--mute);transition:transform .15s}
 #dInfo .scard.info.open h3::before{transform:rotate(90deg)}
@@ -385,7 +385,7 @@ body:not(.cal) .scw:has(#calp){display:none}
    <button type="button" class="sitem" id="sDelMe" style="color:#e11d48"><svg class="i"><use href="#i-x"/></svg><span>מחיקת המשתמש וכל התשבצים שלו</span></button>
   </section>
   <small class="hint2" style="text-align:center" id="sVer"></small>
-  <a class="mailme" href="mailto:bettergil@gmail.com" dir="ltr">© bettergil@gmail.com</a>
+  <div class="mailme" dir="ltr"><span>©</span> <a href="mailto:bettergil@gmail.com">bettergil@gmail.com</a></div>
  </div>
  <div id="dMsg" hidden>
   <div class="shead"><h2>הודעות מערכת</h2><span class="grow"></span><button type="button" class="ibtn" id="mgClose" aria-label="סגירה"><svg class="i"><use href="#i-x"/></svg></button></div>
