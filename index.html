@@ -79,6 +79,7 @@ body.solving #instBar{display:none!important}#instBar{display:flex;align-items:c
 .recent .chip{border:1px solid var(--line,#d6dbe6);background:var(--card,#fff);color:inherit;border-radius:16px;padding:7px 12px;font:inherit;font-size:15px}
 .mailme{text-align:center;margin:2px 0 6px;font-size:13px;color:var(--mute)}.mailme a{color:var(--acc);text-decoration:none}
 .linkb{border:0;background:none;color:var(--acc);font:inherit;text-decoration:underline;padding:0 4px;cursor:pointer}
+.wnote{font-size:14px;font-weight:400;color:var(--mute);margin-bottom:10px;line-height:1.45}
 .scard.info h3{cursor:pointer;display:flex;align-items:center;gap:8px;margin:0;user-select:none}
 #dInfo .scard.info h3::before{content:'▸';font-size:.9em;color:var(--mute);transition:transform .15s}
 #dInfo .scard.info.open h3::before{transform:rotate(90deg)}
@@ -648,7 +649,7 @@ async function load(){const s=await run('getState');puzzles=s.puzzles||[];prog=s
 
 /* how far back to download: asked when the library is empty, or when the last download was more than 4 weeks ago.
    A wheel of weeks (1–10); 4 weeks is marked as recommended and picked to begin with. */
-function weeksWheel(){return new Promise(res=>{$('#mText').textContent='כמה זמן אחורה להוריד תשבצים?';const row=$('#mRow');row.innerHTML='';row.classList.add('col');
+function weeksWheel(note){return new Promise(res=>{$('#mText').innerHTML=(note?'<div class="wnote">'+esc(note)+'</div>':'')+'כמה זמן אחורה להוריד תשבצים?';const row=$('#mRow');row.innerHTML='';row.classList.add('col');
  const done=v=>{$('#modal').classList.remove('show');row.innerHTML='';res(v)};const H=40,N=4;
  const items=[...Array(N)].map((_,k)=>k+1);
  const lab=w=>w===0?'הכל':w===1?'שבוע אחד':w+' שבועות'+(w===2?' (מומלץ)':'');
@@ -1906,8 +1907,7 @@ function clnPick(){const lim=Date.now()-clnW*7*864e5;return puzzles.filter(p=>{i
 function clnDraw(){$('#clnW').textContent=clnW||'הכל';$('#clnW').nextElementSibling.style.visibility=clnW?'':'hidden';$('#clnL').textContent=clnW?'תשבצים בני יותר מ־':'כל התשבצים, בלי קשר לתאריך';const L=clnPick(),n=L.filter(p=>!clnEx.has(p.id)).length;
 $('#clnGo').textContent=n?`מחיקת ${n} תשבצים`:'אין מה למחוק';$('#clnGo').disabled=!n}
 $('#sRedl').onclick=async()=>{if(!me?.reg)return;if(!online()){toast('אין חיבור לאינטרנט');return}if(syncing){toast('הסנכרון כבר רץ – רגע…');return}
- if(!await confirmOk('להוריד מחדש את התשבצים? הספרייה תיבנה מהתחלה לפי מספר השבועות שתבחרו – כולל תשבצים שמחקתם. הפתרונות שלכם נשמרים.'))return;
- const wk=await weeksWheel();if(wk==null)return;
+ const wk=await weeksWheel('הורדה מחדש: הספרייה תיבנה מהתחלה לפי מספר השבועות שתבחרו – כולל תשבצים שמחקתם. הפתרונות של תשבצים שלא נמחקו נשמרים.');if(wk==null)return;
  // deletions still waiting to reach the server go first, so they don't delete again what the new download brings back
  try{await flushQ()}catch{}if((await idb.keys('q')).some(k=>k.startsWith('d:'))){toast('יש מחיקות שעוד לא הגיעו לשרת – נסו שוב בעוד רגע');return}
  clnPend.clear();closeDlg();doSync(true,wk,true)};
