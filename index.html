@@ -78,6 +78,7 @@ body.solving #instBar{display:none!important}#instBar{display:flex;align-items:c
 #dInfo .recent{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-start;direction:rtl;margin:-2px 0 6px}.recent .rl{flex-basis:100%;text-align:right;direction:rtl;color:var(--mute);font-size:13px}
 .recent .chip{border:1px solid var(--line,#d6dbe6);background:var(--card,#fff);color:inherit;border-radius:16px;padding:7px 12px;font:inherit;font-size:15px}
 .mailme{text-align:center;margin:2px 0 6px;font-size:13px;color:var(--mute)}.mailme a{color:var(--acc);text-decoration:none}
+.linkb{border:0;background:none;color:var(--acc);font:inherit;text-decoration:underline;padding:0 4px;cursor:pointer}
 .scard.info h3{cursor:pointer;display:flex;align-items:center;gap:8px;margin:0;user-select:none}
 #dInfo .scard.info h3::before{content:'▸';font-size:.9em;color:var(--mute);transition:transform .15s}
 #dInfo .scard.info.open h3::before{transform:rotate(90deg)}
@@ -446,7 +447,7 @@ body:not(.cal) .scw:has(#calp){display:none}
    <h3>פתרון משותף</h3>
    <ul class="hlist">
     <li><b>הזמנה</b> – בתשבץ פתוח לוחצים <b>יחד</b> בסרגל ומקלידים את <b>קוד הפתרון המשותף</b> של החבר (5 ספרות; הוא מופיע אצלו ב⚙️ הגדרות). הקוד הזה לא מאפשר להיכנס לחשבון. מי שהזמנתם פעם מופיע בחלון ההזמנה תחת "הזמנתם לאחרונה" – לחיצה על השם ממלאת את הקוד.</li>
-    <li><b>אישור</b> – אצל החבר קופצת הזמנה. אם לא אישר תוך 5 דקות היא פגה. אם התשבץ לא אצלו – הוא יכול להוריד אותו. אם כבר כתב בו – הלוח שלו מוחלף בלוח של המזמין (אחרי אישור).</li>
+    <li><b>אישור</b> – אצל החבר קופצת הזמנה. אם לא אישר תוך שעה היא פגה. עד אז אפשר לבטל אותה – ב"ביטול" שליד "ממתין לאישור", או בלחיצה נוספת על <b>יחד</b>. אם התשבץ לא אצלו – הוא יכול להוריד אותו. אם כבר כתב בו – הלוח שלו מוחלף בלוח של המזמין (אחרי אישור).</li>
     <li><b>צבעים</b> – האותיות שלך בכחול, של השותף באדום ומופיעות אצלך מיד. אותיות מהפתרון – בירוק אצל שניכם. כל אחד יכול לכתוב על כל אות או למחוק אותה, והשינוי מופיע גם אצל השני. הקלדה של אותה אות על אות אדומה לא משנה את הצבע.</li>
     <li><b>סיום</b> – לחיצה על <b>יחד</b> מפסיקה את השיתוף בכל שלב; כל אחד שומר את מה שנכתב, וכל האותיות הופכות לכחולות. השיתוף נשאר פעיל גם אם סוגרים את האפליקציה, והתשבץ מופיע ראשון בספרייה.</li>
     <li>שיתוף אחד בכל פעם, על תשבץ אחד, במצב הקלדה. שם השותף מופיע מתחת לכותרת התשבץ.</li>
@@ -2022,7 +2023,7 @@ async function start(){await load();netLine();await refresh();flushQ();if(iconFi
    s/<sid>/m           – the session: who, which puzzle, the inviter's calibration, state wait|ok|no|exp|end
    s/<sid>/c/<cell>    – each cell's letter, who wrote it, and whether it came from the solution */
 const FB_CFG={apiKey:"AIzaSyBEByHdORwfmy37OMupUAoingvaI3cfElA",authDomain:"tartei-mashma.firebaseapp.com",databaseURL:"https://tartei-mashma-default-rtdb.europe-west1.firebasedatabase.app",projectId:"tartei-mashma",storageBucket:"tartei-mashma.firebasestorage.app",messagingSenderId:"747849178091",appId:"1:747849178091:web:46623bc88ffb07633cd7ae"};
-const INV_MS=300000;// an invitation not answered within 5 minutes is gone
+const INV_MS=3600000;// an invitation not answered within an hour is gone
 let coopNet=false,coopDbg={in:0,out:0,poll:0,at:0},coopCode='',fbP=null,coop=null,coopL=false,coopSent={},coopPend={},coopOff=0,invOut=null;
 function fb(){return fbP||(fbP=(async()=>{const V='10.12.5',L=s=>new Promise((res,rej)=>{const e=document.createElement('script');e.src='https://www.gstatic.com/firebasejs/'+V+'/'+s;e.onload=res;e.onerror=rej;document.head.appendChild(e)});
  await L('firebase-app-compat.js');await L('firebase-auth-compat.js');await L('firebase-database-compat.js');
@@ -2066,11 +2067,11 @@ async function inviteSend(){if(!cur||!st)return;if(st.mode==='ink'){toast('פת�
  const meta=JSON.parse(JSON.stringify({title:cur.title||'',author:cur.author||'',pub:cur.pub||'',date:cur.date||''}));
  await db.ref('s/'+sid+'/m').set({a:me.user,b:name.trim(),pid:cur.id,st:'wait',t:firebase.database.ServerValue.TIMESTAMP,cal:g,meta});
  await db.ref('s/i-'+nk(name)+'/'+sid).set({from:me.user,pid:cur.id,title:cur.title||'',t:firebase.database.ServerValue.TIMESTAMP});
- const pid=cur.id,other=name.trim(),r=db.ref('s/'+sid+'/m/st');invOut={sid,other,r,pid};coopUI();toast('ההזמנה נשלחה ל'+other+' – ממתין לאישור (עד 5 דקות)',1);
+ const pid=cur.id,other=name.trim(),r=db.ref('s/'+sid+'/m/st');invOut={sid,other,r,pid};coopUI();toast('ההזמנה נשלחה ל'+other+' – ממתין לאישור (עד שעה)',1);
  const tm=setTimeout(()=>{if(invOut&&invOut.sid===sid)inviteEnd('exp')},INV_MS);
  r.on('value',s=>{const v=s.val();if(v==='wait')return;r.off();clearTimeout(tm);db.ref('s/i-'+nk(other)+'/'+sid).remove();if(invOut&&invOut.sid===sid)invOut=null;coopUI();
   if(v==='ok'){coopStart(sid,pid,other,true);toast(other+' הצטרף! האותיות שלך בכחול, שלו באדום',1)}
-  else if(v==='no')toast(other+' לא אישר את ההזמנה',1);else if(v==='exp')toast('ההזמנה ל'+other+' פגה – לא אושרה תוך 5 דקות',1);else if(v==='cancel')toast('ההזמנה בוטלה')})}
+  else if(v==='no')toast(other+' לא אישר את ההזמנה',1);else if(v==='exp')toast('ההזמנה ל'+other+' פגה – לא אושרה תוך שעה',1);else if(v==='cancel')toast('ההזמנה בוטלה')})}
 async function inviteEnd(v){if(!invOut)return;const o=invOut;try{const db=await fb();await db.ref('s/'+o.sid+'/m/st').transaction(x=>x==null||x==='wait'?v:undefined)}catch{}}
 // ---- the one invited
 var invSeen=new Set();
@@ -2120,7 +2121,10 @@ setInterval(async()=>{if(!coopOn()||document.hidden||coopPoll)return;const sid=c
 // (a tap on the partner's line shows how the connection is doing)
 $('#sCo').onclick=()=>{if(!coop)return;toast(`חיבור: ${coopNet?'מחובר':'מנותק'} · התקבלו ${coopDbg.in} · נשלחו ${coopDbg.out} · בדיקות ${coopDbg.poll}`+(coopDbg.at?` · אחרון לפני ${Math.round((Date.now()-coopDbg.at)/1000)} ש'`:''),1)};
 function coopUI(){if(coopUI.k!==(coop&&coop.pid)){coopUI.k=coop&&coop.pid;if(!document.body.classList.contains('solving'))try{render()}catch{}}
- const on=coopOn(),w=!!(invOut&&cur&&invOut.pid===cur.id);$('#sCo').hidden=!on&&!w;$('#sCo').textContent=on?'👥 פותרים יחד עם '+coop.other+(coopNet?'':' · ⚠️ אין חיבור'):w?'⏳ ממתין לאישור של '+invOut.other+'…':'';$('#coopB').classList.toggle('on',on||w)}
+ const on=coopOn(),w=!!(invOut&&cur&&invOut.pid===cur.id),sc=$('#sCo');sc.hidden=!on&&!w;
+ // (while waiting, a "ביטול" next to the line takes the invitation back; the line is rewritten only when it changes)
+ const html=on?esc('👥 פותרים יחד עם '+coop.other+(coopNet?'':' · ⚠️ אין חיבור')):w?esc('⏳ ממתין לאישור של '+invOut.other+'…')+' <button type="button" class="linkb" id="invX">ביטול</button>':'';
+ if(sc.dataset.h!==html){sc.dataset.h=html;sc.innerHTML=html;const x=$('#invX');if(x)x.onclick=async()=>{if(invOut&&await confirmOk('לבטל את ההזמנה ל'+invOut.other+'?'))inviteEnd('cancel')}}$('#coopB').classList.toggle('on',on||w)}
 setInterval(coopUI,1000);
 function coopStop(tell){if(!coop)return;const c=coop;coop=null;coopSave();coopUI();
  // (once it is over, every letter on the board is this side's own: the partner's red ones turn blue, for good)
