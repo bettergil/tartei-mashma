@@ -51,9 +51,23 @@ function getState() {
 }
 
 function getImage(id) {
+  // which Drive file holds the picture is kept for 6 hours in the script's quick cache: a library coming in picture
+  // after picture then reads the big shared file once, not once for every picture
+  var cache = CacheService.getScriptCache(), fid = cache.get('f:' + id);
+  if (fid) { try { return imageData_(fid); } catch (e) { } }
   var d = load_(), p = d.puzzles[id];
   if (!p || !p.fileId) return null;
-  var b = DriveApp.getFileById(p.fileId).getBlob();
+  var all = {}, n = 0;
+  Object.keys(d.puzzles).forEach(function (k) {
+    var q = d.puzzles[k]; if (!q || !q.fileId) return;
+    all['f:' + k] = q.fileId;
+    if (++n % 200 === 0) { try { cache.putAll(all, 21600); } catch (e) { } all = {}; }
+  });
+  try { cache.putAll(all, 21600); } catch (e) { }
+  return imageData_(p.fileId);
+}
+function imageData_(fid) {
+  var b = DriveApp.getFileById(fid).getBlob();
   return 'data:' + b.getContentType() + ';base64,' + Utilities.base64Encode(b.getBytes());
 }
 
