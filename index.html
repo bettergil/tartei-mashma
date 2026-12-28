@@ -278,7 +278,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 6.02</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 6.03</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1462,6 +1462,9 @@ function ocrTuples(words,skip){
  [0,1].forEach(sc=>{const L=clues.filter(c=>c.r.length&&(c.sec||0)===sc);if(L.length<2||L[0].num===1)return;const nx=L.slice(1).find(c=>c.num)?.num||0;
   // (or, read right under its heading, a one-digit number: "1." read as "4"; a later "1." is then "11." read short)
   if(!L[0].num||nx&&L[0].num>=nx||L[0].fh&&L[0].num<10){const c=L[0],i=clues.indexOf(c);c.num=1;out.forEach(t=>{if(t.ci===i)t.num=1})}});
+ // the first clue on the page, or right under a section heading, is that section's 1: a bare digit there with its full stop
+ // lost ("4" for "1.") is a misread 1
+ clues.forEach((c,i)=>{if((c.fh||i===0&&c.r.length)&&c.closed&&/^\d$/.test(c.raw||'')&&c.num>1&&!(clues[i+1]&&clues[i+1].num&&clues[i+1].num<=c.num))c.num=1});
  out.clues=clues.filter(c=>c.r.length);out.forEach(t=>{t.ci=t.ci>=0?out.clues.indexOf(clues[t.ci]):-1;if(t.alt)t.alt.ci=t.ci});return out}
 // where the down list starts, for items in reading order ({num,sec,col}): the "מאונך" heading if it was read;
 // otherwise the numbering starting again at 1 or 2 – preferably at the top of a new column
@@ -2173,7 +2176,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='6.02',APP_DATE='27/12/26';$('#sVer').textContent='גרסה '+APP_VER+' · עודכנה '+APP_DATE;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='6.03',APP_DATE='28/12/26';$('#sVer').textContent='גרסה '+APP_VER+' · עודכנה '+APP_DATE;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
