@@ -1500,7 +1500,7 @@ function tupFix(t,L){const sm=a=>a.reduce((x,y)=>x+y,0);if(t.length<2||t.length>
  go(0,[],0);if(!found.length)return null;const m=Math.min(...found.map(f=>f.ch)),best=found.filter(f=>f.ch===m),keys=new Set(best.map(f=>f.cur.join()));
  if(keys.size!==1)return null;const r=best[0].cur;r.num=t.num;r.ci=t.ci;return r}
 function alignTuples(T,A,D){
- const sm=a=>a.reduce((x,y)=>x+y,0),fit=(t,L)=>sm(t)===L?t:t.alt&&sm(t.alt)===L?t.alt:tupFix(t,L);
+ const sm=a=>a.reduce((x,y)=>x+y,0),fit=(t,L)=>sm(t)===L?t:t.alt&&sm(t.alt)===L?t.alt:null;
  // the list restarts at 1 for the second direction; a number read wrong ("15" as "5") is tried +10/+20,
  // and a number seen twice keeps only its first tuple (the second one belongs to a clue whose number was missed)
  // (a restart is a 1 or 2 whose next number is small too – a lone "1" may just be "11" read short)
@@ -1647,7 +1647,8 @@ function curCuts(){if(!cutsT||cutsFor!==cur?.id)return{};const key=st.rows+'|'+s
  // the word's own clue (placed by the order of the list) gives its letter count first; the lengths-only match is the fallback
  const m=clueMap(),sm=a=>a.reduce((x,y)=>x+y,0),used=new Set(Object.values(m)),rests=[];clueOf._m=m;
  ['h','v'].forEach(d=>wordsList(d).forEach(w=>{const k=d+w.n,ci=m[k];let t=null;
-  if(ci!==undefined)for(const x of cutsT){if(x.ci!==ci)continue;if(sm(x)===w.cells.length){t=x;break}if(x.alt&&sm(x.alt)===w.cells.length){t=x.alt;break}const fx=tupFix(x,w.cells.length);if(fx){t=fx;break}}
+  if(ci!==undefined){for(const x of cutsT){if(x.ci!==ci)continue;if(sm(x)===w.cells.length){t=x;break}if(x.alt&&sm(x.alt)===w.cells.length){t=x.alt;break}}
+   if(!t)for(const x of cutsT){if(x.ci!==ci)continue;const fx=tupFix(x,w.cells.length);if(fx){t=fx;break}}}
   if(!t&&by[k]&&(ci===undefined?by[k].ci<0||!used.has(by[k].ci):by[k].ci===ci||by[k].ci<0))t=by[k];
   // a clue over two words ("עם 19 מאוזן: … (6,2,2)"): its count runs past this word – the part that fills it is cut
   // here, the rest goes to a word of that length whose own clue has no count ("ראו 25 מאוזן")
