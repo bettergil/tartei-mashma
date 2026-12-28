@@ -524,23 +524,23 @@ function saveUser_(code, u) { userFile_(code).setContent(JSON.stringify(u)); }
 /** run once from the script editor (pick "fixDate2028" and press Run): the puzzle posted with "17/12/28" in its
     subject gets its right date, 17/12/26 – in the shared pool and in every user's library */
 function fixDate2028() {
+  // (no lock: a single short run by hand; a log line at each step, so it shows where it is)
   var from = '2028-12-17', to = '2026-12-17', n = 0;
-  withLock_(function () {
-    var d = load_();
-    Object.keys(d.puzzles).forEach(function (id) { var p = d.puzzles[id]; if (p && p.date === from) { p.date = to; n++; } });
-    if (n) save_(d);
-    Logger.log('במאגר: ' + n);
-    // the users' own files only (the folder also holds every ink file): one search, each file read and written directly
-    var it = usersFolder_().searchFiles('title contains ".json" and not title contains "ink-" and trashed = false');
-    while (it.hasNext()) {
-      var f = it.next(), t = f.getBlob().getDataAsString('UTF-8');
-      if (t.indexOf(from) < 0) continue;
-      var u = JSON.parse(t), ch = 0;
-      Object.keys(u.lib || {}).forEach(function (id) { if (u.lib[id] && u.lib[id].date === from) { u.lib[id].date = to; ch++; } });
-      if (ch) { f.setContent(JSON.stringify(u)); n += ch; Logger.log(f.getName() + ': ' + ch); }
-    }
-  });
-  Logger.log('תוקנו ' + n + ' רשומות');
+  Logger.log('התחלה');
+  var d = load_();
+  Logger.log('המאגר נקרא: ' + Object.keys(d.puzzles).length + ' תשבצים');
+  Object.keys(d.puzzles).forEach(function (id) { var p = d.puzzles[id]; if (p && p.date === from) { p.date = to; n++; } });
+  if (n) save_(d);
+  Logger.log('במאגר תוקנו: ' + n);
+  var it = usersFolder_().searchFiles('title contains ".json" and not title contains "ink-" and trashed = false'), k = 0;
+  while (it.hasNext()) {
+    var f = it.next(), t = f.getBlob().getDataAsString('UTF-8'); k++;
+    if (t.indexOf(from) < 0) continue;
+    var u = JSON.parse(t), ch = 0;
+    Object.keys(u.lib || {}).forEach(function (id) { if (u.lib[id] && u.lib[id].date === from) { u.lib[id].date = to; ch++; } });
+    if (ch) { f.setContent(JSON.stringify(u)); n += ch; Logger.log(f.getName() + ': ' + ch); }
+  }
+  Logger.log('נבדקו ' + k + ' קבצי משתמשים. סה"כ תוקנו ' + n + ' רשומות');
 }
 /** run from the script editor (pick "undoLastDelete" and press Run): the puzzle the owner removed last counts as
     never downloaded, so the next "הורד" brings it again. Only the owner's own library is touched */
