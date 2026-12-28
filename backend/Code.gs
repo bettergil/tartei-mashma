@@ -521,6 +521,28 @@ function loadUser_(code) {
   return u;
 }
 function saveUser_(code, u) { userFile_(code).setContent(JSON.stringify(u)); }
+/** run once from the script editor (pick "fixDate2028" and press Run): the puzzle posted with "17/12/28" in its
+    subject gets its right date, 17/12/26 – in the shared pool and in every user's library */
+function fixDate2028() {
+  var from = '2028-12-17', to = '2026-12-17', n = 0;
+  withLock_(function () {
+    var d = load_();
+    Object.keys(d.puzzles).forEach(function (id) { var p = d.puzzles[id]; if (p && p.date === from) { p.date = to; n++; } });
+    save_(d);
+  });
+  var it = usersFolder_().getFiles();
+  while (it.hasNext()) {
+    var f = it.next(), name = f.getName();
+    if (!/\.json$/.test(name) || /^(ink|notes)-/.test(name)) continue;   // only the users' own files, not their ink
+    var code = name.replace(/\.json$/, '');
+    withLock_(function () {
+      var u = loadUser_(code), ch = false;
+      Object.keys(u.lib).forEach(function (id) { if (u.lib[id] && u.lib[id].date === from) { u.lib[id].date = to; ch = true; n++; } });
+      if (ch) saveUser_(code, u);
+    });
+  }
+  Logger.log('תוקנו ' + n + ' רשומות');
+}
 /** run from the script editor (pick "undoLastDelete" and press Run): the puzzle the owner removed last counts as
     never downloaded, so the next "הורד" brings it again. Only the owner's own library is touched */
 function undoLastDelete() {
