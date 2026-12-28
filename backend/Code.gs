@@ -528,19 +528,18 @@ function fixDate2028() {
   withLock_(function () {
     var d = load_();
     Object.keys(d.puzzles).forEach(function (id) { var p = d.puzzles[id]; if (p && p.date === from) { p.date = to; n++; } });
-    save_(d);
+    if (n) save_(d);
+    Logger.log('במאגר: ' + n);
+    // the users' own files only (the folder also holds every ink file): one search, each file read and written directly
+    var it = usersFolder_().searchFiles('title contains ".json" and not title contains "ink-" and trashed = false');
+    while (it.hasNext()) {
+      var f = it.next(), t = f.getBlob().getDataAsString('UTF-8');
+      if (t.indexOf(from) < 0) continue;
+      var u = JSON.parse(t), ch = 0;
+      Object.keys(u.lib || {}).forEach(function (id) { if (u.lib[id] && u.lib[id].date === from) { u.lib[id].date = to; ch++; } });
+      if (ch) { f.setContent(JSON.stringify(u)); n += ch; Logger.log(f.getName() + ': ' + ch); }
+    }
   });
-  var it = usersFolder_().getFiles();
-  while (it.hasNext()) {
-    var f = it.next(), name = f.getName();
-    if (!/\.json$/.test(name) || /^(ink|notes)-/.test(name)) continue;   // only the users' own files, not their ink
-    var code = name.replace(/\.json$/, '');
-    withLock_(function () {
-      var u = loadUser_(code), ch = false;
-      Object.keys(u.lib).forEach(function (id) { if (u.lib[id] && u.lib[id].date === from) { u.lib[id].date = to; ch = true; n++; } });
-      if (ch) saveUser_(code, u);
-    });
-  }
   Logger.log('תוקנו ' + n + ' רשומות');
 }
 /** run from the script editor (pick "undoLastDelete" and press Run): the puzzle the owner removed last counts as
