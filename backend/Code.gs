@@ -529,6 +529,26 @@ function fixDate2028() {
   if (n) save_(d);
   Logger.log('תוקנו ' + n);
 }
+/** run from the script editor (pick "purgeOld", Run): puzzles older than PURGE_WEEKS leave the server – the image goes
+    to the Drive trash (30 days to restore) and the puzzle leaves the shared pool, so it is no longer offered to anyone.
+    Devices that already have a puzzle keep it with its solution. Stops after 4 minutes: if the log says so, Run again */
+var PURGE_WEEKS = 8;
+function purgeOld() {
+  var cut = new Date(Date.now() - PURGE_WEEKS * 7 * 864e5).toISOString().slice(0, 10), d = load_(), gone = [], left = 0, start = Date.now();
+  Object.keys(d.puzzles).forEach(function (id) {
+    var p = d.puzzles[id], day = p && (p.date || String(p.added || '').slice(0, 10));
+    if (!p || !day || day >= cut) return;
+    if (Date.now() - start > 4 * 60 * 1000) { left++; return; }
+    if (p.fileId) { try { DriveApp.getFileById(p.fileId).setTrashed(true); } catch (e) { } }
+    gone.push(id);
+  });
+  if (gone.length) withLock_(function () {
+    var cur = load_();
+    gone.forEach(function (id) { delete cur.puzzles[id]; if (cur.seen.indexOf(id) < 0) cur.seen.push(id); });
+    save_(cur);
+  });
+  Logger.log('נמחקו ' + gone.length + ' תשבצים מלפני ' + cut + (left ? ' · נשארו עוד ' + left + ' – להריץ שוב' : ''));
+}
 /** run from the script editor (pick "undoLastDelete" and press Run): the puzzle the owner removed last counts as
     never downloaded, so the next "הורד" brings it again. Only the owner's own library is touched */
 function undoLastDelete() {
