@@ -549,28 +549,15 @@ function purgeOld() {
   });
   Logger.log('נמחקו ' + gone.length + ' תשבצים מלפני ' + cut + (left ? ' · נשארו עוד ' + left + ' – להריץ שוב' : ''));
 }
-/** run once from the script editor (pick "removeNoImage", Run): posts that were taken as puzzles but have no picture
-    at all (a question, a plain message) leave the shared pool and every user's library – the devices drop them at
-    their next refresh. Puzzles whose picture exists are not touched */
+/** run once from the script editor (pick "removeNoImage", Run): posts with no picture (a question, a plain message)
+    leave the shared pool and the library of every user listed in the users sheet */
 function removeNoImage() {
-  var d = load_(), bad = {}, nu = 0, n = 0;
-  Object.keys(d.puzzles).forEach(function (id) { var p = d.puzzles[id]; if (p && !p.fileId && Array.isArray(p.images) && !p.images.length) bad[id] = 1; });
-  var it = usersFolder_().getFiles();
-  while (it.hasNext()) {
-    var file = it.next(), m = file.getName().match(/^(?!ink-|notes-)(.+)\.json$/); if (!m) continue;   // (ink and notes files sit there too)
-    try { if (!/"lib"/.test(file.getBlob().getDataAsString('UTF-8'))) continue; } catch (e) { continue; }
-    withLock_(function () {
-      var u = loadUser_(m[1]), ch = 0;
-      Object.keys(u.lib).forEach(function (id) {
-        var p = u.lib[id];
-        if (bad[id] || (!d.puzzles[id] && p && Array.isArray(p.images) && !p.images.length)) { bad[id] = 1; delete u.lib[id]; delete u.progress[id]; if (u.seen.indexOf(id) < 0) u.seen.push(id); ch++; }
-      });
-      if (ch) { saveUser_(m[1], u); nu++; n += ch; }
-    });
-  }
-  var ids = Object.keys(bad);
-  if (ids.length) withLock_(function () { var cur = load_(); ids.forEach(function (id) { delete cur.puzzles[id]; if (cur.seen.indexOf(id) < 0) cur.seen.push(id); }); save_(cur); });
-  Logger.log('הוסרו ' + ids.length + ' פוסטים בלי תמונה · מ-' + nu + ' משתמשים (' + n + ' רשומות)');
+  var d = load_(), ids = Object.keys(d.puzzles).filter(function (id) { var p = d.puzzles[id]; return p && !p.fileId && Array.isArray(p.images) && !p.images.length; });
+  if (!ids.length) { Logger.log('אין פוסטים בלי תמונה'); return; }
+  var sh = sheet_(), codes = sh.getRange(2, 9, Math.max(1, sh.getLastRow() - 1), 1).getValues().map(function (r) { return r[0]; }).filter(String);
+  codes.forEach(function (code) { withUser_(code, function (u) { ids.forEach(function (id) { delete u.lib[id]; delete u.progress[id]; }); }); });
+  withLock_(function () { var cur = load_(); ids.forEach(function (id) { delete cur.puzzles[id]; }); save_(cur); });
+  Logger.log('הוסרו ' + ids.length + ' פוסטים בלי תמונה מ-' + codes.length + ' משתמשים');
 }
 /** run from the script editor (pick "undoLastDelete" and press Run): the puzzle the owner removed last counts as
     never downloaded, so the next "הורד" brings it again. Only the owner's own library is touched */
