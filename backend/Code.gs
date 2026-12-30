@@ -642,6 +642,9 @@ var API_ = {
           newCache[id] = p;
         }
         if (first && p.date && p.date < cutoff) { u.seen.push(id); return; }
+        // no image: a post with no picture at all (only a PDF, or a plain message) is passed over for good; a picture
+        // that didn't come down this time stays out of the library and is tried again at the next "הורד"
+        if (!p.fileId) { if (!(p.images || []).length) u.seen.push(id); else failed++; return; }
         u.lib[id] = { id: id, title: p.title, pub: p.pub, author: p.author, date: p.date, dateLabel: p.dateLabel || '', kind: p.kind, thread: p.thread, images: p.images, pdf: p.pdf || '' };
         u.seen.push(id); added++; if (!p.fileId) failed++;
       } catch (e) { errors.push(id + ': ' + e); }
