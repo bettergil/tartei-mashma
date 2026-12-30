@@ -689,7 +689,7 @@ $('#nwList').addEventListener('click',e=>{const b=e.target.closest('button[data-
 function newN(n){const b=$('#newN');b.hidden=false;b.classList.toggle('zero',!n);b.textContent=n>9?'9+':n;newBar(n)}
 /* a strip above the list when the group has puzzles this library doesn't have yet: people don't always know "הורד" brings them.
    ✕ hides it until the count changes */
-let nbOff=-1,nbN=0;function newBar(n){nbN=n;if(n!==nbOff)nbOff=-1;$('#nbT').textContent=n===1?'✨ תשבץ חדש בקבוצה':`✨ ${n>9?'9+':n} תשבצים חדשים בקבוצה`;$('#newBar').hidden=!n||n===nbOff}
+let nbOff=-1,nbN=0;function newBar(n){nbN=n;if(n!==nbOff)nbOff=-1;$('#nbT').textContent=(n===1?'עלה תשבץ חדש לאתר':`עלו ${n>9?'יותר מ-9':n} תשבצים חדשים לאתר`)+'. לחץ ״הורד״ לעדכון המאגר האישי';$('#newBar').hidden=!n||n===nbOff}
 $('#nbGo').onclick=()=>{$('#newBar').hidden=true;$('#syncB').click()};$('#nbX').onclick=()=>{nbOff=nbN;$('#newBar').hidden=true};
 let newAt=0;
 async function newCheck(){newAt=Date.now();if(!me||!me.reg||!online()||syncing||document.hidden)return;try{const r=await api('checkNew',{});newN(r&&r.n||0)}catch{}}
