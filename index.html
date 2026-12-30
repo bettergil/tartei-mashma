@@ -74,7 +74,7 @@ body.solving #solver{display:flex}body.solving #home{display:none}
 .ibtn:active{background:var(--acc2)}
 .sitem small.sub{display:block;font-size:13px;color:var(--mute);margin-top:2px;line-height:1.35}
 body.solving #instBar{display:none!important}#instBar{display:flex;align-items:center;gap:10px;margin:10px 12px 0;padding:8px 8px 8px 14px;background:#eef4ff;border-radius:14px;font-size:15px}#instBar[hidden]{display:none}#instBar span{flex:1}
-body.solving #newBar{display:none!important}#newBar{display:flex;align-items:center;gap:10px;margin:10px 12px 0;padding:10px 14px;background:#fff4d6;border:1px solid #f5c84c;border-radius:14px;font-size:15px;font-weight:600}#newBar[hidden]{display:none}#newBar span{flex:1}
+body.solving #newBar{display:none!important}#newBar{flex:1 1 100%;display:flex;align-items:center;gap:10px;margin:0;padding:10px 14px;background:#fff4d6;border:1px solid #f5c84c;border-radius:14px;font-size:15px;font-weight:600}#newBar[hidden]{display:none}#newBar span{flex:1}
 #iBody{display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.55}#iBody ol{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:8px}#iBody .shr{display:inline-block;vertical-align:-4px;width:20px;height:20px}
 #dInfo .recent{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-start;direction:rtl;margin:-2px 0 6px}.recent .rl{flex-basis:100%;text-align:right;direction:rtl;color:var(--mute);font-size:13px}
 .recent .chip{border:1px solid var(--line,#d6dbe6);background:var(--card,#fff);color:inherit;border-radius:16px;padding:7px 12px;font:inherit;font-size:15px}
@@ -288,15 +288,15 @@ body:not(.cal) .scw:has(#calp){display:none}
   <button class="ibtn" id="setB" type="button" aria-label="הגדרות"><svg class="i"><use href="#i-gear"/></svg></button>
  </div>
  <div class="filters">
-  <div class="segw"><div class="seg" role="group" aria-label="מיון"><button type="button" data-g="author" class="on">כותב</button><button type="button" data-g="date">תאריך</button><button type="button" data-g="pub">עיתון/מקור</button></div>
-  <div class="seghint">לחיצה – מיון · לחיצה ארוכה – סינון (אפשר לסמן כמה)</div></div>
   <div class="syncw"><button class="btn pri" id="syncB" type="button" style="position:relative"><svg class="i"><use href="#i-sync"/></svg><span>הורד</span><b class="nbadge" id="newN" hidden></b></button><div class="sub" id="last"></div></div>
   <label class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="q" placeholder="חיפוש" aria-label="חיפוש"><button type="button" id="qX" hidden aria-label="ניקוי החיפוש">✕</button></label>
   <button type="button" id="fchip" hidden aria-label="ביטול הסינון"></button>
+  <div id="newBar" hidden><span id="nbT"></span></div>
+  <div class="segw"><div class="seg" role="group" aria-label="מיון"><button type="button" data-g="author" class="on">כותב</button><button type="button" data-g="date">תאריך</button><button type="button" data-g="pub">עיתון/מקור</button></div>
+  <div class="seghint">לחיצה – מיון · לחיצה ארוכה – סינון (אפשר לסמן כמה)</div></div>
  </div>
 </header>
 <div id="syncMsg" hidden><svg class="i"><use href="#i-sync"/></svg><div><b id="smT">מוריד תשבצים…</b><span id="smS">זה יכול לקחת דקה-שתיים. אפשר להמשיך לפתור בינתיים.</span></div></div>
-<div id="newBar" hidden><span id="nbT"></span></div>
 <div id="instBar" hidden><span>📲 להתקין כאייקון במסך הבית</span><button type="button" class="btn pri" id="instGo">איך?</button><button type="button" class="ibtn" id="instX" aria-label="לא עכשיו"><svg class="i"><use href="#i-x"/></svg></button></div>
 <main id="lib"><p class="empty">טוען…</p></main>
 </div>
