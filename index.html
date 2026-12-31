@@ -168,6 +168,7 @@ body.cal #calp{display:flex}
 #kbTip{position:fixed;left:50%;transform:translateX(-50%);width:min(560px,92vw);z-index:50;background:#111;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:15px;line-height:1.45}#kbTip[hidden]{display:none}#kbTip .kbb{display:flex;gap:8px;margin-top:10px}#kbTip .btn{flex:1;min-height:36px}#kbTip .btn:not(.pri){background:#333;color:#fff;border-color:#555}
 #nWait{display:block;font-size:12px;color:var(--mute)}#notes{width:100%;box-sizing:border-box;min-height:120px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:10px;font:15px/1.5 Rubik,system-ui,sans-serif;background:var(--card);color:inherit}
 .scard h3{margin:0;font-size:14px;font-weight:600;color:var(--mute)}.scard small{font-size:12px;color:var(--mute)}
+#back{display:inline-flex;align-items:center;gap:4px;flex:none;height:44px;padding:0 14px 0 12px;border:0;border-radius:999px;background:var(--acc);color:#fff;font-size:16px;font-weight:700;cursor:pointer}#back .i{width:22px;height:22px}
 .segw{position:relative;display:flex;justify-content:center}.seghint{position:absolute;top:100%;right:6px;width:max-content;max-width:calc(100vw - 36px);font-size:13.5px;color:#7a808b;text-align:right;margin:5px 0 0}
 @media (max-width:700px){.filters{gap:10px;padding-bottom:12px}.segw{flex-direction:column;align-items:flex-start}.seghint{position:static;margin:5px 6px 0}}.srow{display:flex;align-items:center;gap:12px}.hlist{margin:6px 0 4px;padding-inline-start:18px;font-size:14px;line-height:1.55;color:var(--ink)}.hlist li{margin:2px 0}.hnote{display:block;font-size:12.5px;color:var(--mute);margin-top:4px}
 .hopt{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:15px}.hopt input{appearance:none;-webkit-appearance:none;flex:none;box-sizing:border-box;padding:0;border:0;min-height:0;max-height:22px;min-width:38px;width:38px;height:22px;border-radius:11px;background:#c9ced6;position:relative;margin:0;cursor:pointer;transition:background .15s}.hopt input::after{content:'';position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0004;transition:right .15s}.hopt input:checked{background:#22a06b}.hopt input:checked::after{right:18px}.hopt{padding:10px 0;gap:14px}.srow small{display:block;font-size:12px;color:var(--mute)}.srow b{font-size:22px;font-weight:600;line-height:1.2}
@@ -303,7 +304,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 
 <section id="solver">
  <div class="sbar">
-  <button type="button" class="ibtn" id="back" aria-label="חזרה"><svg class="i"><use href="#i-back"/></svg></button>
+  <button type="button" id="back" aria-label="חזרה למאגר"><svg class="i"><use href="#i-back"/></svg><span>למאגר</span></button>
   <div class="grow"><h1 id="sT"></h1><div class="m" id="sM"></div><div class="m" id="sCo" hidden></div></div>
   <button type="button" class="uchip" id="uB2" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName2"></span></button>
   <button type="button" class="ibtn mbell" id="msgB2" aria-label="הודעות"><svg class="i"><use href="#i-bell"/></svg><b class="mbadge" hidden></b></button>
