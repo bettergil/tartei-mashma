@@ -281,7 +281,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 6.08</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 6.09</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -709,6 +709,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now(
 /* ---------- solver ---------- */
 let cur=null,st=null,sel=-1,dir='h',zoom=1,cal=false,saveT=null,imgOK=false;
 const seriesKey=p=>(p.pub||p.title||'').replace(/\d+/g,'').trim()+'|'+(p.author||'');
+// "המשבצת מארחת" (drawings and riddles) and "תשחציור" (uneven grid around a big drawing): no grid to find and no clue
+// list to read – they open with the pen, and typing can still be chosen
+const drawOnly=p=>/המשבצת\s*מארחת|תשחציור/.test(p&&p.title||'');
 function blank(){const t=tpl[seriesKey(cur)];return{rows:t?.rows||13,cols:t?.cols||13,box:t?.box?[...t.box]:[.05,.05,.6,.6],...(t?.xs?{xs:[...t.xs],ys:[...t.ys]}:{}),black:'',letters:[],done:false,fresh:true}}
 let imSrc=null,imShown=null;
 function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;imSrc=null;busyOff();kbTipDone=false;showSol=false;sol=null;$('#solB').classList.remove('on');st=JSON.parse(JSON.stringify(prog[id]||blank()));lastSig=prog[id]?stSig(st):'';st.opened=Date.now();sel=-1;cal=false;zoom=1;setTimeout(()=>{if(coopOn())coopApply()},0);
@@ -721,6 +724,7 @@ function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;imSrc=null;busy
    // (the picture is nudged into view first – once – and only then are the grid and the clues
    //  read: both wait for nudgeP)
    nudgeP=nudge(me);if(st.fresh)pendGrid=me.id;
+   if(st.fresh&&drawOnly(me))st.mode='ink';
    if(st.mode==='ink'){setMode('ink',true)}else{setMode('type',true);if(st.fresh)firstGrid(me,0)}layout();loadCuts()};
   // (iPad/iPhone: a big picture – a scan of 3000 pixels across – is known to stay partly or wholly white there until a
   //  finger moves or zooms it. The screen shows a copy of about 4 million pixels; the grid and the clues are read from
@@ -1536,7 +1540,7 @@ function alignTuples(T,A,D){
 let noClues=false;function solVis(){$('#solB').hidden=noClues;if(noClues)$('#qB').classList.remove('show')}
 let cluesC=[],clueOf={},cutsT=null,cutsFor=null,cutsKey='',cuts={};const ocrBusy={};
 function loadTess(){return window.Tesseract?Promise.resolve():new Promise((res,rej)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';e.onload=res;e.onerror=rej;document.head.appendChild(e)})}
-async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK)return;const id=cur.id;await nudgeP;if(cur?.id!==id)return;
+async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK||drawOnly(cur))return;const id=cur.id;await nudgeP;if(cur?.id!==id)return;
  if(cutsFor!==id){cutsFor=id;cutsT=null;cutsKey='';cluesC=[];noClues=false;solVis()}
  if(!cutsT){const c=await idb.get('ans','o58:'+id).catch(()=>null);if(cur?.id!==id)return;
   // (the clues were read with the grid's place whited out: a grid moved since – on the other device too – reads them again)
@@ -2192,7 +2196,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='6.08',APP_DATE='31/12/26';$('#sVer').textContent='גרסה '+APP_VER+' · עודכנה '+APP_DATE;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='6.09',APP_DATE='31/12/26';$('#sVer').textContent='גרסה '+APP_VER+' · עודכנה '+APP_DATE;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
