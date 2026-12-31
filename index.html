@@ -1203,8 +1203,26 @@ function cellMean(P,r,c){const{M,W,H}=P,X=gx(),Y=gy(),cx=X[c]*W,cw=(X[c+1]-X[c])
  for(let j=.35;j<=.76;j+=.1)for(let i=.3;i<=.71;i+=.1){const px=Math.round(cx+i*cw),py=Math.round(cy+j*ch);if(px<0||py<0||px>=W||py>=H)continue;v.push(M[px+py*W])}
  v.sort((a,b)=>a-b);return v.length?v[v.length>>1]:255}
 function cellBlack(P,r,c){return cellMean(P,r,c)<(st.bth||200)?'1':'0'}
-function blacks(P){P=P||pixels();if(!P)return;const R=st.rows,C=st.cols,m=[];for(let r=0;r<R;r++)for(let c=0;c<C;c++)m.push(cellMean(P,r,c));
- st.bth=blackTh(m);st.black=m.map(v=>v<st.bth?'1':'0').join('')}
+// תשחציור: clues sit in pale cells inside the grid and a big drawing fills a corner. A line drawn only through some clue
+// cells (a cell holding two clues) is no row of the grid: a row's line crosses all the cells to the right of the
+// drawing. A cell of the drawing (colour – yellow sky, a tree) is no letter cell even where it is light
+const tsh=()=>/תשחציור/.test(cur&&cur.title||'');
+function tshRGB(){const im=imSrc||$('#im');if(!im||!im.naturalWidth)return null;const s=Math.min(1,1400/im.naturalWidth),W=Math.round(im.naturalWidth*s),H=Math.round(im.naturalHeight*s);
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,W,H);try{const d=g.getImageData(0,0,W,H).data;cv.width=cv.height=0;return{d,W,H}}catch(e){cv.width=cv.height=0;return null}}
+function tshLines(I){if(!st.ys||!st.xs||!I)return;const{d,W,H}=I,X=st.xs,lum=(x,y)=>{const j=(y*W+x)*4;return(d[j]+d[j+1]+d[j+2])/3};
+ const c0=Math.ceil(st.cols*.6),keep=[st.ys[0]];
+ for(let k=1;k<st.ys.length-1;k++){const y=Math.round(st.ys[k]*H);let hit=0,n=0;
+  for(let c=c0;c<st.cols;c++){const a=Math.round((X[c]+(X[c+1]-X[c])*.2)*W),b=Math.round((X[c]+(X[c+1]-X[c])*.8)*W);n++;
+   let best=0;for(let yy=Math.max(0,y-4);yy<=Math.min(H-1,y+4);yy++){let dk=0;for(let x=a;x<b;x++)if(lum(x,yy)<130)dk++;best=Math.max(best,dk/Math.max(1,b-a))}if(best>.6)hit++}
+  if(!n||hit/n>=.75)keep.push(st.ys[k])}
+ keep.push(st.ys[st.ys.length-1]);if(keep.length!==st.ys.length){st.ys=keep;st.rows=keep.length-1}}
+function tshBlack(I){if(!I)return;const{d,W,H}=I,X=gx(),Y=gy(),b=[...st.black];
+ for(let r=0;r<st.rows;r++)for(let c=0;c<st.cols;c++){const x0=Math.round((X[c]+(X[c+1]-X[c])*.15)*W),x1=Math.round((X[c]+(X[c+1]-X[c])*.85)*W),y0=Math.round((Y[r]+(Y[r+1]-Y[r])*.15)*H),y1=Math.round((Y[r]+(Y[r+1]-Y[r])*.85)*H);
+  let col=0,n=0;for(let y=y0;y<y1;y+=2)for(let x=x0;x<x1;x+=2){const j=(y*W+x)*4,mx=Math.max(d[j],d[j+1],d[j+2]),mn=Math.min(d[j],d[j+1],d[j+2]);n++;if(mx-mn>70&&mx>90)col++}
+  if(n&&col/n>.04)b[r*st.cols+c]="1"}
+ st.black=b.join('')}
+function blacks(P){P=P||pixels();if(!P)return;const T=tsh()?tshRGB():null;if(T)tshLines(T);const R=st.rows,C=st.cols,m=[];for(let r=0;r<R;r++)for(let c=0;c<C;c++)m.push(cellMean(P,r,c));
+ st.bth=blackTh(m);st.black=m.map(v=>v<st.bth?'1':'0').join('');if(T)tshBlack(T)}
 $('#autoB').onclick=()=>gridBusy(()=>{if(autoGrid(false))setCal(true,'cells')});
 // while the grid is looked for, the screen is covered (an hourglass and a line): a tap on the puzzle meanwhile
 // would land on a grid that is about to change. The cover is drawn first, then the work starts
