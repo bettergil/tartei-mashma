@@ -74,7 +74,7 @@ body.solving #solver{display:flex}body.solving #home{display:none}
 .ibtn:active{background:var(--acc2)}
 .sitem small.sub{display:block;font-size:13px;color:var(--mute);margin-top:2px;line-height:1.35}
 body.solving #instBar{display:none!important}#instBar{display:flex;align-items:center;gap:10px;margin:10px 12px 0;padding:8px 8px 8px 14px;background:#eef4ff;border-radius:14px;font-size:15px}#instBar[hidden]{display:none}#instBar span{flex:1}
-body.solving #newBar{display:none!important}#newBar{flex:1 1 100%;display:flex;align-items:center;gap:10px;margin:0;padding:10px 14px;background:#fff4d6;border:1px solid #f5c84c;border-radius:14px;font-size:15px;font-weight:600}#newBar[hidden]{display:none}#newBar span{flex:1}
+body.solving #newBar{display:none!important}#newBar{flex:1 1 240px;display:flex;align-items:center;gap:10px;margin:0;padding:10px 14px;background:#fff4d6;border:1px solid #f5c84c;border-radius:14px;font-size:15px;font-weight:600}#newBar[hidden]{display:none}#newBar span{flex:1}
 #iBody{display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.55}#iBody ol{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:8px}#iBody .shr{display:inline-block;vertical-align:-4px;width:20px;height:20px}
 #dInfo .recent{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-start;direction:rtl;margin:-2px 0 6px}.recent .rl{flex-basis:100%;text-align:right;direction:rtl;color:var(--mute);font-size:13px}
 .recent .chip{border:1px solid var(--line,#d6dbe6);background:var(--card,#fff);color:inherit;border-radius:16px;padding:7px 12px;font:inherit;font-size:15px}
@@ -281,7 +281,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 6.06</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 6.07</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -291,9 +291,9 @@ body:not(.cal) .scw:has(#calp){display:none}
  </div>
  <div class="filters">
   <div class="syncw"><button class="btn pri" id="syncB" type="button" style="position:relative"><svg class="i"><use href="#i-sync"/></svg><span>הורד</span><b class="nbadge" id="newN" hidden></b></button><div class="sub" id="last"></div></div>
+  <div id="newBar" hidden><span id="nbT"></span></div>
   <label class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="q" placeholder="חיפוש" aria-label="חיפוש"><button type="button" id="qX" hidden aria-label="ניקוי החיפוש">✕</button></label>
   <button type="button" id="fchip" hidden aria-label="ביטול הסינון"></button>
-  <div id="newBar" hidden><span id="nbT"></span></div>
   <div class="segw"><div class="seg" role="group" aria-label="מיון"><button type="button" data-g="author" class="on">כותב</button><button type="button" data-g="date">תאריך</button><button type="button" data-g="pub">עיתון/מקור</button></div>
   <div class="seghint">לחיצה – מיון · לחיצה ארוכה – סינון (אפשר לסמן כמה)</div></div>
  </div>
@@ -2191,7 +2191,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='6.06',APP_DATE='31/12/26';$('#sVer').textContent='גרסה '+APP_VER+' · עודכנה '+APP_DATE;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='6.07',APP_DATE='31/12/26';$('#sVer').textContent='גרסה '+APP_VER+' · עודכנה '+APP_DATE;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
