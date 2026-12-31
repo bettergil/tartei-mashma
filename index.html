@@ -709,9 +709,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now(
 /* ---------- solver ---------- */
 let cur=null,st=null,sel=-1,dir='h',zoom=1,cal=false,saveT=null,imgOK=false;
 const seriesKey=p=>(p.pub||p.title||'').replace(/\d+/g,'').trim()+'|'+(p.author||'');
-// "המשבצת מארחת" (drawings and riddles) and "תשחציור" (uneven grid around a big drawing): no grid to find and no clue
-// list to read – they open with the pen, and typing can still be chosen
-const drawOnly=p=>/המשבצת\s*מארחת|תשחציור/.test(p&&p.title||'');
+// "המשבצת מארחת" (drawings and riddles): no grid to find and no clue list to read – it opens with the pen, and typing
+// can still be chosen. "תשחציור" (a grid around a big drawing) has its grid found as usual, but no clue list is read
+const drawOnly=p=>/המשבצת\s*מארחת/.test(p&&p.title||''),noList=p=>drawOnly(p)||/תשחציור/.test(p&&p.title||'');
 function blank(){const t=tpl[seriesKey(cur)];return{rows:t?.rows||13,cols:t?.cols||13,box:t?.box?[...t.box]:[.05,.05,.6,.6],...(t?.xs?{xs:[...t.xs],ys:[...t.ys]}:{}),black:'',letters:[],done:false,fresh:true}}
 let imSrc=null,imShown=null;
 function openP(id){cur=puzzles.find(p=>p.id===id);if(!cur)return;imSrc=null;busyOff();kbTipDone=false;showSol=false;sol=null;$('#solB').classList.remove('on');st=JSON.parse(JSON.stringify(prog[id]||blank()));lastSig=prog[id]?stSig(st):'';st.opened=Date.now();sel=-1;cal=false;zoom=1;setTimeout(()=>{if(coopOn())coopApply()},0);
@@ -1540,7 +1540,7 @@ function alignTuples(T,A,D){
 let noClues=false;function solVis(){$('#solB').hidden=noClues;if(noClues)$('#qB').classList.remove('show')}
 let cluesC=[],clueOf={},cutsT=null,cutsFor=null,cutsKey='',cuts={};const ocrBusy={};
 function loadTess(){return window.Tesseract?Promise.resolve():new Promise((res,rej)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';e.onload=res;e.onerror=rej;document.head.appendChild(e)})}
-async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK||drawOnly(cur))return;const id=cur.id;await nudgeP;if(cur?.id!==id)return;
+async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK||noList(cur))return;const id=cur.id;await nudgeP;if(cur?.id!==id)return;
  if(cutsFor!==id){cutsFor=id;cutsT=null;cutsKey='';cluesC=[];noClues=false;solVis()}
  if(!cutsT){const c=await idb.get('ans','o58:'+id).catch(()=>null);if(cur?.id!==id)return;
   // (the clues were read with the grid's place whited out: a grid moved since – on the other device too – reads them again)
