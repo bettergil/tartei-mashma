@@ -281,7 +281,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 6.10</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 6.11</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1440,6 +1440,9 @@ function ocrTuples(words,skip){
     let core=tx.trim().replace(/^[.:;|'`·,״׳\-\/\\=]+(?=\d)/,'').replace(/(\.)[.:;|'`·,״׳\-]+$/,'$1').replace(/^(\d{1,2})[:;|·]+$/,'$1.');
     const jn=/^(\d{1,2})\+(\d{1,2})\.?$/.exec(core);if(jn)core=Math.min(+jn[1],+jn[2])+'.';// a clue for two words together, "1+5 אנכי.", belongs to the first (the smaller number: the sum may come out in either order)
     let prev=pk>=0?txt(L.w[pk]):'',next=k<L.w.length-1?txt(L.w[k+1]):'',atR=pk<0&&(L.hd||w.x1>cR-lh*3||L.w.length>1),isNum=/^\.?\d{1,2}\.?$/.test(core)&&(atR||/[()؛;.]/.test(prev.slice(-1))||/^[()]/.test(prev)&&!/[,،]$/.test(prev)||/^(מאו[נז][ךכן]?|או?פקי|אפוקי|אוקפי|אנכי)[.,;:]?$/.test(prev))&&!/^מאו[נז]/.test(next)&&!(!/\./.test(core)&&/^(או?פקי|אנכי)/.test(next));// ("ר' 1 אנכי": a reference, not a clue number)
+    // (the next number with its dot, in the middle of a line, starts the next clue even when the end of the clue before it
+    //  – its letter count – was smudged away: "2. איזה שער – 3. ממתיק…")
+    if(!isNum&&cc&&cc.num&&/^\d{1,2}\.$/.test(core)&&+core.slice(0,-1)===cc.num+1&&/\p{L}{2}/u.test(next)&&!/^מאו[נז]/.test(next))isNum=true;
     // numbers printed as "9)" (read "(9" or "9)"): at the start of a line or right after a finished clue, and not the
     // start of a letter count ("(5" followed by ",6)")
     // "12," right after a reference that ends a clue ("ר' 17 מאוזן 12, במדינת…"): the dot read as a comma
@@ -2225,7 +2228,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='6.10',APP_DATE='01/01/27';$('#sVer').textContent='גרסה '+APP_VER+' · עודכנה '+APP_DATE;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='6.11',APP_DATE='01/01/27';$('#sVer').textContent='גרסה '+APP_VER+' · עודכנה '+APP_DATE;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
