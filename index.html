@@ -1677,7 +1677,14 @@ async function loadCuts(){if(!cur||st.mode==='ink'||!imgOK||noList(cur))return;c
   // some scans): cut the clues out by them and pieces of the lines above and below come along. The numbers and letter
   // counts keep honest boxes, so the tall ones are brought back to their height around their own middle
   {const tt=w=>w.s.map(q=>q.t).join(''),hs=w=>w.y1-w.y0,lv=words.filter((w,i)=>!bad.has(i)),dg=lv.filter(w=>/^[()\d.,;:]{2,6}$/.test(tt(w))&&/\d/.test(tt(w))).map(hs).sort((a,b)=>a-b),hr=dg[dg.length>>1];
-   if(dg.length>=5&&lv.filter(w=>w.s.length>=2&&hs(w)>1.45*hr).length>=lv.length*.35)words.forEach(w=>{if(hs(w)>1.3*hr){const c=(w.y0+w.y1)/2;w.y0=Math.round(c-hr*.55);w.y1=Math.round(c+hr*.55)}})}
+   if(dg.length>=5&&lv.filter(w=>w.s.length>=2&&hs(w)>1.45*hr).length>=lv.length*.35){words.forEach(w=>{if(hs(w)>1.3*hr){const c=(w.y0+w.y1)/2;w.y0=Math.round(c-hr*.55);w.y1=Math.round(c+hr*.55)}});
+    // on such a page some letters come out far too wide as well, and a word's box then runs over the words beside it
+    // ("14. הדרך שבפרץ" drawn as "הדרך שבפרץ הדרך"): the word is measured again from its letters of a sound width, with
+    // one letter's width for each of the others beyond them
+    const cw=[];lv.forEach(w=>w.s.forEach(q=>cw.push(q.x1-q.x0)));cw.sort((a,b)=>a-b);const mc=cw[cw.length>>1];
+    words.forEach(w=>{const n=w.s.length,ok=w.s.map((q,k)=>({q,k})).filter(o=>o.q.x1-o.q.x0<=2.2*mc);if(ok.length<2||ok.length===n)return;
+     const r=ok.reduce((a,b)=>b.q.x1>a.q.x1?b:a),l=ok.reduce((a,b)=>b.q.x0<a.q.x0?b:a),x1=Math.min(w.x1,r.q.x1+r.k*mc),x0=Math.max(w.x0,l.q.x0-(n-1-l.k)*mc);
+     if(x1-x0>mc){w.x0=Math.round(x0);w.x1=Math.round(x1)}})}}
   // smudges of a poor scan: a scrap (no two letters together) with no clue text anywhere above or below it – the page's
   // edge, the margin beside a grid – and marks only (no letter, no digit) at either end of a line, set apart from it.
   // Kept in, they stretch a clue's strip across the whole page
