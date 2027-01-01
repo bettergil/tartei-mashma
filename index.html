@@ -281,7 +281,7 @@ body:not(.cal) .scw:has(#calp){display:none}
 <header class="appbar">
  <div class="ab">
   <div class="logo"><svg class="i" style="color:#fff"><use href="#i-grid"/></svg></div>
-  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 6.11</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
+  <div><h1 class="ttl">תרתי משמע <span class="ver">גרסה 6.12</span></h1><div class="sub" id="cnt">תשבצי היגיון מהקבוצה</div></div>
   <span class="grow"></span>
   <button type="button" class="uchip" id="uB" hidden aria-label="השם – הגדרות"><svg class="i"><use href="#i-user"/></svg><span id="uName"></span></button>
   <button class="ibtn" id="shareB" type="button" aria-label="שיתוף האפליקציה"><svg class="i"><use href="#i-share"/></svg></button>
@@ -1463,7 +1463,10 @@ function ocrTuples(words,skip){
     if(cc&&cc.note&&/[)\]]$/.test(tx)&&!/^[(\[]/.test(tx))cc.note=false;
     // a clue number that was not read as one ("18." as ":8") is the first word of the line: it goes with the new clue
     let carry=[];if(lone&&cc&&k>0&&L.w.slice(0,k).every(q=>!/[\p{L}()\[\]]/u.test(txt(q))&&txt(q).length<=5)){const n0=L.w.slice(0,k).filter(q=>/[\p{L}\p{N}()?!]/u.test(txt(q))&&(q.x1-q.x0)>(q.y1-q.y0)*.45).length;carry=n0?cc.w.splice(-n0):[]}
-    if(isNum||lone||odd){if(cc){const l=cc.r[cc.r.length-1];if(l){l.x0=Math.max(l.x0,(carry.length?lb.x1:w.x1)+1);if(l.x1-l.x0<lh*.6)cc.r.pop()}}cc={num:isNum&&+core.replace(/\./g,'')<=40?+core.replace(/\./g,''):(isNum||odd)&&/^\.?(\d)\1\.?$/.test(core)?+core.replace(/\./g,'')[0]:0,raw:core.slice(0,8),wide:isNum&&!jn&&core.replace(/\D/g,'').length===1&&(w.x1-w.x0)>1.6*(w.y1-w.y0),sec:down,fh:!!afterHd&&!clues.some(c=>(c.sec||0)===down),col:colI,w:carry,r:[{x0:lb.x0,x1:carry.length?lb.x1:w.x1,y0:lb.y0,y1:lb.y1}]};clues.push(cc)}
+    if(isNum||lone||odd){if(cc){const l=cc.r[cc.r.length-1];if(l){l.x0=Math.max(l.x0,(carry.length?lb.x1:w.x1)+1);if(l.x1-l.x0<lh*.6)cc.r.pop()}
+     // (the clue before it, ending on this line, reaches up to the new number: what lies between – a word or letter count
+     //  smudged too badly to be read – is still shown with it, when its letter count is missing)
+     if(!cc.closed){const e=(carry.length?lb.x1:w.x1)+lh*.3,on=cc.w.filter(q=>Math.min(q[3],lb.y1)-Math.max(q[1],lb.y0)>(lb.y1-lb.y0)*.5&&q[0]>e);if(on.length){const q=on.reduce((a,b)=>b[0]<a[0]?b:a);q[0]=e}}}cc={num:isNum&&+core.replace(/\./g,'')<=40?+core.replace(/\./g,''):(isNum||odd)&&/^\.?(\d)\1\.?$/.test(core)?+core.replace(/\./g,'')[0]:0,raw:core.slice(0,8),wide:isNum&&!jn&&core.replace(/\D/g,'').length===1&&(w.x1-w.x0)>1.6*(w.y1-w.y0),sec:down,fh:!!afterHd&&!clues.some(c=>(c.sec||0)===down),col:colI,w:carry,r:[{x0:lb.x0,x1:carry.length?lb.x1:w.x1,y0:lb.y0,y1:lb.y1}]};clues.push(cc)}
     if(cc&&/\d/.test(tx)&&!/\p{L}/u.test(tx)){const t2=tx.replace(/[;؛.,]+$/,''),a=/^[()]/.test(t2),b=/[()]$/.test(t2);// "(5)", or "(2," … "4)"
      if(a&&b&&t2.length>2)cc.closed=true;else if(a)cc.open=true;else if(b&&cc.open){cc.closed=true;cc.open=false}}
     if(cc&&/[\p{L}\p{N}()?!]/u.test(tx)&&(w.x1-w.x0)>(w.y1-w.y0)*.45)cc.w.push([w.x0,lb.y0,w.x1,lb.y1]);// not dots or dashes from a rule beside the text (tall and thin)
@@ -2228,7 +2231,7 @@ $$('.dock button').forEach(b=>{if(!b.getAttribute('aria-label'))b.setAttribute('
  const upd=()=>{const max=el.scrollWidth-el.clientWidth,pos=Math.abs(el.scrollLeft);// right-to-left: the start is on the right
   R.hidden=!(max>4&&pos>4);L.hidden=!(max>4&&pos<max-4)};
  el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(el,{childList:true,subtree:true,attributes:true});setTimeout(upd,300);upd()});
-$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='6.11',APP_DATE='01/01/27';$('#sVer').textContent='גרסה '+APP_VER+' · עודכנה '+APP_DATE;
+$('#uB').onclick=$('#uB2').onclick=$('#setB2').onclick=()=>$('#setB').click();const APP_VER='6.12',APP_DATE='01/01/27';$('#sVer').textContent='גרסה '+APP_VER+' · עודכנה '+APP_DATE;
 // shows "מעדכן…" at once; the service-worker check gets 3 seconds at most, then the page loads again
 // shows "מעדכן…" at once, fetches the new page past every cache, then loads it; a second try after 6 seconds
 async function hardReload(){if(hardReload.on)return;hardReload.on=true;
