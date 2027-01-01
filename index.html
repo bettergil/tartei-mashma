@@ -1501,12 +1501,6 @@ function ocrTuples(words,skip){
  // the first clue on the page, or right under a section heading, is that section's 1: a bare digit there with its full stop
  // lost ("4" for "1.") is a misread 1
  clues.forEach((c,i)=>{if((c.fh||i===0&&c.r.length)&&c.closed&&/^\d$/.test(c.raw||'')&&c.num>1&&!(clues[i+1]&&clues[i+1].num&&clues[i+1].num<=c.num)){c.num=1;out.forEach(t=>{if(t.ci===i)t.num=1})}});
- // a lost first digit ("0." for 10, "2." for 12, "5." for 15): within a section the numbers only rise, so a one-digit
- // number not above the one before it gets its ten back (one read wide is left to the fix for those). Only where the headings split the clues into their sections
- // (where they don't, "1." may well start the down clues)
- if(clues.some(c=>c.sec)){let pv=0,ps=-1;clues.forEach((c,i)=>{if(c.sec!==ps){pv=0;ps=c.sec}if(!c.num&&/^\.?0\.?$/.test(c.raw||''))c.num=0.5;
-  if(c.num&&!c.wide&&c.num<10&&/^\.?\d\.?$/.test(c.raw||'')&&pv&&c.num<=pv){let n=c.num===.5?0:c.num;while(n<=pv)n+=10;if(n<=40&&n-pv<10){c.num=n;out.forEach(t=>{if(t.ci===i)t.num=n})}}
-  if(c.num===0.5)c.num=0;if(c.num)pv=c.num})}
  out.clues=clues.filter(c=>c.r.length);out.forEach(t=>{t.ci=t.ci>=0?out.clues.indexOf(clues[t.ci]):-1;if(t.alt)t.alt.ci=t.ci});return out}
 // where the down list starts, for items in reading order ({num,sec,col}): the "מאונך" heading if it was read;
 // otherwise the numbering starting again at 1 or 2 – preferably at the top of a new column
